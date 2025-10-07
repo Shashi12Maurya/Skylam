@@ -1,0 +1,33 @@
+﻿@using ERP.Domain.Entities;
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Menu List";
+}
+
+<p>
+    <strong>Menu List&nbsp;&nbsp;&nbsp;&nbsp;</strong>@Html.ActionLink("Create New Menu ", "Create", "Menu")
+</p>
+
+<div id="WTList"> </div>
+
+@section Scripts {
+    <script type="text/javascript">
+
+        $(document).ready(function () {
+            var url = '@Url.Action("List_Partial")';
+            $('#WTList').load(url, function () {
+                $("#WTDataTable").DataTable({
+                    "lengthMenu": [
+                        [15, 25, 50, 100, 500, 1000, 5000, 10000],
+                        [15, 25, 50, 100, 500, 1000, 5000, 10000]
+                    ],
+
+                });
+            });
+        });
+
+    </script>
+}
+<link href="~/datatables/css/dataTables.bootstrap4.min.css" rel="stylesheet" />
+<script src="~/datatables/js/jquery.dataTables.min.js"></script>
+<script src="~/datatables/js/dataTables.bootstrap4.min.js"></script>

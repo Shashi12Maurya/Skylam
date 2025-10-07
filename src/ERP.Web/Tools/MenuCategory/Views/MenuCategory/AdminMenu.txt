@@ -1,0 +1,1 @@
+   <li><a asp-area="MenuCategory" asp-controller="MenuCategory" asp-action="MenuCategoryList" class="gn-icon gn-icon-dropdown">Menu Category List</a></li>

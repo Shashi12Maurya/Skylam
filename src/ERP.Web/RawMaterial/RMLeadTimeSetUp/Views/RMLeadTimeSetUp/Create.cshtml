@@ -1,0 +1,163 @@
+﻿@model ERP.Web.RMLeadTimeSetUpViewModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "RM Lead Time Setup";
+}
+
+<div id="message-area">
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success" id="successMessage">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger" id="errorMessage">@TempData["Error"]</div>
+    }
+</div>
+<style>
+    /* You can put this in your site’s stylesheet instead of inline */
+    #rmSection {
+        display: @(Model.SetupScope == "rm" ? "block" : "none");
+        max-height: 500px; /* adjust to whatever height you want */
+        overflow-y: auto; /* vertical scrollbar when needed */
+        overflow-x: hidden; /* prevent horizontal scroll, or use auto if you need it */
+        padding-right: 15px; /* keep content from bumping into the scrollbar */
+    }
+
+    .scrollable-section {
+        max-height: 500px;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding-right: 15px;
+    }
+</style>
+@using (Html.BeginForm("Create", "RMLeadTimeSetUp", FormMethod.Post, new { id = "leadTimeForm", @class = "form-horizontal", role = "form" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    <div class="form-group">
+        <label class="control-label col-md-2">Setup Mode:</label>
+        <div class="col-md-10">
+            @Html.RadioButtonFor(m => m.SetupScope, "category", Model.SetupScope == "category" ? new { @checked = "checked" } : null) Category-Wise
+            @Html.RadioButtonFor(m => m.SetupScope, "rm", Model.SetupScope == "rm" ? new { @checked = "checked" } : null) RM-Wise       
+        </div>
+    </div>
+
+    <div id="categorySection" style="display:@(Model.SetupScope == "category" ? "block" : "none");">
+        <h4>Category Lead Time</h4>
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Category</th>
+                    <th>Lead Time (Days)</th>
+                    <th>Buffer Days</th>
+                    @* <th><input type="checkbox" class="chkall" tittle="Select For All"></th> *@
+                </tr>
+            </thead>
+            <tbody>
+                @for (int i = 0; i < Model.CategoryRows.Count; i++)
+                {
+                    <tr>
+                        <td>@Model.CategoryRows[i].CategoryName</td>
+                        <td>@Html.TextBoxFor(m => m.CategoryRows[i].LeadTimeDays, new { @class = "form-control"})</td>
+                        <td>@Html.TextBoxFor(m => m.CategoryRows[i].BufferDays, new { @class = "form-control" })</td>
+                        @* <td>@Html.CheckBoxFor(m => m.CategoryRows[i].IsActive, new { @class = "chk" })</td> *@
+                        @Html.HiddenFor(m => m.CategoryRows[i].CategoryId)
+                    </tr>
+                }
+
+            </tbody>
+        </table> 
+    </div>
+
+    @* <div id="rmSection" style="display:@(Model.SetupScope == "rm" ? "block" : "none");"> *@
+    <div id="rmSection" class="scrollable-section" style="display:@(Model.SetupScope == "rm" ? "block" : "none")">
+        <div class="form-group">
+            <label class="control-label col-md-2">Select Category:</label>
+            <div class="col-md-4">
+                @Html.DropDownListFor(a => a.CategoryId, new SelectList(Model.CategoryList, "Value", "Text", Model.CategoryId), "-- Select --", new { @required = "true", @class = "selectpicker show-tick ", id = "cbo_category" })
+
+            </div>
+        </div>
+        <h4>RM Lead Time</h4>
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>RM Code</th>
+                    <th>RM Name</th>
+                    <th>Lead Time (Days)</th>
+                    <th>Buffer Days</th>
+                    @* <th><input type="checkbox" class="chkall" tittle="Select For All"></th> *@
+                </tr>
+            </thead>
+            <tbody id="rmRows">
+                @if (Model.RMWiseRows != null && Model.RMWiseRows.Count > 0)
+                {
+                    for (int i = 0; i < Model.RMWiseRows.Count; i++)
+                    {
+                        <tr>
+                            <td>@Model.RMWiseRows[i].RMCode</td>
+                            <td>@Model.RMWiseRows[i].RMName</td>
+                            <td>@Html.TextBoxFor(m => m.RMWiseRows[i].LeadTimeDays, new { @class = "form-control" })</td>
+                            <td>@Html.TextBoxFor(m => m.RMWiseRows[i].BufferDays, new { @class = "form-control" })</td>
+                            @Html.HiddenFor(m => m.RMWiseRows[i].RMId)
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="form-group">
+        <div class="col-md-offset-2 col-md-10">
+            <input type="submit" value="Save" class="btn btn-primary" />
+        </div>
+    </div>
+}
+@section Scripts {
+    <script type="text/javascript">
+         $(document).ready(function () {
+            setTimeout(function () {
+                $('#successMessage').fadeOut('slow');
+            }, 5000); // 5 seconds errorMessage
+            setTimeout(function () {
+                $('#errorMessage').fadeOut('slow');
+            }, 5000); // 5 seconds errorMessage
+        });
+        $(function(){
+        // toggle on radio change
+        $('input[name="SetupScope"]').change(function(){
+            $('#categorySection')[this.value=='category'? 'show':'hide']();
+            $('#rmSection')[this.value=='rm'? 'show':'hide']();
+        });
+
+        $('#cbo_category').change(function () {
+            var catId = $(this).val();
+            if (!catId) return;
+
+            $.getJSON('@Url.Action("GetRMListByCategory")', { categoryId: catId }, function (data) {
+                var rows = '';
+                data.forEach(function (rm, idx) {
+                    console.log(rm);
+                    rows += '<tr>' +
+                        '<td>' + rm.code + '</td>' +
+                        '<td>' + rm.name + '</td>' +
+                        '<td><input name="RMWiseRows[' + idx + '].LeadTimeDays" class="form-control" value="' + (rm.leadTimeDays ?? 0) + '" /></td>' +
+                        '<td><input name="RMWiseRows[' + idx + '].BufferDays" class="form-control" value="' + (rm.bufferDays ?? 0) + '" /></td>' +
+                        '<input type="hidden" name="RMWiseRows[' + idx + '].RMId" value="' + rm.ritemId + '" />' +
+                        '<input type="hidden" name="RMWiseRows[' + idx + '].RMName" value="' + rm.name + '" />' +
+                        '<input type="hidden" name="RMWiseRows[' + idx + '].RMCode" value="' + rm.code + '" />' +
+                        '</tr>';
+                });
+
+                $('#rmRows').html(rows);
+            });
+        });
+
+        });
+        // AJAX form success/failure
+        function ShowSuccess(msg) { alert(msg); }
+        function ShowFailure(xhr) { alert('Error: ' + xhr.responseText); }
+    </script>
+}

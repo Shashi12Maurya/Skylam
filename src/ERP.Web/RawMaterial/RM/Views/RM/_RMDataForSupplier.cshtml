@@ -1,0 +1,46 @@
+﻿@using ERP.Domain.Entities;
+@model IEnumerable<ViewRMList>
+@{
+    int rowNumber = 1;
+}
+<table id="WTDataTable" class="table table-responsive" width="100%" cellspacing="0">
+    <thead>
+        <tr>
+            <th><input type='checkbox' class='selectall'></th>
+            <th>S.No.</th>
+
+            <th>Category</th>
+            <th>SubCategory</th>
+            <th>Photo</th>
+            <th>RM Code</th>
+            <th>RM Name</th>
+            <th>RM Size</th>
+            <th>Unit</th>
+            <th class="hidden">&nbsp;</th>
+            <th class="hidden">&nbsp;</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model != null)
+        {
+            @foreach (var onerow in Model)
+            {
+                <tr>
+                    <td><input type='checkbox' class='chk'></td>
+                    <td>@(rowNumber++)</td>
+
+                    <td>@onerow.CategoryName</td>
+                    <td>@onerow.SubCategoryName</td>
+                    <td><a href="@Url.Content("~/" + onerow.Title)" target='_blank'><img src="@Url.Content("~/" + onerow.Title)" width='20' height='20' class="zoom"></a></td>
+                    <td class="td-nowrap">@onerow.Code</td>
+                    <td class="rmname">@onerow.Full_Name</td>
+                    <td>@onerow.SizeName</td>
+                    <td>@onerow.PUnitSName</td>
+                    <td class="hidden ritemid">@onerow.RitemId</td>
+
+                    @*                <td class="hidden costingid"> @onerow.</td>*@
+                </tr>
+            }
+        }
+    </tbody>
+</table>

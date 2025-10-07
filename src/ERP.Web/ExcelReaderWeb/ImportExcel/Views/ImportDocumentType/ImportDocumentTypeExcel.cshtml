@@ -1,0 +1,44 @@
+﻿
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Upload Document Type Excel";
+
+}
+<form action="PostUploadDocumentTypeExcel" controller="ImportDocumentType" enctype="multipart/form-data" method="POST">
+    <div class="container">
+        <div class="row">
+            <div class="col-xs-12 col-sm-6 col-lg-4">
+
+                <div class="thumbnail thumbnail-mod-1">
+                    <div class="form">
+                        <p class="contact loginfail"> @ViewData["SuccessMsg"]</p>
+
+                        <p class="contact">
+                            <label>Upload File</label>
+                        </p>
+                        <input type="file" id="myFile" name="file" required>
+                        <p class="contact"></p>
+                        <input type="submit" value="Upload">
+                    </div>
+                    <p>
+                        <b>@Html.ActionLink("Click Here To Go Document Type List", "DocumentTypeList", "DocumentType", new { area = "DocumentType" })</b>
+                    </p>
+                    <div style="display:flex;padding-bottom:2rem">
+                        <span style="margin-right:6px;">Click here to Download Sample Excel file</span>
+                        <a href="@Url.Content("~/uploads/excelsamplefile/DocumentTypeExcelSample.xlsx")" download><img src="~/images/download.png" /></a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 col-lg-4 col-sm-4">
+                @if (@ViewData["excelWarning"] != null)
+                {
+                    <div class="thumbnail thumbnail-mod-1">
+                        <p class="contact loginfail"> @ViewData["excelWarning"]</p>
+                    </div>
+                }
+
+            </div>
+        </div>
+    </div>
+</form>
+

@@ -1,0 +1,122 @@
+﻿@model ERP.Web.Areas.ProductOpeningStock.Models.ProductOpeningStockModel;
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Grade Change";
+}
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+
+@section Scripts {
+    <script type="text/javascript">
+        
+        $(document).ready(function () {
+            $("#ProductQRCode").change(function (event) {
+                var Value = $("#ProductQRCode").val();
+                if (Value == null || Value == "" || Value == "0") {
+                    return;
+                }
+
+                var rackid = $("#cbo_rackno").val();
+                if (isNaN(rackid) || rackid == 0) {
+                    alert("Please slect Rack");
+                    $("#ProductQRCode").val('');
+                    $("#RackID").focus();
+                    return;
+                }
+
+                var gradecode = $("#cbo_gradecode").val();
+                if (gradecode=="" || gradecode == null) {
+                    alert("Please slect Grade");
+                    $("#ProductQRCode").val('');
+                    $("#GradeCode").focus();
+                    return;
+                }
+
+                var masterdata = {
+                    QRCode: Value,
+                    RackId: parseInt(rackid),
+                    GradeCode:gradecode,
+                };
+
+                $("#loading").show();
+                var re = JSON.stringify(masterdata);
+                console.log(re);
+                $.ajax({
+                    type: 'POST',
+                    url: '@Url.Action("PutGradeChangeByQR")',  // Ensure this URL is correctly generated server-side
+                    data: JSON.stringify(masterdata),
+                    contentType: 'application/json',
+                    success: function (data) {
+                        console.log(data);
+                        var result = JSON.parse(data);
+                        console.log(result);
+                        if (result.statusCode == 200) {
+                            $("#successmsg").html(result.message).css({
+                                "color": "green",
+                                "display": "block"
+                            });
+
+                            setTimeout(function () {
+                                $("#successmsg").fadeOut();
+                            }, 2000); // Hide after 2 second (2000 milliseconds)
+                            $("#ProductQRCode").val('');
+                            $("#ProductQRCode").focus();
+                        } else {
+                            $("#successmsg").html(result.message).css({
+                                "color": "red",
+                                "display": "block"
+                            });
+                            setTimeout(function () {
+                                $("#successmsg").fadeOut();
+                            }, 2000); // Hide after 2 second (2000 milliseconds)
+                            $("#ProductQRCode").val('');
+                            $("#ProductQRCode").focus();
+                        }
+                        $("#loading").hide(); // Hide loading indicator after success
+                    },
+                    error: function (error) {
+                        console.log(error);
+                        $("#loading").hide(); // Hide loading indicator after error
+                    }
+                });
+            });
+        });
+    </script>
+}
+<div id="loading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+    <p style="position: absolute; top: 30%; left: 45%; color: White;">
+        Loading, please wait...<img src="../../images/ajax-loading.gif" />
+    </p>
+</div>
+<div class="clear"></div>
+<div class="container containerheight">
+    <div class="row clearleft-custom flow-offset-1">
+
+        <div class="col-xs-12 col-sm-6 col-lg-6">
+            <div class="thumbnail thumbnail-mod-1">
+                <div class="form">
+                    <h4>Grade Change</h4>
+
+                    <p class="contact">                       
+                    </p>
+                    @Html.DropDownListFor(a => a.RackID, new SelectList(Model.RackNoList, "Value", "Text", Model.RackID), "-- Move To Rack --", new { id = "cbo_rackno", @required = "true", @class = "selectpicker show-tick largeinputwidth" })
+                    
+                    <p class="contact">
+                    </p>
+                    @Html.DropDownListFor(a => a.GradeCode, new SelectList(Model.GradeCodeList, "Value", "Text", Model.GradeCode), "-- Move To Grade --", new { id = "cbo_gradecode", @required = "true", @class = "selectpicker show-tick largeinputwidth" })
+
+                    <p class="contact"><label>Scan QR Code</label><span style="margin-left:5px"><img src="@Url.Content("~/images/qr-code.png")" style="width:18px;" /></span></p>
+                    @Html.TextBoxFor(a => a.ProductQRCode)
+                    <div id="FromBarcodeDetails">
+                    </div>
+                    <span id="successmsg"></span>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+

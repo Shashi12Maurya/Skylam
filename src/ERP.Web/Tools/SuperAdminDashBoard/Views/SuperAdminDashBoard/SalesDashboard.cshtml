@@ -1,0 +1,423 @@
+﻿@model ERP.Domain.Entities.SaleOrderDashboardModel;
+@using Microsoft.AspNetCore.Http;
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Order Dashboard";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Sales Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .card h6 {
+            font-size: 14px;
+            margin-bottom: 0;
+        }
+
+        .card small {
+            font-size: 12px;
+            color: #eee;
+        }
+
+        .chart-container {
+            min-height: 300px;
+        }
+
+        .bg-custom-teal {
+            background-color: #33b5b5;
+            color: white;
+        }
+
+        #chartTrend, #chartMonthWise {
+            border: 1px solid #ccc;
+            padding: 15px;
+            border-radius: 10px;
+            background-color: #f9f9f9;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="container mt-4">
+        <h2 class="mb-4">📈 Order Dashboard</h2>
+
+        <!-- Summary Cards -->
+        <div class="row justify-content-center mb-4">
+            <div class="col-md-2">
+                <div class="card text-white bg-primary">
+                    <div class="card-body">
+                        <h6>No Of Orders</h6>
+                        <small>Year to Date</small>
+                        <h4>@Model.NoOfOrder_YearToDate</h4>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="card text-white bg-info">
+                    <div class="card-body">
+                        <h6>Orders Previous Month</h6>
+                        <small>@DateTime.Now.AddMonths(-1).ToString("MMMM yyyy")</small>
+                        <h4>@Model.NoOfOrder_PreviousMonth</h4>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="card text-white bg-success">
+                    <div class="card-body">
+                        <h6>Orders this Month</h6>
+                        <small>@DateTime.Now.ToString("MMMM yyyy")</small>
+                        <h4>@Model.NoOfOrder_ThisMonth</h4>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="card text-white bg-custom-teal">
+                    <div class="card-body">
+                        <h6>Yesterday Orders</h6>
+                        <small>@DateTime.Now.AddDays(-1).ToString("MMMM d, yyyy")</small>
+                        <h4>@Model.NoOfOrder_Yesterday</h4>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="card text-white bg-warning">
+                    <div class="card-body">
+                        <h6>Today's Orders</h6>
+                        <small>@DateTime.Now.ToString("MMMM d yyyy")</small>
+                        <h4>@Model.NoOfOrder_Today</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row justify-content-center mb-4">
+            <div class="col-md-2">
+                <div class="card text-white bg-primary">
+                    <div class="card-body">
+                        <h6>Total Qty</h6>
+                        <small>Year to Date</small>
+                        <h4>@Model.NoOfQty_YearToDate</h4>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="card text-white bg-info">
+                    <div class="card-body">
+                        <h6>Qty Previous Month</h6>
+                        <small>@DateTime.Now.AddMonths(-1).ToString("MMMM yyyy")</small>
+                        <h4>@Model.NoOfQty_PreviousMonth</h4>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="card text-white bg-success">
+                    <div class="card-body">
+                        <h6>Qty This Month</h6>
+                        <small>@DateTime.Now.ToString("MMMM yyyy")</small>
+                        <h4>@Model.NoOfQty_ThisMonth</h4>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="card text-white bg-custom-teal">
+                    <div class="card-body">
+                        <h6>Yesterday Qty</h6>
+                        <small>@DateTime.Now.AddDays(-1).ToString("MMMM d, yyyy")</small>
+                        <h4>@Model.NoOfQty_Yesterday</h4>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="card text-white bg-warning">
+                    <div class="card-body">
+                        <h6>Today's Qty</h6>
+                        <small>@DateTime.Now.ToString("MMMM d yyyy")</small>
+                        <h4>@Model.NoOfQty_Today</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row justify-content-center mb-4">
+            <div class="col-md-2">
+                <div class="card text-white bg-primary">
+                    <div class="card-body">
+                        <h6>Total value</h6>
+                        <small>Year to Date</small>
+                        <h4>₹ @Model.TotalAmount_YearToDate_Cr.ToString("0.00") Cr</h4>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="card text-white bg-info">
+                    <div class="card-body">
+                        <h6>value Previous Month</h6>
+                        <small>@DateTime.Now.AddMonths(-1).ToString("MMMM yyyy")</small>
+                        <h4>₹ @Model.TotalAmount_PreviousMonth_Cr.ToString("0.00") Cr</h4>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="card text-white bg-success">
+                    <div class="card-body">
+                        <h6>value This Month</h6>
+                        <small>@DateTime.Now.ToString("MMMM yyyy")</small>
+                        <h4>₹ @Model.TotalAmount_ThisMonth_Cr.ToString("0.00") Cr</h4>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="card text-white bg-custom-teal">
+                    <div class="card-body">
+                        <h6>Yesterday value</h6>
+                        <small>@DateTime.Now.AddDays(-1).ToString("MMMM d, yyyy")</small>
+                        <h4>₹ @Model.TotalAmount_Yesterday_Cr.ToString("0.00") Cr</h4>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="card text-white bg-warning">
+                    <div class="card-body">
+                        <h6>Today's value</h6>
+                        <small>@DateTime.Now.ToString("MMMM d yyyy")</small>
+                        <h4>₹ @Model.TotalAmount_Today_Cr.ToString("0.00") Cr</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Updated Order -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card mb-4">
+                    <div class="card-body" style="top:0px;margin-bottom:10px;">
+                        <div class="card-header">
+                        <button class="btn btn-primary" onclick="UpdatedOrderList()">Show Updated Order List</button>
+                        <button class="btn btn-primary" id="excel" style="display: none;width:8%;">Excel</button>
+                        </div>
+                        <div id="updatedOrder" style="height: 400px; overflow-y: auto; overflow-x: hidden; top: 0px; display: none;"></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-body">
+                            <h4 class="text-center">Top 10 Fast Selling Product in 90 Days</h4>
+                            <button class="btn btn-primary ms-2" id="excel" style="width: 8%;">Excel</button>
+                            <div id="FastMoovingProductDiv" style="min-height: 250px; background-color: #f9f9f9; border-radius: 6px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Charts Section -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h4 class="text-center">Sale Trend (Last 15 Days)</h4>
+                        <div id="chartTrend" style="min-height: 400px; margin-bottom: 10px; background-color: #f9f9f9; border-radius: 6px;"></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-body">
+                        <h4 class="text-center">Sale Month Wise (Last 6 Month)</h4>
+                        <div id="chartMonthWise" style="min-height: 400px; background-color: #f9f9f9; border-radius: 6px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detailed Report Links -->
+        <div class="card">
+            <div class="card-header">📋 Detailed Reports</div>
+            <div class="card-body">
+                <ul class="list-group">
+                    <li class="list-group-item"><a href="@Url.Content("~/SaleOrder/SaleOrder/SaleOrderSummary")" target="_blank">3.1 Sales Summary</a></li>
+                    <li class="list-group-item"><a href="@Url.Content("~/SaleMonthCategoryWise/SaleMonthCategoryWise/SaleMonthCategoryWiseList")" target="_blank">3.2 Sale Month Category Wise</a></li>
+                    <li class="list-group-item"><a href="@Url.Content("~/MISReports/MISDispatchSummary/MISDispatchSummaryDateBuyerWiseList")">3.3 Customer-Wise Sales Report</a></li>
+                    <li class="list-group-item"><a href="@Url.Content("~/MISReports/RMWiseSales/RMWiseSalesReport")" target="_blank">3.4 RM-Wise Sales Report</a></li>
+                    <li class="list-group-item"><a href="@Url.Content("~/MISReports/SalesOrderPendingReport/SalesOrderPendingReport")" target="_blank">3.5 Sales Order Pending Report</a></li>
+                    <li class="list-group-item"><a href="@Url.Content("~/Dispatch/Dispatch/DispatchList")" target="_blank">3.6 Dispatch Report</a></li>
+                    <li class="list-group-item"><a href="@Url.Content("~/SheetsReturn/SheetsReturn/SheetsReturnList")" target="_blank">3.7 Returned Goods Report</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart.js CDN -->
+    <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script type="text/javascript">
+  
+       google.charts.load('current', { packages: ['corechart'] });
+        google.charts.setOnLoadCallback(function () {
+            SaleTrendData();
+            SaleMonthWiseData();
+        });
+
+        function SaleTrendData() {
+            $.ajax({
+                url: '@Url.Action("GetViewSaleTrend", "SuperAdminDashBoard", new { Area = "SuperAdminDashBoard" })',
+                dataType: "json",
+                type: "GET",
+                success: function (data) {
+                    SaleTrendChart(data);
+                },
+                error: function () {
+                    alert("Error loading Sale Trend Data.");
+                }
+            });
+        }
+
+        function SaleTrendChart(data) {
+            var dataArray = [['DispatchCompleteDate', 'NoOfSheets', { role: 'annotation' }]];
+            $.each(data, function (i, item) {
+                var dateOnly = new Date(item.dispatchCompleteDate);
+                dataArray.push([dateOnly, item.noOfScan, item.noOfScan.toString()]);
+            });
+              console.log(dataArray);
+            var dataTable = google.visualization.arrayToDataTable(dataArray);
+
+            var options = {
+                chartArea: { width: '60%' },
+                hAxis: {
+                    title: 'Date',
+                    format: 'ddMMM',
+                    gridlines: { count: data.length },
+                    ticks: dataArray.slice(1).map(row => row[0])
+                },
+                vAxis: { title: 'Sale Qty' },
+                legend: { position: 'none' },
+                annotations: {
+                    alwaysOutside: true,
+                    textStyle: {
+                        fontSize: 12,
+                        color: '#000',
+                        auraColor: 'none'
+                    }
+                },
+                pointSize: 5
+            };
+
+            var chart = new google.visualization.LineChart(document.getElementById('chartTrend'));
+            chart.draw(dataTable, options);
+        }
+
+        function SaleMonthWiseData() {
+            $.ajax({
+                url: '@Url.Action("GetViewSaleMonthWise", "SuperAdminDashBoard", new { Area = "SuperAdminDashBoard" })',
+                dataType: "json",
+                type: "GET",
+                success: function (data) {
+                    SaleMonthWiseChart(data);
+                },
+                error: function () {
+                    alert("Error loading Sale Month-Wise Data.");
+                }
+            });
+        }
+
+        function SaleMonthWiseChart(data) {
+            var dataArray = [['SaleMonth', 'NoOfSheets', { role: 'annotation' }]];
+            $.each(data, function (i, item) {
+                if (item.saleMonth && item.saleYear) {
+                    var dateOnly = new Date(item.saleYear, item.saleMonth - 1, 1);
+                    var month = dateOnly.toLocaleString('default', { month: 'short' });
+                    var monthYear = month + ' ' + item.saleYear;
+                    dataArray.push([monthYear, item.noOfScan, item.noOfScan.toString()]);
+                }
+            });
+
+            // Optional sorting by month-year (in correct date order)
+            dataArray = [dataArray[0]].concat(
+                dataArray.slice(1).sort((a, b) => new Date('1 ' + a[0]) - new Date('1 ' + b[0]))
+            );
+
+            var dataTable = google.visualization.arrayToDataTable(dataArray);
+
+            var options = {
+                chartArea: { width: '60%' },
+                hAxis: {
+                    title: 'Month-Year',
+                    gridlines: { count: dataArray.length - 1 },
+                    ticks: dataArray.slice(1).map(row => row[0])
+                },
+                vAxis: { title: 'Sale Qty' },
+                legend: { position: 'none' },
+                annotations: {
+                    alwaysOutside: true,
+                    textStyle: {
+                        fontSize: 12,
+                        color: '#000',
+                        auraColor: 'none'
+                    }
+                },
+                pointSize: 5
+            };
+
+            var chart = new google.visualization.LineChart(document.getElementById('chartMonthWise'));
+            chart.draw(dataTable, options);
+        }
+
+        function UpdatedOrderList() {
+                $('#updatedOrder').hide().html('');      // Clear and hide initially
+                $('#loading').show();                    // Show loading spinner
+
+                var url = '@Url.Action("GetUpdatedOrderList_Partial", "SuperAdminDashBoard")';
+                $('#updatedOrder').load(url, function () {
+                       $("#updatedOrderDataTable").DataTable({
+                     aLengthMenu: [
+                         [10, 25, 50, 100, 500, 1000, 2500, 5000, 10000],
+                         [10, 25, 50, 100, 500, 1000, 2500, 5000, 10000]
+                     ],
+                     //dom: 'lrtip',
+                    orderMulti: false,  // Disable multi-column ordering
+                    searching: true     // ✅ Enable search box
+                 });
+                  $('#excel').show();
+
+                    $('#loading').hide();               // Hide loading
+                    $('#updatedOrder').fadeIn();        // Smoothly show updated order area
+                });
+            }
+      
+
+        $(function () {
+            $(document).ready(function(){
+                $("#loading").show();
+                 $("#FastMoovingProductDiv").html('');
+                var data = {
+                    "NoOfPastDays": parseInt(0),
+                    "NoOfArticles": parseInt(0),
+                }
+                console.log(JSON.stringify(data));
+                 var url = '@Url.Action("ProductMovementList_Partial", "ProductMovement", new { @area = "ProductMovement" })';
+                 $('#FastMoovingProductDiv').load(url, { _Obj: data }, function () {
+                    $("#loading").hide();
+                });
+            });
+        });
+                $(function () {
+            $("#excel").click(function () {
+                //alert("excel");
+                $(".table").table2excel({
+                    filename: "ERPExcel"
+                });
+            });
+        });
+    </script>
+</body>
+</html>
+<div id="loading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+    <p style="position: absolute; top: 30%; left: 45%; color: White;">
+        Loading, please wait...<img src="../../images/ajax-loading.gif" />
+    </p>
+</div>
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+<link href="~/datatables/css/dataTables.bootstrap4.min.css" rel="stylesheet" />
+<script src="~/datatables/js/jquery.dataTables.min.js"></script>
+<script src="~/datatables/js/dataTables.bootstrap4.min.js"></script>
+<script src="~/js/table2excel.js" type="text/javascript"></script>

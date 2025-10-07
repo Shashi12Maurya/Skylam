@@ -1,0 +1,106 @@
+﻿@model ERP.Web.Areas.Costing.Models.CostingModel
+<script type="text/javascript">
+
+    prevententertosubmit();
+
+    $(function () {
+        $('#submit_popup').click(function () {
+            //alert("save");
+
+            var reserveqty = parseFloat($(".qty").val());
+            //alert(reserveqty);
+            if (reserveqty <= 0) {
+                alert("Reserve Qty cannot be zero");
+                return;
+            }
+
+            var requiredqty = parseFloat($("#RequiredQty").val());
+            var stockqty = parseFloat($("#StockQty").val());
+
+            if (requiredqty <= stockqty) {
+                if (reserveqty > requiredqty) {
+                    alert("Reserve Qty cannot be greater than Required Qty");
+                    return;
+                }
+            }
+            if (requiredqty >= stockqty) {
+                if (reserveqty > stockqty) {
+                    alert("Reserve Qty cannot be greater than Stock Qty");
+                    return;
+                }
+            }
+
+            var isAllValid = true;
+
+            //alert("1");
+            if (isAllValid) {
+                var masterdata = {
+                    ReserveQty: parseFloat(reserveqty),  //$('#EditMode').val(),
+                    SupplierId: 0,
+                    RitemId: parseInt($('#RitemId').val()),
+                    FitemId: 0,  //$("#MainProductId :selected").val(),
+                    OrderId: parseInt($("#OrderId").val()),
+                    ReserveStatus: 0,
+                }
+                //alert(masterdata);
+                //var re = JSON.stringify(masterdata);
+                //alert(re);
+
+                $(this).val('Please wait...');
+
+                $.ajax({
+                    type: 'POST',
+                    url: '@Url.Action("SaveReserveStock")',
+                    data: JSON.stringify(masterdata),
+                    contentType: 'application/json',
+                    success: function (data) {
+                        if (data == "Record Save") {
+                            @*window.location.href = '@Url.Action("OrderBOM", "Costing")';*@
+                            var orderid = parseInt($("#OrderId").val());
+                            //alert(orderid);
+                            var url = '@Url.Action("OrderBOM_Partial", "BOM")';
+                            $('#ddlproducts').load(url, { id: orderid });
+                            $("#div-reservestock").dialog('close');
+                        }
+                        else { alert('Error'); }
+                        $('#submit').val('SaveReserveStock');
+                    },
+                    error: function (error) {
+                        console.log(error);
+                        $('#submit').val('SaveReserveStock');
+                    }
+                });
+            }
+        });
+    });
+</script>
+
+<div class="clear"></div>
+<div class="container containerheight">
+    <div class="row clearleft-custom flow-offset-1">
+        <div class="col-xs-12 col-sm-6 col-lg-4">
+            <div class="thumbnail thumbnail-mod-1">
+                <div class="form">
+                    <h3>Reserve Stock</h3>
+
+                    <p class="contact">
+                        @Html.LabelFor(a => a.ReserveQty)
+                        @Html.HiddenFor(a => a.RitemId, new { id = "RitemId" })
+                        @Html.HiddenFor(a => a.OrderId)
+                        @Html.HiddenFor(a => a.RequiredQty)
+                        @Html.HiddenFor(a => a.StockQty)
+
+                    </p>
+                    @Html.TextBoxFor(a => a.ReserveQty, new { @required = "true", @class = "qty", style = "text-align:right" })
+
+                </div>
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+
+                <input id="submit_popup" type="submit" value="Reserve" class="button" />
+
+            </div>
+        </div>
+    </div>
+</div>

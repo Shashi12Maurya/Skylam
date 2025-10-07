@@ -1,0 +1,169 @@
+﻿@model ERP.Web.Areas.UserDashBoard.Models.UserDashBoardModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "User DashBoard Rights";
+}
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+@section Scripts {
+    <script type="text/javascript">
+        $(function () {
+            $('#form1').submit(function () {
+                if ($('#DashBoard input[type = checkbox]').is(':checked')) {
+                    // everything's fine...
+                } else {
+                    alert('Please checked atleast one DashBoard.');
+                    return false;
+                }
+            });
+        });
+    </script>
+}
+<script type="text/javascript">
+    function ShowSuccess(data) {
+        if (data == "Record Save") {
+            alert(data);
+            var userid = $('#cbo_user :selected').val();
+            var data = {
+                userid: parseInt(userid)
+            };
+            var url = '@Url.Action("ShowAssignedDashBoard", "UserDashBoard")';
+            $('#assignDashBoardlist').load(url, data, function () {
+            });
+        }
+        else {
+            alert("Record Not Save");
+        }
+    }
+
+    function HideForm() {
+        //When the form is submitted, we hide the form
+        $("#form-area").hide();
+    }
+
+    function ShowFailure(data) {
+        alert("Already Exist");
+    }
+</script>
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+    });
+    $(function () {
+        $("#cbo_user").change(function () {
+            var userid = $('#cbo_user :selected').val();
+            var data = {
+                userid: parseInt(userid)
+            };
+            var url = '@Url.Action("ShowAssignedDashBoard", "UserDashBoard")';
+            $('#assignDashBoardlist').load(url, data, function () {
+            });
+        });
+    });
+    //Remove Menu
+    $(function () {
+        $('#Submit3').click(function () {
+            // alert("Select Menu");
+            var isAllValid = true;
+
+            var userid = $('#cbo_user').val();
+            // alert(userid);
+
+            var menuid = {};
+            var t = 0;
+            var status = 0;
+            var list = [];
+
+            $('#assignDashBoardlist .chkboxDashBoard').each(function () {
+                var row = $(this);
+                if ($(".suppliercheckbox", this).prop('checked')) {
+                    var DashBoardpointid = $('.DashBoardpointid', row).val();
+                    status = 1;
+                    var child = {
+                        UserId: parseInt(userid),
+                        DashBoardPointId: parseInt(DashBoardpointid),
+                    }
+                    list.push(child);
+                }
+            });
+            if (status != 1) {
+                alert("Please Check DashBoard for remove.");
+                return;
+            }
+
+            if (isAllValid) {
+                $(this).val('Please wait...');
+
+                $.ajax({
+                    type: 'POST',
+                    url: '@Url.Action("RemoveUserAssignedDashBoard")',
+                    data: JSON.stringify(list),
+                    contentType: 'application/json',
+                    success: function (data) {
+                        if (data == "Record Save") {
+                            alert(data);
+                            var data = {
+                                userid: parseInt(userid)
+                            };
+                            var url = '@Url.Action("ShowAssignedDashBoard", "UserDashBoard")';
+                            $('#assignDashBoardlist').load(url, data, function () {
+                            });
+                        }
+                        else {
+                            alert('Error');
+                        }
+                        $('#Submit3').val('Remove');
+                    },
+                    error: function (error) {
+                        console.log(error);
+                        $('#Submit3').val('Remove');
+                    }
+                });
+            }
+        });
+    });
+
+</script>
+<form id="form1" asp-controller="UserDashBoard" asp-action="CreateUserDashBoard" data-ajax="true" data-ajax-success="ShowSuccess" data-ajax-failure="ShowFailure" data-ajax-method="POST">
+    @Html.ValidationSummary(true)
+    <div class="clear"></div>
+    <div class="container">
+        <div class="row clearleft-custom flow-offset-1">
+            <div class="col-xs-12 col-sm-6 col-lg-4">
+                <div class="thumbnail thumbnail-mod-1">
+                    <h3>User DashBoard Mapping</h3>
+                    <div class="form">
+                        <p class="contact">
+                            <label>User</label>
+                        </p>
+                        @Html.DropDownListFor(a => a.UserId, new SelectList(Model.UserList, "Value", "Text", Model.UserId), "-- Select --", new { id = "cbo_user", @required = "true", @class = "selectpicker show-tick"  })
+                        <div style="height:420px; overflow:auto" id="DashBoard">
+                            @for (int i = 0; i < Model.UserDashBoardRightModel.Count; i++)
+                            {
+                                @Html.CheckBoxFor(m => m.UserDashBoardRightModel[i].Selected, new {@class = "suppliercheckbox"})
+                                @Html.HiddenFor(m => m.UserDashBoardRightModel[i].DashBoardPointId)
+                                @Html.LabelFor(m => m.UserDashBoardRightModel[i].DashBoardPoint, Model.UserDashBoardRightModel[i].DashBoardPoint)
+                                <br />
+                            }
+                        </div>
+                    </div>
+                    <br />
+                    <input id="Submit2" type="submit" value="Assign" class="button" />
+                </div>
+            </div>
+            <div class="col-xs-12 col-sm-6 col-lg-4">
+                <div class="thumbnail thumbnail-mod-1">
+                    <h3>Assigned DashBoard Mapped</h3>
+                    <div class="form">
+                        <div id="assignDashBoardlist" style="height:420px; overflow:auto"></div>
+                    </div>
+                    <br />
+                    <input id="Submit3" type="button" value="Remove" class="button" />
+                </div>
+            </div>
+        </div>
+    </div>
+</form>

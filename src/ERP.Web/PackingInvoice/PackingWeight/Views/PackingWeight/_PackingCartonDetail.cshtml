@@ -1,0 +1,160 @@
+﻿@model List<ERP.Web.Areas.PackingWeight.Models.PackingWeightModel>
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+
+<div id="loading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+    <p style="position: absolute; top: 30%; left: 45%; color: White;">
+        Loading, please wait...<img src="../../images/ajax-loading.gif" />
+    </p>
+</div>
+ 
+<script type="text/javascript">
+    $(document).on('keydown', '.grosswt', function (e) { -1 !== $.inArray(e.keyCode, [46, 8, 9, 27, 13, 110, 190]) || (/65|67|86|88/.test(e.keyCode) && (e.ctrlKey === true || e.metaKey === true)) && (!0 === e.ctrlKey || !0 === e.metaKey) || 35 <= e.keyCode && 40 >= e.keyCode || (e.shiftKey || 48 > e.keyCode || 57 < e.keyCode) && (96 > e.keyCode || 105 < e.keyCode) && e.preventDefault() });
+
+    $(function () {
+        $('#submit').click(function () {
+            //$("#issuermlist").html('');
+            var isAllValid = true;
+
+            var packingid = $("#cbo_packingno :selected").val();
+            //alert(packingid);
+            if (packingid == "") {
+                alert("Please select Packing.");
+                return;
+            }
+
+            var norow = $('#elementorderdetailsItems .mycontainer').html();
+            //alert(norow);
+            if (norow === undefined) {
+                alert("Please Check Packing.");
+                return;
+            }
+
+            var amount = 0;
+            var zeroStatus = 0;
+            var status = 0;
+            $('#elementorderdetailsItems tr.mycontainer').each(function () {
+                var grosswt = parseFloat($('.grosswt', this).val()); 
+                var cartonwt = parseFloat($('.cartonwt', this).val());
+                //alert(grosswt);
+                //alert(cartonwt);
+                if (grosswt <= 0) {
+                    zeroStatus = 1;
+                }
+                if (grosswt <= cartonwt) {
+                    status = 1;
+                }
+            });
+            if (zeroStatus == 1) {
+                alert("Gross Weight Cannot be less than Zero.");
+                return;
+            }
+            if (status == 1) {
+                alert("Gross Weight Cannot be less than Carton Weight.");
+                return;
+            }
+             
+            var list = [];
+            $('#elementorderdetailsItems tr.mycontainer').each(function (index, ele) {
+                var masterdata = {
+                    //PackingWeightID: 0,
+                    //PackingID: parseInt($('.packingid', this).val()),
+                    //CartonID: parseInt($('.cartonid', this).val()),
+                    //CartonNo: parseInt($('.cartonno', this).val()),
+                    //Dimension: $('.dimension', this).val(),
+                    //CartonWeight: parseFloat($('.cartonwt', this).val()),
+                    //GrossWeight: parseFloat($('.grosswt', this).val()),
+                    //NetWeight: parseFloat($('.netwt', this).val()),
+
+                    EditMode: parseInt($('#EditMode').val()),
+                    PackingID: parseInt($('.packingid', this).val()),
+                    CartonID: parseInt($('.cartonid', this).val()),
+                    CartonNo: parseInt($('.cartonno', this).val()),
+                    Dimension: $('.dimension', this).val(),
+                    CartonWeight: parseFloat($('.cartonwt', this).val()),
+                    GrossWeight: parseFloat($('.grosswt', this).val()),
+                    NetWeight: parseFloat($('.netwt', this).val()),
+                }
+                list.push(masterdata);
+                //alert(masterdata);
+                //var re = JSON.stringify(masterdata);
+                //alert(re);
+            })
+
+            //return;
+             
+            if (isAllValid) {
+
+                if (list == null) {
+                    return;
+                }
+                $("#loading").show();
+                $(this).val('Please wait...');
+
+                $.ajax({
+                    type: 'POST',
+                    url: '@Url.Action("SavePackingWeight")',
+                    data: JSON.stringify(list),
+                    contentType: 'application/json',
+                    success: function (data) {
+                        if (data) {
+                            alert(data);
+                            window.location.href = '@Url.Action("PackingWeight", "PackingWeight")';
+                            $("#loading").hide();
+                        }
+                        else {
+                            alert('Error');
+                            $('#submit').val('Save PackingWeight');
+                            $("#loading").hide();
+                        }
+
+                        $('#submit').val('Save PackingWeight');
+                    },
+                    error: function (error) {
+                        //console.log(error);
+                        alert('Error');
+                        $('#submit').val('Save PackingWeight');
+                    }
+                });
+            }
+        });
+    });
+</script>
+
+<div class="form">
+    <table class="table table-responsive" id="elementorderdetailsItems">
+        <thead>
+            <tr>
+                <td class="ratewidth tableheading">Carton No.</td>
+                <td class="selectwidth tableheading">Dimension</td>
+                <td class="selectwidth tableheading">Carton Weight (KG)</td>
+                <td class="selectwidth tableheading">Gross Weight (KG)</td>
+                <td class="selectwidth tableheading">Net Weight (KG)</td>
+                @*<td class="ratewidth tableheading hidden">Cartonid</td>
+                    <td class="ratewidth tableheading hidden">Packingid</td>*@
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null)
+            {
+                @for (int i = 0; i < Model.Count; i++)
+                {
+                    <tr class="mycontainer">
+                        <td>@Html.TextBoxFor(m => m[i].CartonNo, new { @required = "true", @readonly = "true", @class = "cartonno rightalign", @disabled ="true"   })</td>
+                        <td>@Html.TextBoxFor(m => m[i].Dimension, new { @required = "true", @readonly = "true", @class = "dimension rightalign", @disabled = "true" })</td>
+                        <td>@Html.TextBoxFor(m => m[i].CartonWeight, "{0:0.00}", new { @required = "true", @readonly = "true", @class = "cartonwt ratewidth rightalign", @disabled = "true" })</td>
+                        <td>@Html.TextBoxFor(m => m[i].GrossWeight, "{0:0.00}", new { @required = "true", @class = "grosswt ratewidth rightalign" })</td>
+                        <td>@Html.TextBoxFor(m => m[i].NetWeight, "{0:0.00}", new { @required = "true", @readonly = "true", @class = "netwt ratewidth rightalign", @disabled = "true" })</td>
+                        @*<td></td>
+                            <td></td>*@
+                        @Html.HiddenFor(m => m[i].CartonID, new { @class = "cartonid" })
+                        @Html.HiddenFor(m => m[i].PackingID, new { @class = "packingid" })
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+    <input id="submit" type="submit" value="Save PackingWeight" />
+</div>

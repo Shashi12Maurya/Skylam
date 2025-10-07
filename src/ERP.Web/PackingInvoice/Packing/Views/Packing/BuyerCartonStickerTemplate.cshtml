@@ -1,0 +1,138 @@
+﻿@model ERP.Web.Areas.Packing.Models.PackingModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Buyer Carton Sticker Template";
+}
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+
+<meta charset="UTF-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="" />
+<meta name="keywords" content="" />
+
+@section Scripts {
+    <script type="text/javascript">
+        $(function () {
+            $("#cbo_party").change(function () {
+                var buyerid = $("#cbo_party :selected").val();
+                $.ajax({
+                    cache: false,
+                    url: '@Url.Action("GetBuyerCartonSticker")',
+                    type: "GET",
+                    data: { buyerid: buyerid },
+                    dataType: 'JSON',
+                    success: function (data) {
+                        //alert(data);
+                        if (data != null) {
+                            var temlateid = (data.templateID);
+                            //alert("temlateid : " + temlateid);
+                            $('input[name="TemplateID"][value="' + temlateid + '"]').prop('checked', true).change();
+                        }
+                        else
+                        {
+                            $('input[name="TemplateID"]').prop('checked', false).change();
+                            $('.container').find('div').each(function (index, element) {
+                                $(element).css('border-color', 'white');
+                            });
+                        }
+                    },
+                });
+            });
+        });
+
+        $(function () {
+            $('input[name="TemplateID"]').change(function () {
+                //alert("radio");
+                $('.container').find('div').each(function (index, element) {
+                    $(element).css('border-color', 'white');
+                });
+                $(this).parent("div").css('border-color', 'red');
+            });
+        });
+
+        $(function () {
+            $('#submit').click(function () {
+                var isAllValid = true;
+                if ($("input[name='TemplateID']:checked").length == 0) {
+                    alert("Please select any template.");
+                    return;
+                }
+                var templateid = parseInt($("input[name='TemplateID']:checked").val());
+
+                var buyerid = $("#cbo_party :selected").val();
+                if (buyerid == "") {
+                    alert("Please select Buyer.");
+                    return;
+                }              
+
+                if (isAllValid) {
+                    var masterdata = {
+                        TemplateID: parseInt(templateid),
+                        BuyerId: parseInt($('#cbo_party :selected').val()),
+                    }
+                    //alert(masterdata);
+                    //var re = JSON.stringify(masterdata);
+                    //alert(re);
+                    //return;
+                    $(this).val('Please wait...');
+                    $.ajax({
+                        type: 'POST',
+                        url: '@Url.Action("BuyerCartonStickerTemplate")',
+                        data: JSON.stringify(masterdata),
+                        contentType: 'application/json',
+                        success: function (data) {
+                            if (data == "Record Save") {
+                                alert(data);
+                                window.location.href = '@Url.Action("BuyerCartonStickerTemplate", "Packing")';
+                            }
+                            else {
+                                alert('Something went wrong.');
+                                $('#submit').val('Save');
+                            }
+                        },
+                        error: function (error) {
+                            console.log(error);
+                            $('#submit').val('Save');
+                        }
+                    });
+                }
+            });
+        });
+    </script>
+}
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+    });
+</script>
+
+<div class="container">
+    @Html.DropDownListFor(a => a.BuyerId, new SelectList(Model.BuyerList, "Value", "Text", Model.BuyerId), "-- Buyer --", new { id = "cbo_party", @class = "selectpicker show-tick" })
+    <br />
+    <br />
+
+    @foreach (var v in Model.ListPackingCartonSticker)
+    {
+        <div class="col-xs-12 col-sm-6 col-lg-4">
+            <div class="thumbnail thumbnail-mod-1 bordernone">
+                <div style="border-style:solid; border-color:white;">
+                    <br />
+                    @Html.RadioButtonFor(x => x.TemplateID, v.TemplateID)
+                    <img src="@Url.Content(v.ImagePath)" width="250" height="240" />
+                    <br />
+                </div>              
+            </div>
+        </div>
+    }
+    <input id="submit" type="button" value="Save" class="button" />
+</div>
+
+
+
+

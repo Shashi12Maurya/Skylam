@@ -1,0 +1,23 @@
+﻿
+@model List<ERP.Domain.Entities.ViewReturnRMRecv>
+@{ int rowNumber = 1; }
+@*@(Html
+        .Grid(Model)
+        .Build(columns =>
+        {
+            columns.Add(model => 0).Titled("").RenderedAs(model => rowNumber++).Css("td-nowrap").Css("noExl");
+            columns.Add(model => model.ReturnRMRecvDate).Titled("Date").Formatted("{0:dd/MMM/yyyy}").Css("td-nowrap");
+            columns.Add(model => model.ReturnRMRecvNo).Titled("Recv No.").Css("td-nowrap");
+            columns.Add(model => model.ReturnRMNo).Titled("Request No.").Css("td-nowrap");
+            columns.Add(model => model.DepartmentName).Titled("Department");
+            columns.Add(model => model.SubCategoryName).Titled("SubCategory");
+            columns.Add(model => model.Full_Name).Titled("RawMaterial");
+            columns.Add(model => model.SupplierName).Titled("Supplier");
+            columns.Add(model => model.RackNo).Titled("Rack");
+            columns.Add(model => model.LotNo).Titled("LotNo");
+            columns.Add(model => model.ReturnQty).Titled("Qty.").Formatted("{0:0.0000}");
+            columns.Add(model => model.Unit).Titled("Unit");
+        })
+        .Filterable(false)
+        .Css("table-hover")
+)*@

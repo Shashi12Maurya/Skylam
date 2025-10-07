@@ -1,0 +1,100 @@
+﻿@using ERP.Domain.Entities
+@model List<ViewRMReorderLevelReport>
+
+@{
+    int rowNumber = 1;
+}
+
+@if (Model != null && Model.Any())
+{
+    <div style="height: 400px; overflow-y: auto; overflow-x: hidden; top: 0px;">
+        <table id="RMMinimumLevelManualDataTable" class="table table-bordered table-striped dt-responsive" width="100%" cellspacing="0">
+        <thead style="position: sticky; top: -2px; background-color: #f9f9f9;">
+            <tr>
+                <th>S No.</th>
+                <th>Category</th>
+                <th>Sub Category</th>
+                <th>Code</th>
+                <th>Name</th>
+                <th class="">Daily Consumption</th>
+                <th class=""> Stock</th>
+                <th class=""> Stock Required</th>
+                <th class="">Shortage Qty</th>       
+                    <th class="hidden"></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var row in Model)
+            {
+                <tr>
+                    <td>@(rowNumber++)</td>
+                    <td>@row.CategoryName</td>
+                    <td>@row.SubCategoryName</td>
+                    <td>@row.Code</td>
+                    <td>@row.Name</td>
+                        <td class="consumption rightalign">@row.Consumption</td>
+                        <td class="stock rightalign">@row.TotalCurrentStock.ToString("0.00")</td>
+                        <td class="average-consumption rightalign">@row.AverageConsumption.ToString("0.00")</td>
+                        <td class="shortage rightalign">@row.Shortage.ToString("0.00")</td>
+                        <td class="hidden">
+                            <input type="number" id="RMConsumption" value="30" min="1"
+                                   style="width:60px; text-align:center;" />
+                        </td>
+
+                    </tr>
+            }
+        </tbody>
+    </table>
+    </div>
+}
+else
+{
+    <p class="text-danger">No records found.</p>
+}
+<script>
+    function recalcAverage() {
+        var days = parseFloat($("#RMConsumption").val()) || 0;
+
+        $("#RMMinimumLevelManualDataTable tbody tr").each(function (i) {
+            var dailyConsumption = parseFloat($(this).find(".consumption").text()) || 0;
+            var stock = parseFloat($(this).find(".stock").text()) || 0;
+              var required = dailyConsumption * days;
+            $(this).find(".average-consumption").text(required.toFixed(2));
+            var shortage = stock - required;
+            var $cell = $(this).find(".shortage");
+
+            $cell.text(shortage.toFixed(2));
+
+            $cell.css("background-color", "").css("color", "");
+
+            if (shortage < 0) {
+                $cell.css("background-color", "#FF7F7F").css("color", "black");
+            } else {
+                $cell.css("background-color", "#90EE90").css("color", "black");
+            }
+        });
+    }
+
+
+    $(document).ready(function () {
+        recalcAverage();
+
+        $("#RMConsumption").on("input", function () {
+            recalcAverage();
+        });
+    });
+
+
+</script>
+<style>
+    .td-red {
+        background-color: #FF7F7F;
+        color: #ffb3b3;
+        font-weight: bold;
+    }
+
+    .td-green {background-color: #90EE90;
+        color: #b3ffb3;
+        font-weight: bold;
+    }
+</style>

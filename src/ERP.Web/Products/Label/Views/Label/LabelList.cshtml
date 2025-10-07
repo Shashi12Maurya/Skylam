@@ -1,0 +1,15 @@
+﻿@using ERP.Domain.Entities;
+
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "List Label";
+}
+
+<h1>Label List</h1>
+
+<div>
+    @Html.ActionLink("Create New Label", "CreateLabel", "Label")
+</div>
+
+@*@Html.AjaxGrid(Url.Action("LabelList_Partial"))*@

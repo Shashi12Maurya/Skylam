@@ -1,0 +1,26 @@
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using System.IO;
+
+namespace ERP.DataAccess
+{
+    public static class ServiceCollectionExtensions
+    {
+        public static void AddEntityFramework(this IServiceCollection services, string connectionString)
+        {
+            string sqlConnectionString = Configuration().GetConnectionString("ERPConnection");
+            services.AddDbContext<DBContext>(options => options.UseSqlServer(connectionString));
+        }
+
+        public static IConfigurationRoot Configuration()
+        {
+            var builder = new ConfigurationBuilder()
+                .SetBasePath(Directory.GetCurrentDirectory())
+                .AddJsonFile("appsettings.json", optional: true, reloadOnChange: true);
+
+            return builder.Build();
+        }
+
+    }
+}

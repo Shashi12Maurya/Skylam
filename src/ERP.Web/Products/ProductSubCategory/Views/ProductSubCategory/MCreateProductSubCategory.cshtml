@@ -1,0 +1,134 @@
+﻿@model ERP.Web.Areas.ProductSubCategory.Models.ProductSubCategoryModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "M Product Sub Category";
+}
+<div id="message-area"></div>
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+<script type="text/javascript">
+    function ShowSuccess(data) {
+        $(".container").find("input:text").val('');
+        $(".container").find("textarea").val('');
+        alert(data);
+    }
+
+    function HideForm() {
+        //When the form is submitted, we hide the form
+        $("#form-area").hide();
+    }
+
+    function ShowFailure(data) {
+        // alert(data);
+        alert("Already Exist");
+        //In the case that the AJAX call fails to communicate with the server
+        //(e.g. the user's internet connection cuts out), we should display a message to that effect
+        //  $('#message-area').html("<div class='alert alert-danger'><strong>Error!</strong>The server could not be contacted and your message has not been sent. Please check your internet connection and try again later.</div>");
+    }
+
+
+    $(function () {
+        $("#refreshcategory").click(function () {
+            $.ajax({
+                cache: false,
+                url: '@Url.Action("GetProductCategoryList")',
+                type: "GET",
+                data: {},
+                dataType: 'JSON',
+                success: function (data) {
+                    var data = JSON.parse(data);
+                    var items = [];
+                    items.push("<option value=''>" + "-- Select --" + "</option>");
+                    for (var i = 0; i < data.length; i++) {
+                        items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                    }
+                    $("#Belongto").html(items.join(' '));
+                    $("#Belongto").selectpicker('refresh');
+                },
+            });
+        });
+
+    });
+
+
+</script>
+
+<script type="text/javascript">
+    function readfile(input) {
+        if (input.files && input.files[0]) {
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                $('#image_preview').attr('src', e.target.result);
+            }
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+</script>
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+    });
+</script>
+
+<form asp-controller="ProductSubCategory" asp-action="MCreateProductSubCategory" enctype="multipart/form-data" method="post">
+    @Html.ValidationSummary(true)
+
+    <div class="clear"></div>
+    <div class="container">
+        <div class="row clearleft-custom flow-offset-1">
+            <div class="col-xs-12">
+                <div class="thumbnail thumbnail-mod-1">
+                    <div class="form">
+                        <p class="contact loginfail"> @ViewData["msg"]</p>
+                        <div>
+                            <h3>@Html.ActionLink("Product SubCategory List", "MProductSubCategoryList", "ProductSubCategory")</h3>
+                        </div>
+                        <div>
+                            <h2>Product Sub Category</h2>
+                        </div>
+                        <p class="contact">
+                            <strong><a href="@Url.Action("CreateProductCategory", "ProductCategory" , new { @area = "ProductCategory" }) " target='_blank' style="display:inline;"> P. Category </a></strong>
+                            <a href="#" id="refreshcategory" style="display:inline;"><span class="glyphicon glyphicon-refresh "></span></a>
+                        </p>
+                        @Html.DropDownListFor(a => a.Belongto, new SelectList(Model.ProductCategoryList, "Value", "Text", Model.Belongto), "-- Select --", new { @required = "true", @class = "selectpicker show-tick " })
+
+                        <p class="contact">
+                            <label>Sub Category </label>
+                        </p>
+                        @Html.TextBoxFor(a => a.ProductSubCategoryName, new { @required = "true", autocomplete = "off", maxlength = "50" })
+
+                        <p class="contact">
+                            <label>Short  Code </label>
+                        </p>
+                        @Html.TextBoxFor(a => a.ProductShortCode, new { @required = "true", autocomplete = "off", maxlength = "50" })
+
+                        @*<p class="contact">
+                        <label>Start With  </label>
+                        </p>
+                        @Html.TextBoxFor(a => a.ProductStartWith, new { @required = "true", autocomplete = "off", Type = "number" })*@
+
+                        <p class="contact">
+                            <label>Remark</label>
+                        </p>
+                        @Html.TextAreaFor(a => a.Description, new { autocomplete = "off", rows = "4", maxlength = "100" })
+
+                        <p class="contact">@Html.LabelFor(a => a.SubCatImagePath)</p>
+                        <div style="height:150px; overflow:auto">
+                            <input type="file" onchange="readfile(this);" id="file" name="file" multiple />
+                            <img id="image_preview" src="@Url.Content("~/uploads/subcatimage/subcatimage.jpg")" alt="your image" width="200" height="100" />
+                        </div>
+
+                        <p class="contact">
+                            <label>&nbsp;</label>
+                        </p>
+                        <input id="Submit1" type="submit" value="Save SubCategory" />
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>

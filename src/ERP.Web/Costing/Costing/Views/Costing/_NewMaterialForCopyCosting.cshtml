@@ -1,0 +1,230 @@
+﻿@model ERP.Web.Areas.Costing.Models.CostingModel
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+    });
+</script>
+
+<div class="form">
+    @Html.HiddenFor(a => a.EditMode)
+    @Html.HiddenFor(a => a.CostingID, new { @id = "costid" })
+
+    <div class="details">
+        <table class="table table-responsive" style='border-style: dotted; display:none;'>
+            <tr class="hidden_tr">
+                <td>
+                    @Html.DropDownListFor(a => a.RMCategoryID, new SelectList(Model.RMCategoryList, "Value", "Text", Model.RMCategoryID), "-- RM Cat --", new { @class = "rmcategory selectwidth" })
+                </td>
+                <td>
+                    @Html.DropDownListFor(a => a.RMSubCategoryID, new SelectList(Model.RMSubCategoryList, "Value", "Text", Model.RMSubCategoryID), "-- RM SubCat --", new { @class = "rmsubcategory selectwidth" })
+                </td>
+                <td>
+                    @Html.DropDownListFor(a => a.RitemId, new SelectList(Model.RMList, "Value", "Text", Model.RitemId), "-- RM --", new { @class = "rm selectwidth" })
+                </td>
+
+                <td>
+                    @Html.TextBoxFor(a => a.Qty, new { @class = "qty ratewidth rightalign", @maxlength = "8", @placeholder = "RM Qty" })
+                </td>
+
+                <td>
+                    @Html.TextBoxFor(a => a.Unit, new { @class = "unit ratewidth", @disabled = "true" })
+                </td>
+
+               @* <td>
+                    @Html.DropDownListFor(a => a.CompGroupId, new SelectList(Model.CompGroupList, "Value", "Text", Model.CompGroupId), "-- Group --", new { @class = "compgroup selectwidth inputwidth" })
+                </td>
+*@
+              @*  <td>
+                    @Html.DropDownListFor(a => a.Comp_Id, new SelectList(Model.ComponentList, "Value", "Text", Model.Comp_Id), "-- Component --", new { @class = "comp selectwidth inputwidth" })
+                </td>
+*@
+              @*  <td>
+                    @Html.TextBoxFor(a => a.CompQty, new { @class = "compqty ratewidth rightalign", maxlength = "5", @placeholder = "Comp Qty" })
+                </td>
+*@
+                <td>
+                    @Html.TextBoxFor(a => a.Remark, new { @class = "remark inputwidth", @placeholder = "Remark" })
+                </td>
+
+              @*  <td>
+                    @Html.DropDownListFor(a => a.SupplierId, new SelectList(Model.SupplierList, "Value", "Text", Model.SupplierId), "-- Supplier --", new { @class = "supp selectwidth inputwidth" })
+                </td>*@
+
+                @*<td>
+                    @Html.DropDownListFor(a => a.ProcessID, new SelectList(Model.ProcessList, "Value", "Text", Model.ProcessID), "-- Process --", new { @class = "process ratewidth" })
+                </td>
+*@
+
+                <td>
+                    @Html.HiddenFor(a => a.Rate, new { @class = "rate" })
+                    @Html.HiddenFor(a => a.CWAS, new { @class = "cwas" })
+                    @Html.HiddenFor(a => a.BOMWAS, new { @class = "bomwas" })
+                    @Html.HiddenFor(a => a.RItem_ID, new { @class = "rmid" })
+                    @Html.HiddenFor(a => a.IsComponent, new { @class = "iscomponent" })
+                 @*   @Html.HiddenFor(a => a.CompGroupId, new { @class = "compgroupid" })*@
+                   @* @Html.HiddenFor(a => a.Comp_Id, new { @class = "compid" })*@
+                   @* @Html.HiddenFor(a => a.SupplierId, new { @class = "suppid" })
+                    @Html.HiddenFor(a => a.ProcessID, new { @class = "processid" })*@
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <div id="orderItems form">
+        <table class="table table-responsive" id="orderdetailsItems">
+            <thead style="font-size:large">
+                <tr>
+                    <td>RM Cat</td>
+                    <td>RM SubCat</td>
+                    <td>RM</td>
+                    <td>RM Qty.</td>
+                    <td>Unit</td>
+                   @* <td>Group</td>
+                    <td>Component</td>
+                    <td>Comp Qty</td>*@
+                    <td>Remark</td>
+                    @*<td>Supplier</td>
+                    <td>Process</td>*@
+                    <td>&nbsp;</td>
+                    <td>&nbsp;</td>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="mycontainer">
+                    <td>
+                        @Html.DropDownListFor(a => a.RMCategoryID, new SelectList(Model.RMCategoryList, "Value", "Text", Model.RMCategoryID), "-- RM Cat --", new { @class = "rmcategory selectwidth" })
+                    </td>
+                    <td>
+                        @Html.DropDownListFor(a => a.RMSubCategoryID, new SelectList(Model.RMSubCategoryList, "Value", "Text", Model.RMSubCategoryID), "-- RM SubCat --", new { @class = "rmsubcategory selectwidth" })
+                    </td>
+                    <td>
+                        @Html.DropDownListFor(a => a.RitemId, new SelectList(Model.RMList, "Value", "Text", Model.RitemId), "-- RM --", new { @class = "rm selectwidth" })
+                    </td>
+
+                    <td>
+                        @Html.TextBoxFor(a => a.Qty, new { @class = "qty ratewidth rightalign", @maxlength = "8", @placeholder = "RM Qty" })
+                    </td>
+
+                    <td>
+                        @Html.TextBoxFor(a => a.Unit, new { @class = "unit ratewidth", @disabled = "true" })
+                    </td>
+
+                 @*   <td>
+                        @Html.DropDownListFor(a => a.CompGroupId, new SelectList(Model.CompGroupList, "Value", "Text", Model.CompGroupId), "-- Group --", new { @class = "compgroup selectwidth" })
+                    </td>
+
+                    <td>
+                        @Html.DropDownListFor(a => a.Comp_Id, new SelectList(Model.ComponentList, "Value", "Text", Model.Comp_Id), "-- Component --", new { @class = "comp selectwidth" })
+                    </td>
+
+                    <td>
+                        @Html.TextBoxFor(a => a.CompQty, new {@class = "compqty ratewidth rightalign", maxlength = "5", @placeholder = "Comp Qty" })
+                    </td>*@
+
+                    <td>
+                        @Html.TextBoxFor(a => a.Remark, new { @class = "remark inputwidth", @placeholder = "Remark" })
+                    </td>
+
+                   @* <td>
+                        @Html.DropDownListFor(a => a.SupplierId, new SelectList(Model.SupplierList, "Value", "Text", Model.SupplierId), "-- Supplier --", new { @class = "supp selectwidth" })
+                    </td>
+                    <td>
+                        @Html.DropDownListFor(a => a.ProcessID, new SelectList(Model.ProcessList, "Value", "Text", Model.ProcessID), "-- Process --", new { @class = "process ratewidth " })
+                    </td>*@
+
+                    <td>
+                        @Html.HiddenFor(a => a.Rate, new { @class = "rate" })
+                        @Html.HiddenFor(a => a.CWAS, new { @class = "cwas" })
+                        @Html.HiddenFor(a => a.BOMWAS, new { @class = "bomwas" })
+                        @Html.HiddenFor(a => a.RItem_ID, new { @class = "rmid" })
+                        @Html.HiddenFor(a => a.IsComponent, new { @class = "iscomponent" })
+                        @*@Html.HiddenFor(a => a.CompGroupId, new { @class = "compgroupid" })
+                        @Html.HiddenFor(a => a.Comp_Id, new { @class = "compid" })
+                        @Html.HiddenFor(a => a.SupplierId, new { @class = "suppid" })
+                        @Html.HiddenFor(a => a.ProcessID, new { @class = "processid" })*@
+                    </td>
+                </tr>
+
+                @if (Model.CostingRMComponentModel != null)
+                {
+                    @for (int i = 0; i < Model.CostingRMComponentModel.Count; i++)
+                    {
+                        <tr class="mycontainer">
+                            <td>
+                                @Html.DropDownListFor(a => a.CostingRMComponentModel[i].CategoryID, new SelectList(Model.RMCategoryList, "Value", "Text", Model.CostingRMComponentModel[i].CategoryID), "-- RM Cat --", new { @class = "rmcategory selectwidth" })
+                            </td>
+                             <td>
+                                @Html.DropDownListFor(a => a.CostingRMComponentModel[i].SubCategoryID, new SelectList(Model.CostingRMComponentModel[i].RMSubCategoryList, "Value", "Text", Model.CostingRMComponentModel[i].SubCategoryID), "-- RM SubCat --", new { @class = "rmsubcategory selectwidth" })
+                            </td>
+
+                           @* <td>@Model.CostingRMComponentModel[i].RMCategory </td>*@
+                           @* <td>@Model.CostingRMComponentModel[i].RMSubCategory</td>*@
+                           @* <td>@Model.CostingRMComponentModel[i].Name</td>*@
+                            <td>
+                                @Html.DropDownListFor(a => a.CostingRMComponentModel[i].RitemId, new SelectList(Model.CostingRMComponentModel[i].RMList, "Value", "Text",Model.CostingRMComponentModel[i].RitemId), "-- RM --", new { @class = "rm selectwidth" })
+                            </td>
+
+                            <td>
+                                @Html.TextBoxFor(a => a.CostingRMComponentModel[i].RMQty, new { @class = "qty ratewidth rightalign", @maxlength = "8", @placeholder = "RM Qty" })
+                            </td>
+
+                            <td>
+                                @Html.TextBoxFor(a => a.CostingRMComponentModel[i].CostUnitSName, new { @class = "unit ratewidth", @disabled = "true" })
+                            </td>
+
+                            @*<td>
+                                @Html.DropDownListFor(a => a.CostingRMComponentModel[i].CompGroupId, new SelectList(Model.CompGroupList, "Value", "Text", Model.CostingRMComponentModel[i].CompGroupId), "-- Group --", new { @class = "compgroup selectwidth inputwidth" })
+                            </td>
+
+                            <td>
+                                @Html.DropDownListFor(a => a.CostingRMComponentModel[i].CompID, new SelectList(Model.CostingRMComponentModel[i].ComponentList, "Value", "Text", Model.CostingRMComponentModel[i].CompID), "-- Component --", new { @class = "comp selectwidth inputwidth" })
+                            </td>
+
+                            <td>
+                                @Html.TextBoxFor(a => a.CostingRMComponentModel[i].CompQty, new { @class = "compqty ratewidth rightalign", maxlength = "5", @placeholder = "Comp Qty" })
+                            </td>
+*@
+                            <td>
+                                @Html.TextBoxFor(a => a.CostingRMComponentModel[i].Remark, new { @class = "remark inputwidth", @placeholder = "Remark" })
+                            </td>
+
+                           @* <td>
+                                @Html.DropDownListFor(a => a.CostingRMComponentModel[i].SupplierId, new SelectList(Model.CostingRMComponentModel[i].SupplierList, "Value", "Text", Model.CostingRMComponentModel[i].SupplierId), "-- Supplier --", new { @class = "supp selectwidth inputwidth" })
+                            </td>
+                            <td>
+                                @Html.DropDownListFor(a => a.CostingRMComponentModel[i].ProcessID, new SelectList(Model.CostingRMComponentModel[i].ProcessList, "Value", "Text", Model.CostingRMComponentModel[i].CompID), "-- Process --", new { @class = "process ratewidth" })
+                            </td>*@
+                      
+
+                            <td>
+                                @Html.HiddenFor(a => a.CostingRMComponentModel[i].RMPrice, new { @class = "rate" })
+                                @Html.HiddenFor(a => a.CostingRMComponentModel[i].CWAS, new { @class = "cwas" })
+                                @Html.HiddenFor(a => a.CostingRMComponentModel[i].BOMWAS, new { @class = "bomwas" })
+                                @Html.HiddenFor(a => a.CostingRMComponentModel[i].RitemId, new { @class = "rmid" })
+                                @Html.HiddenFor(a => a.CostingRMComponentModel[i].IsComponent, new { @class = "iscomponent" })
+                              @*  @Html.HiddenFor(a => a.CostingRMComponentModel[i].CompGroupId, new { @class = "compgroupid" })
+                                @Html.HiddenFor(a => a.CostingRMComponentModel[i].CompID, new { @class = "compid" })
+                                @Html.HiddenFor(a => a.CostingRMComponentModel[i].SupplierId, new { @class = "suppid" })
+                                @Html.HiddenFor(a => a.CostingRMComponentModel[i].ProcessID, new { @class = "processid" })*@
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="panel-footer clearfix">
+        <table id="total" class="pull-right">
+            <tr>
+                <td>@Html.HiddenFor(a => a.RMCAmountTotal, new { @readonly = "true", @class = "rmcamounttotal" })</td>
+                <td>@Html.HiddenFor(a => a.RMBAmountTotal, new { @readonly = "true", @class = "rmbamounttotal" })</td>
+                <td>@Html.HiddenFor(a => a.PriceInUSD , new { @class = "priceinusd" })</td>
+            </tr>
+        </table>
+    </div>
+</div>

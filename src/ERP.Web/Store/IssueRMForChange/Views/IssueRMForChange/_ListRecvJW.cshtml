@@ -1,0 +1,15 @@
+﻿
+@using ERP.Domain.Entities;
+@model IEnumerable<RecvJW>
+@*@(Html
+                .Grid(Model)
+                .Build(columns =>
+                {
+                    columns.Add(model => model.RecvJWDate ).Titled("Date").Formatted("{0:dd/MMM/yyyy}");
+                    columns.Add(model => model.RecvJWQty).Titled("Recv. Qty");
+                    columns.Add(model => model.RefrenceNo).Titled("RefrenceNo");
+                })
+                .Css("table-hover")
+)*@
+
+

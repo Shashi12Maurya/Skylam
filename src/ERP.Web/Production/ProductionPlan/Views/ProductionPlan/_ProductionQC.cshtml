@@ -1,0 +1,71 @@
+﻿@using ERP.Domain.Entities;
+@using ERP.Web.Areas.ProductionPlan.Models
+@using Microsoft.AspNetCore.Http;
+@model IEnumerable<ProductionPlanModel>
+@{
+    int RowNumber = 1;
+}
+
+<div class="form">
+    <table id="WTDataTable" class="table table-bordered dt-responsive" width="100%" cellspacing="0">
+        <thead>
+            <tr>
+                <th>S No.</th>
+                <th>Day Lite</th>
+                <th>Order No.</th>
+                <th>Item</th>
+                <th>Thick.</th>
+                <th>Plate</th>
+                <th>No. of Plate</th>
+                <th>Plan Qty</th>
+                <th>Tissue/ Barrier</th>
+                <th>Range</th>
+                <th>RC</th>
+                <th class="cnteralign">B</th>
+                <th>Error Code</th>
+                <td class="hidden">ProductionPlanChildId</td>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null && Model.Any())
+            {
+                foreach (var onerecord in @Model)
+                {
+                    <tr>
+                        <td>@(@RowNumber++)</td>
+                        <td class="">@onerecord.DayLite</td>
+                        <td class="">@onerecord.OrderNo</td>
+                        <td class="">@onerecord.ProductCode</td>
+                        <td class="">@onerecord.THName</td>
+                        <td class="">@onerecord.FinishName</td>
+                        <td class="">@onerecord.NoOfPlate</td>
+                        <td class="rightalign">@onerecord.PlannedQty</td>
+                        <td> @onerecord.TissueOrBarrierName </td>
+                        <td> @onerecord.RangeName </td>
+                        <td> @onerecord.RCName </td>
+                        <td class="cnteralign">@Html.TextBoxFor(a => @onerecord.QCGrade,new{@class="bgradeqty"}) </td>
+                        <td>@Html.DropDownListFor(a => onerecord.ErrorCodeId, new SelectList(onerecord.ErrorCodeList, "Value", "Text", onerecord.ErrorCodeId), "-- Select --", new { @class = "cbo_errorcode selectwidth" })</td>
+                        <td class="hidden productionplanchildid">@onerecord.ProductionPlanChildId</td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="14" class="text-center">No data available</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+    });
+</script>
+
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>

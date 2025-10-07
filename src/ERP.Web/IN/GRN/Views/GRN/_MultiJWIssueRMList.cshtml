@@ -1,0 +1,77 @@
+﻿@model List<ERP.Web.Areas.GRN.Models.JWIssueRMModel>
+
+<script type="text/javascript">
+
+</script>
+
+<div class="form">
+
+    <div class="details">
+        <table class="table table-responsive">
+            <thead>
+                <tr class="">
+                    <td class="tableheading" style="width:240px;">Job Work NO</td>
+                    <td class="selectwidth tableheading">Raw Material</td>
+                    <td class="selectwidth tableheading">Issue (FUnit)</td>
+                    <td class="selectwidth tableheading">Issue (SUnit).</td>
+                    <td class="selectwidth tableheading">Total Consume(F)</td>
+                    <td class="selectwidth tableheading">Total Consume(S)</td>
+                    <td class="selectwidth tableheading">Balance (FUnit)</td>
+                    <td class="selectwidth tableheading">Balance (SUnit)</td>
+
+                    <td class="selectwidth tableheading">Consume (FUnit)</td>
+                    <td class="selectwidth tableheading">&nbsp;</td>
+                    <td class="selectwidth tableheading">Consume (SUnit)</td>
+                    <td class="selectwidth tableheading">&nbsp;</td>
+
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null)
+            {
+                    @for (int i = 0; i < Model.Count; i++)
+                {
+                        <tr class="mycontainer">
+                            <td class="jwno selectwidth td-nowrap" style="width:240px;">@Html.DisplayTextFor(m => m[i].IssueRMChangeNo)</td>
+                            <td class="selectwidth">@Html.DisplayTextFor(m => m[i].Name)</td>
+                            <td class="selectwidth purpletext">@Html.DisplayTextFor(m => m[i].IssueQtyWithUnit)</td>
+                            <td class="selectwidth purpletext">@Html.DisplayTextFor(m => m[i].SQtyWithUnit)</td>
+
+                            <td class="selectwidth greentext">@Html.DisplayTextFor(m => m[i].ConsumeWithUnitF)</td>
+                            <td class="selectwidth greentext">@Html.DisplayTextFor(m => m[i].ConsumeWithUnitS)</td>
+
+                            <td class="selectwidth greentext">@Html.DisplayTextFor(m => m[i].BalanceWithUnitF)</td>
+                            <td class="selectwidth greentext">@Html.DisplayTextFor(m => m[i].BalanceWithUnitS)</td>
+
+                            @if (Model[i].BalanceQtyF <= 0)
+                            {
+                                <td class="selectwidth">@Html.TextBoxFor(m => m[i].ConsumeQtyF, "{0:0.000}", new { @class = "consumeqtyf ratewidth rightalign", @autocomplete = "off", @disabled = "disabled" }) </td>
+                            }
+                            else
+                            {
+                                <td class="selectwidth">@Html.TextBoxFor(m => m[i].ConsumeQtyF, "{0:0.000}", new { @class = "consumeqtyf ratewidth rightalign", @autocomplete = "off" }) </td>
+                            }
+                            <td class="selectwidth">@Html.DisplayTextFor(m => m[i].USName)</td>
+
+                            @if (Model[i].BalanceQtyS <= 0)
+                            {
+                                <td class="selectwidth">@Html.TextBoxFor(m => m[i].ConsumeQtyS, "{0:0.000}", new { @class = "consumeqtys ratewidth rightalign", @autocomplete = "off", @disabled = "disabled" }) </td>
+                            }
+                            else
+                            {
+                                <td class="selectwidth">@Html.TextBoxFor(m => m[i].ConsumeQtyS, "{0:0.000}", new { @class = "consumeqtys ratewidth rightalign", @autocomplete = "off" }) </td>
+                            }
+                            <td class="selectwidth">@Html.DisplayTextFor(m => m[i].SUnit)</td>
+
+                            @Html.HiddenFor(m => m[i].BalanceQtyF, new { @class = "balanceqtyf" })
+                            @Html.HiddenFor(m => m[i].BalanceQtyS, new { @class = "balanceqtyf" })
+                            @Html.HiddenFor(m => m[i].IssueRMChangeChildID, new { @class = "issuermchangechildid" })
+                            @Html.HiddenFor(m => m[i].IssueRMChangeID, new { @class = "issuermcangeid" })
+                            @Html.HiddenFor(m => m[i].RItem_Id, new { @class = "ritemid" })
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

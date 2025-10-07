@@ -1,0 +1,71 @@
+﻿@model ERP.Web.Areas.Issue.Models.IssueModel
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+    });
+
+
+</script>
+<table id="WTDataTable" class="table table-striped table-bordered dt-responsive nowrap" width="100%" cellspacing="0">
+    <thead>
+        <tr>
+            <th>Supplier</th>
+            <th>Branch</th>
+            <th>Store</th>
+            <th>Rack</th>
+            <th>Lot</th>
+            <th>Stock</th>
+            <th>Unit</th>
+            <th>Issue</th>
+            <th>Rate</th>
+            <th>Amount</th>
+            <th class="selectwidth tableheading">Reason(Extra Issue)</th>
+            <th class="selectwidth tableheading">Process(Extra Issue)</th>
+            <th><input type="button" value="Add" style="width:90px;height:20px;padding:0px;" class="btn btn-success add" /></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var onerow in Model.IssueRMModel.Where(x => x.CurrentStock > 0))
+        {
+            <tr>
+                   <td class="supplier">@onerow.SupplierName</td>
+                <td class="">@onerow.BranchCode</td>
+                <td class="">@onerow.StoreName</td>
+                <td class="td-nowrap rack">@onerow.RackNo</td>
+                <td class="td-nowrap lotno">@onerow.LotNo</td>
+                <td class="rightalign currentstock">@onerow.CurrentStock.ToString("0.000")</td>
+                <td class="CostUnitSName">@onerow.CostUnitSName</td>
+                @*  <td class="rightalign"> @onerow.Rate.ToString("0.000")</td>*@
+                <td class="ratewidth">
+                    @Html.TextBoxFor(x => x.IssueQty, new { @required = "true", @class = "rightalign issueqty ratewidth" })
+                </td>
+                <td class="ratewidth">
+                    @Html.TextBoxFor(x => @onerow.Rate, new { @Disabled = "true",@class = "rightalign rate ratewidth" })
+                </td>
+                <td class="ratewidth">
+                    @Html.TextBoxFor(x => x.Amount,"0.000", new { @Disabled = "true", @class = "rightalign amount ratewidth" })
+                </td>
+                <td class="selectwidth">
+                    @Html.DropDownListFor(a => a.ExtraIssueReasonId, new SelectList(Model.ExtraIssueReasonList, "Value", "Text", Model.ExtraIssueReasonId), "-- Select --", new {  @class = "selectpicker cbo_extra show-tick" })
+                </td>
+                <td class="selectwidth">
+                    @Html.DropDownListFor(a => a.PRMasterId, new SelectList(Model.PRRecvNoWithProcessList, "Value", "Text", Model.PRMasterId), "-- Select --", new {  @class = "selectpicker cbo_prrno show-tick"})
+                </td>
+                <td class="ratewidth hidden">
+                    @Html.HiddenFor(x =>  @onerow.RackId,new{@class="rackid"})
+                    @Html.HiddenFor(x => @onerow.SupplierId,new{@class="supplierid"})
+                    @Html.HiddenFor(x =>  @onerow.RItemID,new{@class="ritemid"})
+                </td>
+            </tr>
+
+        }
+    </tbody>
+</table>
+
+

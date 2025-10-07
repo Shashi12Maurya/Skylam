@@ -1,0 +1,131 @@
+﻿@using Microsoft.AspNetCore.Http;
+@using ERP.Domain.Entities;
+@model IEnumerable<ViewBuyerApprovalDetails>
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Buyer List For Approval";
+    string ReportServiceUrl = @Context.Session.GetString("crurl");
+    int rowNumber = 1;
+}
+
+<table id="BuyerApproval" class="table table-striped table-bordered dt-responsive nowrap" width="100%" cellspacing="0">
+    <thead>
+        <tr>
+            <th>S.No.</th>
+            <th>&nbsp;</th>
+            <th class="noExl">Photo</th>
+            <th>Buyer Type</th>
+            <th>Code</th>
+            <th>Name</th>
+            <th>Person</th>
+            <th>Address</th>
+            @*<th>City</th>*@
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Mobile</th>
+            <th>GST No.</th>
+            <th>Sale Person</th>
+           
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var onerow in Model)
+        {
+            var lnk = @ReportServiceUrl + "Buyer/Buyer/BuyerPrint/" + onerow.BuyerId;
+            <tr>
+                <td>@(rowNumber++)</td>
+                <td><a href="javascript:void(0);" onclick="showJqueryDialogForApproved(@onerow.BuyerId);">Approved</a></td>
+
+                <td class="noExl"><a href='@Url.Content("~/" + onerow.LogoPath)' target='_blank'><img src="@Url.Content("~/" + onerow.LogoPath)" width='20' height='20'></a></td>
+               @*  @if (onerow.IsApproved == 0)
+                {
+                    <td class="redtext">Pending </td>
+                }
+                else
+                {
+                    <td class="greentext">Approved</td>
+                } *@
+
+                <td> @onerow.BuyerTypeName</td>
+                <td> @onerow.BuyerCode</td>
+                <td> @onerow.BuyerName</td>
+                <td> @onerow.ContactPerson</td>
+                <td> @onerow.BuyerAddress</td>
+                @*<td> @onerow.BuyerCityName</td>*@
+                <td> @onerow.BuyerEmail</td>
+                <td> @onerow.BuyerPhoneNo</td>
+                <td> @onerow.BuyerMobileNo</td>
+                <td> @onerow.BuyerUPTTNo</td>
+                <td> @onerow.SalesPersonName</td>
+                
+            </tr>
+        }
+    </tbody>
+</table>
+
+<!--jQuery Modal Div-->
+
+<div id="dialog-confirm" title="Approve Confirmation" style="display:none;">
+    <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;"></span>Are you sure? You want to approve this Buyer.</p>
+</div>
+<div id="dataConfirmModal" class="modal" role="dialog" aria-labelledby="dataConfirmLabel" aria-hidden="true">
+    <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+        <h3 id="dataConfirmLabel">Please Confirm</h3>
+    </div><div class="modal-body"></div><div class="modal-footer"><button class="btn" data-dismiss="modal" aria-hidden="true">Cancel</button><a class="btn btn-primary" id="dataConfirmOK">OK</a></div>
+</div>
+<!-- These methods are invoked at different stages of the AJAX call-->
+<script type="text/javascript">
+    function showJqueryDialogForApproved(id) {
+        $("#dialog-confirm").dialog({
+            resizable: false,
+            height: "auto",
+            width: 400,
+            modal: true,
+            buttons: {
+                "Yes": function () {
+                    var orderItem = {
+                        BuyerId: parseInt(id),
+                    }
+                    $(this).val('Please wait...');
+                    var re = JSON.stringify(orderItem);
+                    console.log(re);
+                    $.ajax({
+                        type: 'POST',
+                        url: '@Url.Action("SaveApprovedStatus")', 
+                        data: JSON.stringify(orderItem),
+                        contentType: 'application/json',
+                        success: function (data) {
+                            alert(data);
+                            window.location.reload();
+                            // if (data == "Record Save") {
+                            //     alert('Approved');
+                            //     window.location.href = '@Url.Action("BuyerListForApproval", "Buyer")';
+                            // } 
+                            // else if (data == 1) {
+                            //     alert('Already Approved');
+                            //     window.location.href = '@Url.Action("BuyerListForApproval", "Buyer")';
+
+                            // }
+                        }
+                    });
+                    $(this).dialog("close");
+                },
+                Cancel: function () {
+                    $(this).dialog("close");
+                }
+            }
+        });
+    }
+   
+    function showJavascriptDelete() {
+        var deleteUser = window.confirm('Are you sure you want to Approved Order');
+        if (deleteUser) {
+            //Logic to delete the item
+            alert('deleted');
+        }
+        else {
+            return false;
+        }
+    }
+</script>

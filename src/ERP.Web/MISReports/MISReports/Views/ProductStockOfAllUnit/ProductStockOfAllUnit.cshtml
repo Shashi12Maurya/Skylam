@@ -1,0 +1,528 @@
+﻿@using Microsoft.AspNetCore.Http
+@model ERP.Web.Areas.Models.MISReportsModel;
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Product Stock - All Unit";
+    string ReportServiceUrl = @Context.Session.GetString("crurl");
+}
+
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+
+<!-- Styles -->
+<link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<link href="~/datatables/css/dataTables.bootstrap4.min.css" rel="stylesheet" />
+
+<div id="loading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+    <p style="position: absolute; top: 30%; left: 45%; color: White;">
+        Loading, please wait...<img src="@Url.Content("~/images/ajax-loading.gif")" />
+    </p>
+</div>
+
+
+
+<style>
+    .dataTables_wrapper .dataTables_scrollBody {
+        max-height: 500px;
+        overflow-y: auto;
+    }
+    thead th {
+        position: sticky;
+        top: 0;
+        background: #f8f9fa;
+        z-index: 1;
+    }
+
+
+    .summary-badge {
+        display: inline-block;
+        background: linear-gradient(to right, #4facfe, #00f2fe);
+        color: white;
+        padding: 10px 20px;
+        border-radius: 30px;
+        font-size: 1.5rem; /* Bigger font */
+        font-weight: 700; /* Bolder */
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        margin: 10px 0;
+        transition: transform 0.2s ease;
+    }
+
+        .summary-badge:hover {
+            transform: scale(1.05);
+        }
+
+        #chartContainer {
+    width: 300px;
+    height: 300px;
+    margin: auto;
+}
+
+#unitPieChart {
+    width: 100% !important;
+    height: 200px !important; /* or 250px */
+    max-height: 300px;
+    margin: auto;
+    display: block;
+}
+
+</style>
+
+<!-- Scripts -->
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+<script src="~/datatables/js/jquery.dataTables.min.js"></script>
+<script src="~/datatables/js/dataTables.bootstrap4.min.js"></script>
+<script src="~/js/table2excel.js"></script>
+
+
+@section Scripts {
+    <script type="text/javascript">
+        $(function () {
+            $("#cbo_itemcode").change(function () {
+                var itemcode = $("#cbo_itemcode :selected").val();
+                $.ajax({
+                    cache: false,
+                    url: '@Url.Action("GetProductCodesByItemCode")',
+                    type: "GET",
+                    data: { itemcode: itemcode },
+                    dataType: 'JSON',
+                    success: function (data) {
+                        var data = JSON.parse(data);
+                        var items = [];
+                        items.push("<option value=''>" + "-- Select --" + "</option>");
+                        for (var i = 0; i < data.length; i++) {
+                            items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                        }
+                        $("#cbo_product").html(items.join(' '));
+                        $("#cbo_product").selectpicker('refresh');
+                    },
+                });
+            });
+        });
+
+        var chkasondate = 0;
+        $('input[name="ChkAsOnDate"]').on('click', function () {
+            if ($(this).is(':checked')) {
+                $('input[name="AsOnDate"]').prop('disabled', false)
+                chkasondate = 1;
+            }
+            else {
+                $('input[name="AsOnDate"]').prop('disabled', true)
+                chkasondate = 0;
+            }
+        });
+    </script>
+}
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+    });
+</script>
+
+
+<div style="display: flex; flex-direction: row; gap: 10px; height: 250px;">
+    <!-- Left side: Chart -->
+    <div style="flex: 1;">
+         <div class="form">
+                <p class="contact">
+                    @Html.LabelFor(a => a.CategoryId)
+                </p>
+            @Html.DropDownListFor(a => a.CategoryId, new SelectList(Model.CategoryList, "Value", "Text", Model.CategoryId), "-- Select --", new { id = "cbo_cat", @class = "selectpicker show-tick",multiple = "multiple", })
+
+                <p class="contact">
+                    @Html.LabelFor(a => a.SubCategoryId)
+                </p>
+                @Html.DropDownListFor(a => a.SubCategoryId, new SelectList(Model.SubCategoryList, "Value", "Text", Model.SubCategoryId), "-- Select --", new { id = "cbo_subcat", @class = "selectpicker show-tick" })
+
+                <p class="contact">
+                    @Html.LabelFor(a => a.GradeCode)
+                </p>
+                @Html.DropDownListFor(a => a.GradeCode, new SelectList(Model.GradeCodeList, "Value", "Text", Model.GradeCode), "-- Select --", new { id = "cbo_grade", @required = "true", @class = "selectpicker show-tick " })
+
+                <p class="contact">
+                    @Html.LabelFor(a => a.ItemCodeId)
+                </p>
+                @Html.DropDownListFor(a => a.ItemCodeId, new SelectList(Model.ItemCodeList, "Value", "Text", Model.ItemCodeId), "-- Select --", new { id = "cbo_itemcode", @required = "true", @class = "selectpicker show-tick " })
+
+                <p class="contact">
+                    @Html.LabelFor(a => a.ProductId)
+                </p>
+            @Html.DropDownListFor(a => a.ProductId, new SelectList(Model.ProductList, "Value", "Text", Model.ProductId), "-- Select --", new { id = "cbo_product", @required = "true", @class = "selectpicker show-tick " })
+                <p class="contact">
+                    @Html.LabelFor(a => a.AllUnitId)
+                </p>
+            @Html.DropDownListFor(a => a.AllUnitId, new SelectList(Model.AllUnitList, "Value", "Text", Model.AllUnitId), "-- Select --", new { id = "cbo_allunit", @required = "true", @class = "selectpicker show-tick ", multiple = "multiple", })
+
+                 <p class="contact summary-badge"  id="summary_total" >&nbsp;</p>
+                <input type="submit" value="Search" class="" id="search" style="width:28%;" />
+                <input type="submit" value="Excel" class="" id="excel" style="width:29%;" />
+            </div>
+       
+    </div>
+
+     <div style="flex: 1; overflow-y: auto;">
+        <canvas id="unitPieChart" style="width: 100%; height: 100%;"></canvas>
+     </div>
+
+   @*  <!-- Right side: Summary Table -->
+    <div style="flex: 1; overflow-y: auto;">
+        <table id="summaryTable" class="display" style="width: 100%">
+            <thead>
+                <tr>
+                    <th>Unit</th>
+                    <th>Total Stock</th>
+                    <th>More</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div> *@
+</div>
+
+<!-- Below section for detail view -->
+<div id="detailSection" style="margin-top: 20px;">
+@*     <h4>Details</h4> *@
+    <table id="WTDataTableUnitWise" class="display" style="width: 100%">
+        <!-- DataTable will be rendered here -->
+    </table>
+</div>
+
+
+<div id="" style="margin-top: 20px;">
+    <table id="WTDataTable" class="display" style="width: 100%">
+        <!-- DataTable will be rendered here -->
+        <thead></thead>
+        <tfoot></tfoot> <!-- Footer is needed for totals -->
+        <tbody></tbody>
+    </table>
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
+
+<script>
+    let productStockData = [];
+    let pieChartInstance = null;
+
+    function fetchProductStockData() {
+        $("#loading").show();
+        return new Promise((resolve, reject) => {
+            $.ajax({
+                url: "@Url.Action("LoadProductStockOfAllUnit")",
+                type: "POST",
+                datatype: "json",
+                data: {
+                    ProductId: parseInt($("#cbo_product").val()),
+                    GradeCode: $("#cbo_grade :selected").text(),
+                    BrandId: parseInt($("#cbo_brand").val()),
+                    FinishId: parseInt($("#cbo_finish").val()),
+                    // CategoryId: parseInt($("#cbo_cat").val()),
+                     MultiCategoryIds: $("#cbo_cat").val() ? $("#cbo_cat").val().join(",") : "",
+                    SubCategoryId: parseInt($("#cbo_subcat").val()),
+                    ProductStatusId: parseInt($("#cbo_status").val()),
+                    ThicknessId: parseInt($("#cbo_thickness").val()),
+                    Stock: parseInt($("#cbo_stock").val()),
+                    MasterCode: $("#cbo_itemcode :selected").text(),
+                    MasterFinish: $("#cbo_masterfinish :selected").text(),
+                    // AllUnitId: $("#cbo_allunit").text(),
+                    UnitNames:$('#cbo_allunit option:selected').map(function () { return $(this).text();}).get().join(','),
+                    ChkAsOnDateInt: chkasondate,
+                    AsOnDate: $('#AsOnDate').val()
+                },
+                success: function (response) {
+                    if (response && Array.isArray(response.data)) {
+                        productStockData = response.data;
+                        console.log("Complete response :", response);
+                        console.log("Sample record:", productStockData[0]);
+                        resolve({
+                            data: response.data,
+                            recordsTotal: response.recordsTotal,
+                            recordsFiltered: response.recordsFiltered
+                        });
+                    } else {
+                        reject("Invalid response format.");
+                    }
+                    $("#loading").hide();
+                },
+                error: function (err) {
+                    reject(err);
+                     $("#loading").hide();
+                }
+            });
+        });
+    }
+
+    function LoadDataTable() {
+        if (!Array.isArray(productStockData) || productStockData.length === 0) {
+            console.warn("No data available for table.");
+            return;
+        }
+
+        $("#loading").show();  // 👈 Show loader
+
+        const pivotMap = new Map();
+        const unitNames = [...new Set(productStockData.map(x => x.unitName))];
+
+        productStockData.forEach(row => {
+            const key = `${row.fitemId}-${row.gradeCode}`;
+            if (!pivotMap.has(key)) {
+                pivotMap.set(key, {
+                    fitemId: row.fitemId,
+                    itemCode: row.itemCode,
+                    code: row.code,
+                    gradeCode: row.gradeCode,
+                    totalStock: 0
+                });
+            }
+            const item = pivotMap.get(key);
+            item[row.unitName] = row.stock;
+            item.totalStock += row.stock;
+        });
+
+        const pivotData = Array.from(pivotMap.values());
+
+        const columns = [
+            { data: "itemCode", title: "ItemCode" },
+            { data: "code", title: "Code" },
+            { data: "gradeCode", title: "Grade", className: "cnteralign" },
+            ...unitNames.map(unit => ({
+                data: unit,
+                title: unit,
+                className: "rightalign",
+                defaultContent: 0
+            })),
+            { data: "totalStock", title: "Total", className: "rightalign" }
+        ];
+
+        
+        GenerateTableFooter(unitNames);
+
+       $("#WTDataTable").DataTable({
+            destroy: true,
+            data: pivotData,
+            columns: columns,
+            ordering: true,
+            scrollY: "400px",
+            scrollCollapse: true,
+            processing: true,
+            searching: false,
+            lengthMenu: [[10, 25, 50, 100, 500, 1000, -1], [10, 25, 50, 100, 500, 1000, "All"]],
+            pageLength: 25,
+            footerCallback: function (row, data, start, end, display) {
+                const api = this.api();
+
+                // Loop through columns (starting from index 3 to exclude itemCode, code, gradeCode)
+                api.columns().every(function (index) {
+                    if (index >= 3) {
+                        let total = api
+                             .column(index, { page: 'current' }) //If you want to sum across all pages, just change this line: .column(index)
+                            .data()
+                            .reduce((a, b) => {
+                                let x = typeof a === 'string' ? parseFloat(a) || 0 : a;
+                                let y = typeof b === 'string' ? parseFloat(b) || 0 : b;
+                                return x + y;
+                            }, 0);
+                
+                        // Format and set footer
+                        $(api.column(index).footer()).html(total);
+                        $(api.column(index).footer()).css({
+                            'font-weight': 'bold',
+                            'background': '#f5f5f5'
+                        });
+                    }
+                });
+            },
+            drawCallback: function (settings) {
+                const api = this.api();
+                const total = api.column(api.columns().count() - 1, { page: 'index' })
+                    .data()
+                    .reduce((a, b) => parseFloat(a) + parseFloat(b), 0);
+                $('#summary_total').text("Total Stock: " + total);
+
+                 $("#loading").hide();  // 👈 Hide loader when table is drawn
+            }
+        });
+
+    }
+
+    Chart.register(ChartDataLabels); // Register plugin globally
+
+    function RenderPieChart() {
+        if (!Array.isArray(productStockData) || productStockData.length === 0) {
+            console.warn("No data available for pie chart.");
+            return;
+        }
+
+        const unitTotals = {};
+        productStockData.forEach(row => {
+            if (!unitTotals[row.unitName]) {
+                unitTotals[row.unitName] = 0;
+            }
+            unitTotals[row.unitName] += row.stock;
+        });
+
+        const labels = Object.keys(unitTotals);
+        const data = Object.values(unitTotals);
+
+        const chartData = {
+            labels: labels,
+            datasets: [{
+                label: 'Stock by Unit',
+                data: data,
+                backgroundColor: [
+                    '#4dc9f6', '#f67019', '#f53794', '#537bc4', '#acc236',
+                    '#166a8f', '#00a950', '#58595b', '#8549ba'
+                ]
+            }]
+        };
+
+        const config = {
+            type: 'pie',
+            data: chartData,
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'right'
+                    },
+                    datalabels: {
+                        color: '#000',
+                        font: {
+                            weight: 'bold',
+                            size: 12
+                        },
+                        // formatter: function (value, context) {
+                        //     //const label = context.chart.data.labels[context.dataIndex];
+                        //     // return `${label} (${value})`;  // ✅ Ex: SKYDECOR (122)
+                        //      //return `${value}`;  // ✅ Ex: SKYDECOR (122)
+                        //     const label = context.chart.data.labels[context.dataIndex];
+                        //     const total = context.chart.data.datasets[0].data.reduce((a, b) => a + b, 0);
+                        //     const percentage = ((value / total) * 100).toFixed(1);
+                        //     return `${percentage}%`;
+                        // }
+                    }
+                }
+            },
+            plugins: [ChartDataLabels] // ✅ Required to activate the plugin
+        };
+
+        if (pieChartInstance) {
+            pieChartInstance.destroy();
+        }
+
+        const ctx = document.getElementById('unitPieChart').getContext('2d');
+        pieChartInstance = new Chart(ctx, config);
+    }
+
+
+    function RenderSummaryTable() {
+        const unitTotals = {};
+        productStockData.forEach(row => {
+            if (!unitTotals[row.unitName]) unitTotals[row.unitName] = 0;
+            unitTotals[row.unitName] += row.stock;
+        });
+
+        const tbody = $("#summaryTable tbody");
+        tbody.empty();
+
+        for (let unit in unitTotals) {
+            const tr = `<tr>
+                <td>${unit}</td>
+                <td>${unitTotals[unit]}</td>
+                <td><button class="btn btn-sm btn-info show-details" data-unit="${unit}">More</button></td>
+            </tr>`;
+            tbody.append(tr);
+        }
+    }
+
+    $(document).on('click', '.show-details', function () {
+        const unit = $(this).data("unit");
+        ShowDetailedTable(unit);
+    });
+
+    function ShowDetailedTable(unitName) {
+        const filteredData = productStockData.filter(x => x.unitName === unitName);
+
+        const columns = [
+            { data: "itemCode", title: "Item Code" },
+            { data: "code", title: "Code" },
+            { data: "gradeCode", title: "Grade" },
+            { data: "stock", title: "Stock", className: "rightalign" }
+        ];
+
+        $("#WTDataTableUnitWise").DataTable({
+            destroy: true,
+            data: filteredData,
+            columns: columns,
+            paging: true,
+            searching: false,
+            scrollY: "300px"
+        });
+    }
+
+   function GenerateTableFooter(unitNames) {
+        let footerRow = '<tr>';
+        footerRow += '<th></th>'; // ItemCode
+        footerRow += '<th></th>'; // Code
+        footerRow += '<th></th>'; // Grade
+
+        unitNames.forEach(() => {
+            footerRow += '<th class="rightalign"></th>'; // For each unit column
+        });
+
+        footerRow += '<th class="rightalign"></th>'; // Total column
+        footerRow += '</tr>';
+
+        // Append to <tfoot>
+        if ($("#WTDataTable tfoot").length === 0) {
+            $("#WTDataTable").append("<tfoot></tfoot>");
+        }
+        $("#WTDataTable tfoot").html(footerRow);
+    }
+
+
+    $("#search").on("click", async function () {
+    // var unitNames = $('#cbo_allunit option:selected').map(function () {
+    //     return $(this).text();
+    // }).get().join(',');
+
+    // alert(unitNames);  // Shows: "SPLHapur,SKYLAM,SKYDECOR"
+    //      return;
+        try {
+            const result = await fetchProductStockData();
+            console.log("Fetched records:", result.recordsFiltered);
+
+            LoadDataTable();
+            RenderPieChart();
+            // RenderSummaryTable();
+        } catch (err) {
+            alert("Failed to load product stock.");
+            console.error(err);
+        }
+    });
+</script>
+
+
+
+
+<link href="~/datatables/css/dataTables.bootstrap4.min.css" rel="stylesheet" />
+<script src="~/datatables/js/jquery.dataTables.min.js"></script>
+<script src="~/datatables/js/dataTables.bootstrap4.min.js"></script>
+<script src="~/js/table2excel.js" type="text/javascript"></script>
+<script type="text/javascript">
+    $(function () {
+        $("#excel").click(function () {
+            //alert("excel");
+            $("#WTDataTable").table2excel({
+                filename: "ERPExcel"
+            });
+        });
+    });
+</script>

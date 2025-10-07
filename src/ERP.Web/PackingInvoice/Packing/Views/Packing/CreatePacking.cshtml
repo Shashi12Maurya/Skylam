@@ -1,0 +1,775 @@
+﻿@model ERP.Web.Areas.Packing.Models.PackingModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Packing";
+}
+
+<div id="loading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+    <p style="position: absolute; top: 30%; left: 45%; color: White;">
+        Loading, please wait...<img src="../../images/ajax-loading.gif" />
+    </p>
+</div>
+
+<meta charset="UTF-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="" />
+<meta name="keywords" content="" />
+
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+
+@section Scripts {
+    <script type="text/javascript">
+        $(document).ready(function () {
+            var edit = $('#EditMode').val();
+            $('#EditMode').val(edit);
+        });
+
+        $(document).on('keydown', '#PackingQty,#cartonfrom,#CartonNo, .mainrate, .rate', function (e) { -1 !== $.inArray(e.keyCode, [46, 8, 9, 27, 13, 110, 190]) || (/65|67|86|88/.test(e.keyCode) && (e.ctrlKey === true || e.metaKey === true)) && (!0 === e.ctrlKey || !0 === e.metaKey) || 35 <= e.keyCode && 40 >= e.keyCode || (e.shiftKey || 48 > e.keyCode || 57 < e.keyCode) && (96 > e.keyCode || 105 < e.keyCode) && e.preventDefault() });
+        $(function () {
+            $("#cbo_buyer").change(function () {
+                var buyerid = $("#cbo_buyer :selected").val();
+
+                $.ajax({
+                    cache: false,
+                    url: '@Url.Action("GetOrderNoList")',
+                    type: "GET",
+                    data: { BuyerId: buyerid },
+                    dataType: 'JSON',
+                    success: function (data) {
+                        var data = JSON.parse(data);
+                        var items = [];
+                        items.push("<option value=''>" + "-- Select --" + "</option>");
+                        for (var i = 0; i < data.length; i++) {
+                            items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                        }
+                        $("#cbo_orderno").html(items.join(' '));
+                        $("#cbo_orderno").selectpicker('refresh')
+                    },
+                });
+            });
+        });
+
+        $(function () {
+            $("#cbo_orderno").change(function () {
+                var orderid = $("#cbo_orderno :selected").val();
+                var soid = "?orderid=" + orderid;
+                var url = '@Url.Action("GetOrderItemsForPacking", "Packing")' + soid;
+                $('#loading').show();
+                $('#ddlproducts').load(url, function () {
+                    $("#loading").hide();
+                });
+                //$('#ddlproducts').load(url);
+            });
+        });
+
+        $(document).on('click', '.pack', function () {
+            //alert("in");
+
+            $(this).parents('tbody').find('tr').each(function (index, element) {
+                $(element).css('background-color', 'white');
+            });
+
+            $(this).parents('tr').css('background-color', '#b3daf1');
+
+            var code = $(this).parents('tr').find(".code").text();
+            var name = $(this).parents('tr').find(".name").text();
+            var orderno = $(this).parents('tr').find(".orderno").text();
+            var receiveqty = parseInt($(this).parents('tr').find(".receiveqty").text());
+            var balanceqty = parseInt($(this).parents('tr').find(".balanceqty").text());
+            var unit = $(this).parents('tr').find(".unit").text();
+            var orderchildid = parseInt($(this).parents('tr').find(".orderchildid").text());
+
+            var fitemid = parseInt($(this).parents('tr').find(".fitemid").text());
+            var sizeid = parseInt($(this).parents('tr').find(".sizeid").text());
+            var barcode = $(this).parents('tr').find(".barcode").val();
+            var orderqty = $(this).parents('tr').find(".orderqty").text();
+
+
+            $('#Code').val(code);
+            $('#Name').val(name);
+            $('#OrderNo').val(orderno);
+            $('#OrderQty').val(orderqty);
+            $('#ReceiveQty').val(receiveqty);
+            $('#BalanceQty').val(balanceqty);
+            $('#PackingQty').val(balanceqty);
+            $('#Unit').val(unit);
+            $('#OrderChildid').val(orderchildid);
+
+            $('#Barcode').val(barcode);
+            $('#FitemId').val(fitemid);
+            $('#SizeId').val(sizeid);
+            //alert("barcode" + barcode);
+            //alert("fitemid" + fitemid);
+            //alert("sizeid" + sizeid);
+            GetNoOfCarton();
+        });
+
+        //For Getting No of Cartoon
+        function GetNoOfCarton() {
+
+            var BalQty = parseInt($('#BalanceQty').val());
+            var ItemInCarton = parseInt($('#PackingQty').val());
+
+            var no_of_carton = BalQty / ItemInCarton;
+
+            if (Number.isInteger(no_of_carton)) {
+                $("#CartonNo").val(no_of_carton);
+
+            } else {
+                //var = Math.trunc(parseInt no_of_carton);
+                var num = parseInt(no_of_carton);
+                $("#CartonNo").val(num + 1);
+
+            }
+
+        }
+
+        $(document).on('blur', '#PackingQty', function () {
+            GetNoOfCarton();
+        });
+
+        $(document).on('click', '.updatebarcode', function () {
+            //alert("in");
+            var code = $(this).parents('tr').find(".code").text();
+            //alert("code  " + code);
+            var name = $(this).parents('tr').find(".name").text();
+            //alert("name  " + name);
+            var fitemid = parseInt($(this).parents('tr').find(".fitemid").text());
+            //alert("fitemid  " + fitemid);
+            var sizeid = parseInt($(this).parents('tr').find(".sizeid").text());
+            //alert("sizeid  " + sizeid);
+            var barcode = $(this).parents('tr').find(".barcode").val();
+            //alert("barcode  " + barcode);
+
+
+            var masterdata = {
+                FitemId: fitemid,
+                SizeId: sizeid,
+                SizeBarcode: barcode,
+            }
+            //alert(masterdata);
+            //var re = JSON.stringify(masterdata);
+            //alert(re);
+            //return;
+
+            $("#dialog-confirm").dialog({
+                resizable: false,
+                height: "auto",
+                width: 400,
+                modal: true,
+                buttons: {
+                    "Yes": function () {
+                        $.ajax({
+                            type: 'POST',
+                            url: '@Url.Action("PutBarcodeFromPacking")',
+                            data: JSON.stringify(masterdata),
+                            contentType: 'application/json',
+                            success: function (data) {
+                                if (data == "Update Sucessfully") {
+                                    alert(data);
+                                    $('#cbo_orderno').trigger('change');
+                                }
+                                else {
+                                    alert('Some thing went wrong.');
+                                }
+                            },
+                        });
+
+
+                        $(this).dialog("close");
+                    },
+                    Cancel: function () {
+                        $(this).dialog("close");
+                    }
+                }
+            });
+        });
+
+        // Update of Itemweight
+        $(document).on('click', '.updateitemweight', function () {
+            //alert("in");
+            var fitemid = parseInt($(this).parents('tr').find(".fitemid").text());
+            var itemweight = parseFloat($(this).parents('tr').find(".itemweight").val());
+
+            var masterdata = {
+                FitemId: parseInt(fitemid),
+                ItemWeight: parseFloat(itemweight),
+            }
+            //alert(masterdata);
+            var re = JSON.stringify(masterdata);
+            console.log(re);
+            //alert(re);
+            //return;
+
+            $("#dialog-confirm").dialog({
+                resizable: false,
+                height: "auto",
+                width: 400,
+                modal: true,
+                buttons: {
+                    "Yes": function () {
+                        $.ajax({
+                            type: 'POST',
+                            url: '@Url.Action("PutItemWeightFromPacking")',
+                            data: JSON.stringify(masterdata),
+                            contentType: 'application/json',
+                            success: function (data) {
+                                if (data == "Update Sucessfully") {
+                                    alert(data);
+                                    $('#cbo_orderno').trigger('change');
+                                }
+                                else {
+                                    alert('Some thing went wrong.');
+                                }
+                            },
+                        });
+
+
+                        $(this).dialog("close");
+                    },
+                    Cancel: function () {
+                        $(this).dialog("close");
+                    }
+                }
+            });
+        });
+
+
+        $(document).on('blur', '#PlanQty, #LabourCharges, #OrderQty, #BalanceQty', function () {
+            if ($(this).val().length === 0) {
+                $(this).val('0');
+            }
+        });
+
+        $(function () {
+            $("#add").click(function () {
+                var code = $('#Code').val();
+                var name = $('#Name').val();
+                var orderno = $('#OrderNo').val();
+                var receiveqty = parseInt($('#ReceiveQty').val());
+                var balanceqty = parseInt($('#BalanceQty').val());
+                var unit = $('#Unit').val();
+                var orderchildid = $('#OrderChildid').val();
+                var cartonid = $('#cbo_dimension :selected').val();
+                var dimension = $('#cbo_dimension :selected').text();
+
+                var barcode = $('#Barcode').val();
+                var fitemid = $('#FitemId').val();
+                var sizeid = $('#SizeId').val();
+                var orderqty = $('#OrderQty').val();
+
+
+                //alert("barcode" + barcode);
+                //alert("fitemid" + fitemid);
+                //alert("sizeid" + sizeid);
+
+                if (code == "") {
+                    alert("Please click on pack");
+                    return;
+                }
+                $('#cbo_dimension').css("border", "1px solid rgba(215, 215, 215, 1)");
+
+                var packingqty = parseInt($('#PackingQty').val());
+                var qtystatus = 0;
+                if (packingqty <= 0) {
+                    $('#PackingQty').css("border", "1px solid red");
+                    qtystatus = 1;
+                }
+                $('#cbo_dimension').css("border", "1px solid rgba(215, 215, 215, 1)");
+
+                var cartonno = parseInt($('#CartonNo').val());
+                if ($('#CartonNo').val().length == 0) {
+                    $('#CartonNo').css("border", "1px solid red");
+                    return;
+                }
+                if (cartonno == 0) {
+                    $('#CartonNo').css("border", "1px solid red");
+                    return;
+                }
+                $('#CartonNo').css("border", "1px solid rgba(215, 215, 215, 1)");
+
+                var fromcarton = parseInt($("#cartonfrom").val());
+                if (fromcarton < 0 || isNaN(fromcarton)) {
+                    $('#cartonfrom').css("border", "1px solid red");
+                    return;
+                }
+                $('#cartonfrom').css("border", "1px solid rgba(215, 215, 215, 1)");
+                if (cartonid == "") {
+                    $('#cbo_dimension').css("border", "1px solid red");
+                    return;
+                }
+
+
+                //if (packingqty > receiveqty) {
+                //    alert("Packing Qty cannot be greater than Receive Qty");
+                //    qtystatus = 1;
+                //    //return;
+                //}
+                //alert(packingqty);
+                //alert(balanceqty);
+
+                //if (packingqty > balanceqty) {
+                //    alert("Packing Qty cannot be greater than BalanceQty");
+                //    qtystatus = 1;
+                //    return;
+                //}
+
+                if (qtystatus == 1) {
+                    return;
+                }
+
+                var tablecartonid = 0;
+                var tablecartonno = 0;
+
+                var carton_status = 0;
+                var item_status = 0;
+                //alert("grid carton id " + cartonid);
+                //alert("grid carton No " + cartonno);
+
+                $('#orderdetailsItems tr.mycontainer').each(function () {
+                    tablecartonid = parseInt($('.cartonid', this).text());
+                    tablecartonno = parseInt($('.cartonno', this).text());
+                    tableorderchildid = parseInt($('.orderchildid', this).text());
+                    if (fromcarton == tablecartonno) {
+                        if (cartonid != tablecartonid) {
+                            carton_status = 1;
+                        }
+                        if (orderchildid == tableorderchildid) {
+                            item_status = 1;
+                        }
+                    }
+                });
+
+                if (carton_status == 1) {
+                    alert('Please check Carton Dimension');
+                    return;
+                }
+
+                if (item_status == 1) {
+                    alert('Item already exist for this CartonNo');
+                    return;
+                }
+
+                var totfitemqty = 0;
+                $('#orderdetailsItems tr.mycontainer').each(function () {
+                    tableorderchildid = parseInt($('.orderchildid', this).text());
+                    tablepackqty = parseInt($('.packingqty', this).text());
+                    //alert("table carton id " + tablecartonid);
+                    if (orderchildid == tableorderchildid) {
+                        totfitemqty += tablepackqty;
+                    }
+                });
+
+                //alert("totfitemqty : " + totfitemqty + " packingqty " + packingqty);
+                //totfitemqty += packingqty;
+                //alert("totfitemqty : " + totfitemqty);
+                //alert("balance : " + balanceqty);
+
+                //alert(parseInt(totfitemqty) + packingqty);
+                //if ((parseInt(totfitemqty) + packingqty) > parseInt(orderqty)) {
+                //    alert('Items cannot be greater than the BalanceQty');
+                //    return;
+                //}
+
+                //alert(orderno);
+                //alert(code);
+                //alert(cartonno);
+                //alert(dimension);
+                //alert(packingqty);
+                //alert(unit);
+                //alert(cartonid);
+                //alert(orderchildid);
+                //$('#orderdetailsItems').append('<tr class="mycontainer"><td class="selectwidth">' + orderno + '</td><td class="selectwidth">' + code + '</td><td class="selectwidth cartonno">' + cartonno + '</td><td class="selectwidth">' + dimension + '</td><td class="selectwidth packingqty">' + packingqty + '</td><td class="selectwidth unit">' + unit + '</td><td class="cartonid hidden">' + cartonid + '</td><td class="orderchildid hidden">' + orderchildid + '</td><td class="selectwidth"><button type="button" class="btn remove btn-danger"><span class="glyphicon glyphicon-trash"></span> </button></td></tr>')   //  <td class="unitwidth contractorid ">' + contractorid + '</td>   hidden
+
+                var mycartonno = parseInt($("#cartonfrom").val());
+                var i = 0;
+                while (i < cartonno) {
+                    debugger;
+                    $('<tr class="mycontainer"><td class="selectwidth">' + orderno + '</td><td class="selectwidth">' + code + '</td><td class="selectwidth cartonno">' + mycartonno + '</td><td class="selectwidth">' + dimension + '</td><td class="selectwidth packingqty">' + packingqty + '</td><td class="selectwidth unit">' + unit + '</td><td class="cartonid hidden">' + cartonid + '</td><td class="orderchildid hidden">' + orderchildid + '</td><td class="barcode hidden">' + barcode + '</td><td class="fitemid hidden">' + fitemid + '</td><td class="sizeid hidden">' + sizeid + '</td><td class="selectwidth"><button type="button" class="btn remove btn-danger"><span class="glyphicon glyphicon-trash"></span> </button></td></tr>').appendTo("#orderdetailsItems");
+                    mycartonno++;
+                    i++;
+                }
+                //  $('<tr class="mycontainer"><td class="selectwidth">' + orderno + '</td><td class="selectwidth">' + code + '</td><td class="selectwidth cartonno">' + cartonno + '</td><td class="selectwidth">' + dimension + '</td><td class="selectwidth packingqty">' + packingqty + '</td><td class="selectwidth unit">' + unit + '</td><td class="cartonid hidden">' + cartonid + '</td><td class="orderchildid hidden">' + orderchildid + '</td><td class="barcode hidden">' + barcode + '</td><td class="fitemid hidden">' + fitemid + '</td><td class="sizeid hidden">' + sizeid + '</td><td class="selectwidth"><button type="button" class="btn remove btn-danger"><span class="glyphicon glyphicon-trash"></span> </button></td></tr>').prependTo("#orderdetailsItems");
+
+                $('#WTDataTable tbody tr').each(function () {
+                    tableorderchildid = parseInt($('.orderchildid', this).text());
+                    if (orderchildid == tableorderchildid) {
+                        $('.packingqty', this).text(totfitemqty + packingqty);
+                        $('.balanceqty', this).text(orderqty - (totfitemqty + packingqty));
+                    }
+                });
+
+                TotalCarton();
+                CalTotal();
+            });
+        });
+
+        function TotalCarton() {
+            var list = [];
+            var noofcarton = 0;
+            $('#orderdetailsItems tr.mycontainer').each(function (index, ele) {
+                var CartonNo = $('.cartonno', this).text();
+                if (list.indexOf(CartonNo) == -1)
+                    noofcarton++;
+                list.push(CartonNo);
+            })
+            $('#TotalCarton').val(noofcarton);
+        }
+
+        function CalTotal() {
+            var TotalPackingQty = 0;
+            $('.mycontainer .packingqty').each(function () {
+                TotalPackingQty += parseInt($(this).text());
+            });
+            $('.totalpackingqty').val(TotalPackingQty);
+        }
+
+        $(function () {
+            //remove button click event
+            $('#orderdetailsItems').on('click', '.remove', function () {
+                //$(this).parents('tr').remove();
+                //CalTotal();
+                var old = $(this);
+                $("#dialog-confirm").dialog({
+                    resizable: false,
+                    height: "auto",
+                    width: 400,
+                    modal: true,
+                    buttons: {
+                        "Yes": function () {
+                            $(this).dialog("close");
+                            old.parents('tr').remove();
+                            CalTotal();
+                            TotalCarton();
+                        },
+                        Cancel: function () {
+                            $(this).dialog("close");
+                        }
+                    }
+                });
+            });
+        });
+
+        $(function () {
+            $('#submit').click(function () {
+                //alert("save");
+                var isAllValid = true;
+
+                var buyerid = $("#cbo_buyer :selected").val();
+                if (buyerid == "") {
+                    alert("Please select Buyer.");
+                    return;
+                }
+                var editmode = $("#EditMode").val();
+                //alert(editmode);
+                if (editmode == 0) {
+
+                    var orderid = $("#cbo_orderno :selected").val();
+                    if (orderid == "") {
+                        alert("Please select OrderNo.");
+                        return;
+                    }
+                }
+                var norow = $('#orderdetailsItems .mycontainer').html();
+                //alert(norow);
+                if (norow === undefined) {
+                    alert("Please click on ADD");
+                    return;
+                }
+
+                var list = [];
+                $('#orderdetailsItems tr.mycontainer').each(function (index, ele) {
+                    var CartonNo = $('.cartonno', this).text();
+                    var childata = {
+                        PackingChildID: 0,
+                        PackingID: 0,
+                        OrderChildId: parseInt($('.orderchildid', this).text()),
+                        CartonNo: parseInt(CartonNo),
+                        CartonID: parseInt($('.cartonid', this).text()),
+                        PackingQty: parseInt($('.packingqty', this).text()),
+                        Barcode: $('.barcode', this).text(),
+                        FitemId: parseInt($('.fitemid', this).text()),
+                        SizeId: parseInt($('.sizeid', this).text()),
+                    }
+                    list.push(childata);
+                    //alert(childata);
+                    //var re = JSON.stringify(childata);
+                    //alert(re);
+                })
+
+                if (isAllValid) {
+                    var masterdata = {
+                        PackingID: parseInt($('#PackingID').val()),  //0, //
+                        BuyerId: parseInt($('#cbo_buyer :selected').val()),
+                        PackingNo: $('#PackingNo').val(),
+                        PackingSerial: parseInt($('#PackingSerial').val()),
+                        PackingDate: $('#PackingDate').val(),
+                        TotalPackingQty: parseInt($('#TotalPackingQty').val()),
+                        EditMode: parseInt($('#EditMode').val()),
+                        TotalCarton: parseInt($('#TotalCarton').val()),
+                        PackingChildModel: list
+                    }
+                    //alert(masterdata);
+                    //var re = JSON.stringify(masterdata);
+                    //console.log(re);
+                    //alert(re);
+
+                    //return;
+
+                    $(this).val('Please wait...');
+
+                    $.ajax({
+                        type: 'POST',
+                        url: '@Url.Action("SavePacking")',
+                        data: JSON.stringify(masterdata),
+                        contentType: 'application/json',
+                        success: function (data) {
+                            if (data == "Record Save") {
+                                alert(data);
+                                window.location.href = '@Url.Action("CreatePacking", "Packing")';
+                            }
+                            else if (data == "Record Updated") {
+                                alert(data);
+                                window.location.href = '@Url.Action("PackingList", "Packing")';
+                            }
+                            else {
+                                alert(data);
+                            }
+                            $('#submit').val('Save Packing');
+                        },
+                        error: function (error) {
+                            $('#submit').val('Save Packing');
+                        }
+                    });
+                }
+            });
+        });
+
+        $(function () {
+            $("#refreshdimension").click(function () {
+                //alert(value);
+                $.ajax({
+                    cache: false,
+                    url: '@Url.Action("RefreshDimension")',
+                    type: "GET",
+                    data: {},
+                    dataType: 'JSON',
+                    success: function (data) {
+                        var data = JSON.parse(data);
+                        var items = [];
+                        items.push("<option value=''>" + "-- Select --" + "</option>");
+                        for (var i = 0; i < data.length; i++) {
+                            items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                        }
+                        $("#ConstrnName").html(items.join(' '));
+                        $("#ConstrnName").selectpicker('refresh');
+                    },
+                });
+            });
+        });
+
+    </script>
+}
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $('.selectpicker').selectpicker({
+                liveSearch: true,
+                showSubtext: true
+            });
+        });
+    </script>
+
+    <div id="dialog-confirm" title="Confirmation" style="display:none;">
+        <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;"></span>Are you sure?</p>
+    </div>
+
+    <div class="clear"></div>
+    <div class="container containerheight">
+        <div class="row clearleft-custom flow-offset-1">
+            <div class="col-xs-12 col-sm-6 col-lg-4">
+                <div class="thumbnail thumbnail-mod-1">
+                    <div class="form">
+                        <div>
+                            @Html.HiddenFor(a => a.PackingID)
+                            @Html.HiddenFor(a => a.PackingSerial)
+                            @Html.HiddenFor(a => a.EditMode)
+                        </div>
+                    @if (Model.EditMode == 1)
+                    {
+                        <p class="contact">
+                            @Html.LabelFor(a => a.BuyerId)
+                        </p>
+                        @Html.DropDownListFor(a => a.BuyerId, new SelectList(Model.BuyerList, "Value", "Text", Model.BuyerId), "-- Select --", new { id = "cbo_buyer", @required = "true", disabled = "disabled", @class = "selectpicker show-tick " })
+                    }
+                    else
+                    {
+                        <p class="contact">
+                            @Html.LabelFor(a => a.BuyerId)
+                        </p>
+                        @Html.DropDownListFor(a => a.BuyerId, new SelectList(Model.BuyerList, "Value", "Text", Model.BuyerId), "-- Select --", new { id = "cbo_buyer", @required = "true", @class = "selectpicker show-tick " })
+                    }
+                    <div id="divorder">
+                        <p class="contact">
+                            @Html.LabelFor(a => a.OrderId)
+                        </p>
+                        @Html.DropDownListFor(a => a.OrderId, new SelectList(Model.OrderNoList, "Value", "Text", Model.OrderId), "-- Select --", new { id = "cbo_orderno", @required = "true", @class = "selectpicker show-tick " })
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xs-12 col-sm-6 col-lg-4">
+            <div class="thumbnail thumbnail-mod-1">
+                <div class="form">
+                    <p class="contact">
+                        @Html.LabelFor(a => a.PackingNo)
+                    </p>
+                    @Html.TextBoxFor(a => a.PackingNo, new { @Disabled = "true" })
+
+                    <p class="contact">
+                        @Html.LabelFor(a => a.PackingDate)
+                    </p>
+                    @Html.TextBoxFor(a => a.PackingDate, "{0:yyyy-MM-dd}", new { @type = "date" })
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xs-12 col-sm-6 col-lg-4">
+            <div class="thumbnail thumbnail-mod-1">
+                <div class="form">
+                    <p class="contact">
+                        @Html.LabelFor(a => a.TotalCarton)
+                    </p>
+                    @Html.TextBoxFor(a => a.TotalCarton, new { @disabled = "true" })
+
+                    <p class="contact">
+                        Total Packing Qty:
+                    </p>
+                    @Html.TextBoxFor(a => a.TotalPackingQty, new { @readonly = "true", @class = "amountwidth totalpackingqty", @disabled = "true" })
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div style="min-height:250px;">
+    <div id="ddlproducts" style="width: 70%; height:250px; float: left; padding-bottom: 20px; overflow:auto; border:groove;"></div>
+    <div id="" style="width: 30%; height:250px; float: right; padding-left: 20px;  border:groove;">
+        <div class="form">
+            <p class="contact">
+                @Html.LabelFor(a => a.Code)
+            </p>
+            @Html.TextBoxFor(a => a.Code, new { @Disabled = "true" })
+
+            <p class="contact">
+                <strong><a href="@Url.Action("CreateSize", "Size" , new { @area = "Size" }) " target='_blank' style="display:inline;">Dimension</a></strong>&nbsp;&nbsp;&nbsp;
+                <a href="#" id="refreshdimension" style="display:inline;"><span class="glyphicon glyphicon-refresh "></span></a>
+            </p>
+            @Html.DropDownListFor(a => a.CartonId, new SelectList(Model.DimensionList, "Value", "Text", Model.CartonId), "-- Select --", new { id = "cbo_dimension", @required = "true", @class = "selectpicker show-tick " })
+            <p class="contact">
+                @Html.LabelFor(a => a.PackingQty)
+            </p>
+            @Html.TextBoxFor(a => a.PackingQty, new { @required = "true", @style = "width:100px" })
+            @Html.TextBoxFor(a => a.Unit, new { @Disabled = "true", @style = "width:90px" })
+
+            <p class="contact">
+                @Html.Label("Carton From")
+            </p>
+       
+            @Html.TextBoxFor(a => a.CartonFrom, new { @required = "true", id="cartonfrom", @class="rightalign"})     
+
+            <p class="contact">
+                @Html.LabelFor(a => a.CartonNo)
+            </p>
+            @Html.TextBoxFor(a => a.CartonNo, new { @required = "true",@style = "background-color:#bddbbd;", @class="rightalign" })
+
+
+
+
+
+            <p class="contact">
+                &nbsp;
+            </p>
+            <input id="add" type="button" value="Add in list" class="button" />
+
+            @Html.HiddenFor(a => a.Name)
+            @Html.HiddenFor(x => x.ReceiveQty)
+            @Html.HiddenFor(x => x.BalanceQty)
+            @Html.HiddenFor(x => x.Qty, new { @id = "OrderQty" })
+            @Html.HiddenFor(x => x.OrderNo)
+            @*@Html.HiddenFor(x => x.Unit)*@
+            @Html.HiddenFor(x => x.Barcode)
+            @Html.HiddenFor(x => x.SizeId)
+            @Html.HiddenFor(x => x.FitemId, new { id = "FitemId" })
+            @Html.HiddenFor(x => x.OrderChildId, new { id = "OrderChildid" })
+        </div>
+    </div>
+</div>
+
+<div class="form" style="min-height:250px;">
+    <div id="packingitems" class="details" style="min-height:250px; border:groove;">
+        <table class="table table-responsive" id="orderdetailsItems">
+            <thead>
+                <tr>
+                    <td class="selectwidth tableheading">Order No.</td>
+                    <td class="selectwidth tableheading">Code</td>
+                    <td class="selectwidth tableheading">Carton No.</td>
+                    <td class="selectwidth tableheading">Dimension</td>
+                    <td class="selectwidth tableheading">Packing Qty</td>
+                    <td class="selectwidth tableheading">Unit</td>
+                    <td class="tableheading hidden">cartonid</td>
+                    <td class="tableheading hidden">orderchildid</td>
+                    <td class="tableheading hidden">barcode</td>
+                    <td class="tableheading hidden">fitemid</td>
+                    <td class="tableheading hidden">sizeid</td>
+                    <td class="selectwidth tableheading ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.PackingChildModel != null)
+                {
+                    @for (int i = 0; i < Model.PackingChildModel.Count; i++)
+                    {
+                        <tr class="mycontainer">
+                            <td class="selectwidth">@Html.DisplayFor(m => m.PackingChildModel[i].OrderNo)</td>
+                            <td class="selectwidth qtywidth">@Html.DisplayFor(m => m.PackingChildModel[i].Code)</td>
+                            <td class="selectwidth cartonno">@Html.DisplayFor(m => m.PackingChildModel[i].CartonNo, new { @required = "true", @class = "cartonno" })</td>
+                            <td class="selectwidth">@Html.DisplayFor(m => m.PackingChildModel[i].Dimension)</td>
+                            <td class="selectwidth packingqty">@Html.DisplayFor(m => m.PackingChildModel[i].PackingQty, new { @required = "true", @class = "packingqty" })</td>
+                            <td class="selectwidth unit">@Html.DisplayFor(m => m.PackingChildModel[i].Unit, new { @required = "true", @class = "unit" })</td>
+                            <td class="cartonid hidden ">@Html.DisplayFor(m => m.PackingChildModel[i].CartonID, new { @required = "true", @class = "cartonid " })</td>
+                            <td class="orderchildid hidden ">@Html.DisplayFor(m => m.PackingChildModel[i].OrderChildId, new { @required = "true", @class = "orderchildid " })</td>
+                            <td class="barcode hidden ">@Html.DisplayFor(m => m.PackingChildModel[i].Barcode, new { @required = "true", @class = "barcode " })</td>
+                            <td class="fitemid hidden ">@Html.DisplayFor(m => m.PackingChildModel[i].FitemId, new { @required = "true", @class = "fitemid " })</td>
+                            <td class="sizeid hidden ">@Html.DisplayFor(m => m.PackingChildModel[i].SizeId, new { @required = "true", @class = "sizeid " })</td>
+                            <td class="selectwidth"><button type="button" class="btn remove btn-danger"><span class="glyphicon glyphicon-trash"></span> </button></td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+
+@*<div class="panel-footer clearfix">
+        <table id="total" class="pull-right">
+            <tr>
+                <td>Total Packing Qty:</td>
+                <td>@Html.TextBoxFor(a => a.TotalPackingQty, new { @readonly = "true", @class = "amountwidth totalpackingqty", style = "text-align:right" })</td>
+            </tr>
+        </table>
+    </div>*@
+
+<div>
+    @Html.ActionLink("Packing List", "PackingList", "Packing", "", new { @class = "" })
+    <input id="submit" type="button" value="Save Packing" class="button" />
+</div>
+
+<div id="dialog-confirm" title="Remove Confirmation" style="display:none;">
+    <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;"></span>This Row will be Remove. Are you sure?</p>
+</div>

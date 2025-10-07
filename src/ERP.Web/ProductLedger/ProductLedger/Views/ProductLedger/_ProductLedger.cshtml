@@ -1,0 +1,42 @@
+﻿@using ERP.Domain.Entities;
+@model IEnumerable<ProductLedgerView>
+@{
+    int rowNumber = 1;
+}
+
+<table id="WTDataTable" class="table table-striped table-bordered dt-responsive nowrap" width="100%" cellspacing="0">
+    <thead>
+        <tr>
+            <th class="edit_del_width">SNo.</th>
+            <th>Date</th>
+            <th>Voucher No.</th>
+            <th>Batch No.</th>
+            <th>In Quantity</th>
+            <th>Out Quantity</th>
+            <th>Balance</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model != null && Model.Any())
+        {
+            foreach (ProductLedgerView onerow in Model)
+            {
+                <tr>
+                    <td>@(rowNumber++)</td>
+                    <td class="td-nowrap"> @onerow.RecordDate.ToString("dd/MMM/yyyy")</td>
+                    <td class="td-nowrap rm"> @onerow.VouchNo</td>
+                    <td class="td-nowrap"> @onerow.BatchNo</td>
+                    <td class="rightalign">@onerow.InQuantity</td>
+                    <td class="rightalign">@onerow.OutQuantity</td>
+                    <td class="rightalign"> @onerow.Balance</td>
+                </tr>
+            }
+        }
+        else
+        {
+            <tr>
+                <td colspan="7" class="text-center">Data Not Found</td>
+            </tr>
+        }
+    </tbody>
+</table>

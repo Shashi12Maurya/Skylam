@@ -1,0 +1,21 @@
+﻿@using ERP.Domain.Entities;
+@using Microsoft.AspNetCore.Http;
+@model RitemMaster;
+<form class="form" id="rmphotoform">
+
+    <div class="productphoto" style="display:flex;justify-content:space-around">
+        <div>
+            <label><b>Upload Photo</b></label>
+            <input type="file" id="fileupload" name="file" multiple="" accept=".jpg" style="padding-bottom:1rem;width:100%" />
+            <input type="text" value="@Model.RitemId" name="RitemId" id="ritemid" class="hidden" />
+
+            <div>
+                <input id="uploadphoto" type="submit" value="Upload Photo" style="width:100%">
+            </div>
+        </div>
+        <div>
+            <img id="image_preview" src="@Url.Content("~/")@Model.Title" height="350" style="margin:10px 0px;object-fit:cover;border-radius:12px" />
+        </div>
+    </div>
+
+</form>

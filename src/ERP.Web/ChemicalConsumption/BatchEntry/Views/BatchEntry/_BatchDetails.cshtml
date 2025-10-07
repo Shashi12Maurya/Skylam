@@ -1,0 +1,38 @@
+﻿@using ERP.Domain.Entities;
+@using Microsoft.AspNetCore.Http;
+@model IEnumerable<CH_ViewBatchDetails>
+
+@{
+    int rowNumber = 1;
+    string ReportServiceUrl = @Context.Session.GetString("crurl");
+}
+
+@if (Model != null && Model.Any())
+{
+    <span>Batch No : </span>  <b>@Model.FirstOrDefault().BatchNo</b>
+    <span>Batch Date : </span> <b>@Model.FirstOrDefault().BatchDate.ToString("dd/MM/yyyy")</b>
+    <span>Total Qty : </span> <b>@Model.Sum(x => x.Qty).ToString("0.000")</b>
+    <table id="WTDataTable" class="table table-bordered nowrap" width="100%" cellspacing="0">
+        <thead>
+            <tr>
+                <th>SNo</th>
+                <th>RM</th>
+                <th>Qty(Kg)</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (CH_ViewBatchDetails onerow in Model)
+            {
+                <tr class="font12">
+                    <td class="td-nowrap">@(@rowNumber++)</td>
+                    <td class="td-nowrap">@onerow.Name</td>
+                    <td class="rightalign">@onerow.Qty.ToString("0.000")</td>
+                </tr>
+            }
+            <tr>
+                <td colspan="2" class="rightalign"> <span>Total Qty : </span></td>
+                <td class="rightalign"> <b>@Model.Sum(x => x.Qty).ToString("0.000")</b></td>
+            </tr>
+        </tbody>
+    </table>
+}

@@ -1,0 +1,513 @@
+﻿@model ERP.Web.Areas.UserDashBoard.Models.UserDashBoardModel
+@using Microsoft.AspNetCore.Http;
+@{
+    ViewData["Title"] = "Home Page";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    string value = "";
+    string ids = "";
+}
+
+<script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+<script type="text/javascript">
+    google.charts.load('current', {
+        packages: ['corechart', 'bar', 'table']
+    });
+    google.charts.load('current', { 'packages': ['corechart'] });
+
+    $(document).ready(function () {
+        $('.loaddiv').each(function () {
+            var id = parseInt($(this).val());
+            // var url = '';
+
+            if (id == 1) {
+                google.charts.setOnLoadCallback(RMData);
+                function RMData() {
+                    $.ajax({
+
+                        url: '@Url.Action("GetDashBoardRMMinLevel", "UserDashboard", new { Area = "UserDashboard" })',
+                        dataType: "json",
+                        type: "GET",
+                        //error: function (xhr, status, error) {
+                        //    var err = eval("(" + xhr.responseText + ")");
+                        //    toastr.error(err.Message);
+                        //},
+                        success: function (data) {
+                            RMChart(data);
+                            return false;
+                        }
+                    });
+                    return false;
+                }
+
+                function RMChart(data) {
+                    var dataArray = [
+                        ['Code', 'Min_Stock', 'CurrentStock']
+                    ];
+                    $.each(data, function (i, item) {
+                        dataArray.push([item.code, item.min_Stock, item.currentStock]);
+                    });
+                    console.log(dataArray);
+                    var data = google.visualization.arrayToDataTable(dataArray);
+                    var view = new google.visualization.DataView(data);
+
+                    var options = {
+                        //title: 'Top 10 Min Level RM List',
+                        chartArea: {
+                        },
+                        colors: ['green', 'red'],
+                        hAxis: {
+                            //title: 'RM',
+                            minValue: 0,
+                            //slantedText: true, slantedTextAngle: 90
+                        },
+                        vAxis: {
+                            title: 'Stock',
+                            minValue: 0
+                        },
+                        legend: {
+                            position: 'top'
+                        }
+                    };
+                    var chart = new google.visualization.ColumnChart(document.getElementById('chart_div'));
+
+
+                    chart.draw(data, options);
+                    return false;
+                }
+            }
+            // if (id == 2) {
+            //     google.charts.setOnLoadCallback(OrderData);
+
+            //     function OrderData() {
+            //         $.ajax({
+
+            //             url: '@Url.Action("GetDashBoardDelayedOrder", "UserDashboard", new { Area = "UserDashboard" })',
+            //             dataType: "json",
+            //             type: "GET",
+            //             //error: function (xhr, status, error) {
+            //             //    var err = eval("(" + xhr.responseText + ")");
+            //             //    toastr.error(err.Message);
+            //             //},
+            //             success: function (data) {
+            //                 OrderChart(data);
+            //                 return false;
+            //             }
+            //         });
+            //         return false;
+            //     }
+
+            //     function OrderChart(data) {
+            //         var dataArray = [
+            //             ['OrderNo', 'DelayDays', { role: 'annotation' }]
+            //         ];
+            //         $.each(data, function (i, item) {
+            //             dataArray.push([item.orderNo, item.delayDays, item.deliveryDate]);
+            //         });
+            //         console.log(dataArray);
+            //         var data = google.visualization.arrayToDataTable(dataArray);
+            //         var view = new google.visualization.DataView(data);
+
+            //         var options = {
+            //             //title: 'Top 5 Most delayed order ',
+            //             chartArea: {
+            //             },
+            //             colors: ['red'],
+            //             hAxis: {
+            //                 //title: 'Order',
+            //                 minValue: 0,
+            //                 //slantedText: true, slantedTextAngle: 90
+            //             },
+            //             vAxis: {
+            //                 title: 'Delay Days',
+            //                 minValue: 0,
+            //                 format: '0',
+            //             },
+            //             legend: {
+            //                 position: 'top'
+            //             }
+            //         };
+            //         var chart = new google.visualization.ColumnChart(document.getElementById('order_div'));
+
+
+            //         chart.draw(data, options);
+            //         return false;
+            //     }
+            // }
+            if (id == 5) {
+
+                google.charts.setOnLoadCallback(DispatchData);
+                function DispatchData() {
+                    console.log("Dispatch Data");
+                    $.ajax({
+
+                        url: '@Url.Action("GetDashBoardTodayDispatchSummary", "UserDashboard", new { Area = "UserDashboard" })',
+                        dataType: "json",
+                        type: "GET",
+                        success: function (data) {
+                            DispatchChart(data);
+                            return false;
+                        }
+                    });
+                    return false;
+                }
+
+                function DispatchChart(data) {
+                    var dataArray = [
+                        ['ProductCategoryName', 'DispatchedProductCount']
+                    ];
+                    var total = 0;
+                    $.each(data, function (i, item) {
+                        dataArray.push([item.productCategoryName, item.dispatchedProductCount]);
+                        total += item.dispatchedProductCount;  // Calculate total dispatch count
+                    });
+                    console.log("Dispatch Data");
+                    console.log(dataArray);
+                    var data = google.visualization.arrayToDataTable(dataArray);
+                    var view = new google.visualization.DataView(data);
+
+                    var options = {
+                        //title: 'Top 10 Min Level RM List',
+                        //title: 'Today Dispatch',
+                        title: 'Today Dispatch (Total: ' + total + ')',  // Add total to the title
+                        // pieHole: 0.4,
+                        is3D: true,
+                        chartArea: {
+                        },
+                        colors: ['green', 'red'],
+                        hAxis: {
+                            //title: 'RM',
+                            minValue: 0,
+                            //slantedText: true, slantedTextAngle: 90
+                        },
+                        vAxis: {
+                            title: 'Dispatch Qty',
+                            minValue: 0
+                        },
+                        legend: {
+                            position: 'top'
+                        }
+                    };
+                    var chart = new google.visualization.PieChart(document.getElementById('dispatch_div'));
+
+
+                    chart.draw(data, options);
+                    return false;
+                }
+            }
+
+            if (id == 7) {
+                google.charts.setOnLoadCallback(ThicknessData);
+                function ThicknessData() {
+                    console.log("thicknessData");
+                    $.ajax({
+
+                        url: '@Url.Action("GetViewProductStockThicknessWise", "UserDashboard", new { Area = "UserDashboard" })',
+                        dataType: "json",
+                        type: "GET",
+                        success: function (data) {
+                            ThicknessChart(data);
+                            return false;
+                        }
+                    });
+                    return false;
+                }
+                function ThicknessChart(data) {
+                    var dataArray = [
+                        ['Thickness', 'CurrentStock']
+                    ];
+                    var total = 0;
+                    data.sort(function (a, b) {
+                        return b.currentStock - a.currentStock;
+                    });
+
+                    $.each(data, function (i, item) {
+                        dataArray.push([item.thickness, item.currentStock]);
+                        total += item.currentStock;  // Calculate total dispatch count
+                    });
+                    console.log("thicknessData");
+                    console.log(dataArray);
+                    var data = google.visualization.arrayToDataTable(dataArray);
+                    var view = new google.visualization.DataView(data);
+
+                    // Convert total into words
+                    var totalInWords = numberToWords(total).toUpperCase();
+
+                    var options = {
+                        title: 'Total: ' + total + ' ' + totalInWords,  // Add total in words to the title
+                        is3D: false,
+                        pieHole: 0.4,
+                        legend: {
+                            position: 'labeled',  // Add labels to each slice with thickness
+                            alignment: 'center',  // Align legend items
+                            textStyle: {
+                                fontSize: 16
+                            }
+                        },
+                        pieSliceText: 'value', // Display the value (current stock) directly on the pie slices
+                        tooltip: {
+                            trigger: 'selection'  // Display tooltip only on selection
+                        }
+                    };
+                    var chart = new google.visualization.PieChart(document.getElementById('thickness_div'));
+                    chart.draw(data, options);
+                    return false;
+                }
+            }
+
+            if (id == 8) {
+                google.charts.setOnLoadCallback(MasterFinishData);
+                function MasterFinishData() {
+                    console.log("MasterFinishData");
+                    $.ajax({
+
+                        url: '@Url.Action("GetViewProductStockMasterFinishWise", "UserDashboard", new { Area = "UserDashboard" })',
+                        dataType: "json",
+                        type: "GET",
+                        success: function (data) {
+                            MasterFinishChart(data);
+                            return false;
+                        }
+                    });
+                    return false;
+                }
+                function MasterFinishChart(data) {
+                    var dataArray = [
+                        ['MasterFinish', 'CurrentStock']
+                    ];
+                    var total = 0;
+                    data.sort(function (a, b) {
+                        return b.currentStock - a.currentStock;
+                    });
+
+                    $.each(data, function (i, item) {
+                        dataArray.push([item.masterFinish + ' (' + item.currentStock + ')', item.currentStock]);
+                        total += item.currentStock;  // Calculate total dispatch count
+                    });
+                    console.log("MasterFinishData");
+                    console.log(dataArray);
+                    var data = google.visualization.arrayToDataTable(dataArray);
+                    var view = new google.visualization.DataView(data);
+                    // Convert total into words
+                    var totalInWords = numberToWords(total).toUpperCase();
+
+                    var options = {
+                        title: 'Total: ' + total + ' ' + totalInWords,  // Add total in words to the title
+                        chartArea: { width: '60%' },  // Increase width for better visibility
+                        hAxis: {
+                            title: 'Stock',
+                            minValue: 0
+                        },
+                        vAxis: {
+                            title: 'Finish'
+                        },
+                        legend: { position: 'none' },
+                    };
+
+                    var chart = new google.visualization.BarChart(document.getElementById('masterfinish_div'));
+                    chart.draw(data, options);
+                    return false;
+                }
+            }
+
+            if (id == 9) {
+                google.charts.setOnLoadCallback(CatData);
+                function CatData() {
+                    console.log("CatData");
+                    $.ajax({
+
+                        url: '@Url.Action("GetViewProductStockCatWise", "UserDashboard", new { Area = "UserDashboard" })',
+                        dataType: "json",
+                        type: "GET",
+                        success: function (data) {
+                            CatChart(data);
+                            return false;
+                        }
+                    });
+                    return false;
+                }
+                function CatChart(data) {
+                    var dataArray = [
+                        ['ProductCategoryName', 'SubCategoryName', 'CurrentStock']
+                    ];
+                    var total = 0;
+                    data.sort(function (a, b) {
+                        return b.currentStock - a.currentStock;
+                    });
+
+                    $.each(data, function (i, item) {
+                        dataArray.push([item.productCategoryName, item.productSubCategoryName , item.currentStock]);
+                        total += item.currentStock;  // Calculate total dispatch count
+                    });
+                    console.log("CatData");
+                    console.log(dataArray);
+                    var data = google.visualization.arrayToDataTable(dataArray);
+                    var view = new google.visualization.DataView(data);
+                    // Convert total into words
+                    var totalInWords = numberToWords(total).toUpperCase();
+
+                    var options = {
+                        title: 'Total: ' + total + ' ' + totalInWords,  // Add total in words to the title
+                        chartArea: { width: '60%' },  // Increase width for better visibility
+                        hAxis: {
+                            title: 'Stock',
+                            minValue: 0
+                        },
+                        vAxis: {
+                            title: 'Cat'
+                        },
+                        legend: { position: 'none' },
+                    };
+
+                    var chart = new google.visualization.Table(document.getElementById('cat_div'));
+                    chart.draw(data, options);
+                    return false;
+                }
+            }
+
+            if (id == 3) {
+                var url = '@Url.Action("GetDashBoardUpcomingOrder", "UserDashboard", new { Area = "UserDashboard" })';
+                $('#' + id + '.contents').load(url, function () {
+                });
+            }
+            if (id == 4) {
+                var url = '@Url.Action("GetDashBoardUpcomingPO", "UserDashboard", new { Area = "UserDashboard" })';
+                $('#' + id + '.contents').load(url, function () {
+                });
+            }
+            // if (id == 5) {
+            //     var url = '@Url.Action("GetDashBoardTodayDispatchSummary", "UserDashboard", new { Area = "UserDashboard" })';
+            //     $('#' + id + '.contents').load(url, function () {
+            //     });
+            // }
+            if (id == 6) {
+                var url = '@Url.Action("GetDashBoardMinMaxLevelReport", "UserDashboard", new { Area = "UserDashboard" })';
+                $('#' + id + '.contents').load(url, function () {
+                });
+            }
+        });
+    });
+
+    function onClick(id) {
+        if (id == 1) {
+            window.open('@Url.Action("RMMinimumLevel", "RM", new { area = "RM" })');
+        }
+        if (id == 2) {
+            window.open('@Url.Action("BalanceOrderForDispatchReport", "SaleOrder", new { area = "SaleOrder" })');
+        }
+
+        // if (id == 3) {
+        //     window.open('@Url.Action("OrderStatusUpcomingDelivery", "WorkPlan", new { area = "WorkPlan" })');
+        // }
+        // if (id == 4) {
+        //     window.open('@Url.Action("POBalanceList", "PO", new { area = "PO" })');
+        // }
+        // if (id == 5) {
+        //     window.open('@Url.Action("ProcessOutList", "WorkPlan", new { area = "WorkPlan" })');
+        // }
+
+
+        if (id == 5) {
+            window.open('@Url.Action("DispatchReportArticleWise", "Dispatch", new { area = "Dispatch" })');
+        }
+        if (id == 6) {
+            window.open('@Url.Action("MinMaxLevelReport", "ProductOpeningStock", new { area = "ProductOpeningStock" })');
+        }
+    }
+
+    // Utility function to convert numbers to words with support for lacs
+    function numberToWords(num) {
+        var a = [
+            '', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'
+        ];
+        var b = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+
+        var numberWords = function (n) {
+            if (n < 20) return a[n];
+            if (n < 100) return b[Math.floor(n / 10)] + (n % 10 !== 0 ? '-' + a[n % 10] : '');
+            if (n < 1000) return a[Math.floor(n / 100)] + ' hundred' + (n % 100 !== 0 ? ' and ' + numberWords(n % 100) : '');
+            return '';
+        };
+
+        if (num === 0) return 'zero';
+
+        let crore = Math.floor(num / 10000000);
+        num %= 10000000;
+        let lac = Math.floor(num / 100000);
+        num %= 100000;
+        let thousand = Math.floor(num / 1000);
+        num %= 1000;
+        let hundred = Math.floor(num / 100);
+        num %= 100;
+
+        let result = '';
+        if (crore > 0) result += numberWords(crore) + ' crore ';
+        if (lac > 0) result += numberWords(lac) + ' lac ';
+        if (thousand > 0) result += numberWords(thousand) + ' thousand ';
+        if (hundred > 0) result += numberWords(hundred) + ' hundred ';
+        if (num > 0) result += 'and ' + numberWords(num);
+
+        return result.trim();
+    }
+</script>
+
+@if (Model.ViewUserDashBoard.Count > 0)
+{
+    var count = Model.ViewUserDashBoard.Count;
+    value = "width: 100%; height:700px; float:left; border:groove;";
+    @if (count == 1)
+    {
+        value = "width: 100%; height: 320px; float:left;border:groove;";
+    }
+    else
+    {
+        @*  value = "width: 50%; height: 320px; float:left;border:groove;"; *@
+        value = "width: 100%; height: 700px; float:left;border:groove;";
+    }
+    @foreach (var onerow in Model.ViewUserDashBoard)
+    {
+        @if (onerow.DashBoardPointId == 1)
+        {
+            ids = "chart_div";
+        }
+        else if (onerow.DashBoardPointId == 2)
+        {
+            ids = "order_div";
+        }
+        else if (onerow.DashBoardPointId == 5)
+        {
+            ids = "dispatch_div";
+        }
+        else if (onerow.DashBoardPointId == 7)
+        {
+            ids = "thickness_div";
+        }
+        else if (onerow.DashBoardPointId == 8)
+        {
+            ids = "masterfinish_div";
+        }
+        else if (onerow.DashBoardPointId == 9)
+        {
+            ids = "cat_div";
+        }
+        else
+        {
+            ids = @onerow.DashBoardPointId.ToString();
+        }
+        <div style="@value">
+            <p class="cnteralign">@onerow.DashBoardPoint<a href="javascript:void(0);" style="color:#337ab7" onclick="onClick(@onerow.DashBoardPointId)">  more...</a></p>
+            <input type="hidden" value="@onerow.DashBoardPointId" class="loaddiv" />
+            <div class="contents" id="@ids" style="width: 100%;height: 700px; overflow:auto;overflow-x:hidden;">
+            </div>
+        </div>
+        <div id="totalStock"></div>
+    }
+}
+else
+{
+    <div style="text-align:center;">
+        <img src="~/images/dashboard.jpg" />
+    </div>
+}
+
+
+

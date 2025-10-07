@@ -1,0 +1,1454 @@
+﻿@using Microsoft.AspNetCore.Http
+@model ERP.Web.Areas.ProductionPlan.Models.ProductionPlanModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Production Plan";
+    int RowNumber = 1;
+}
+<div id="loading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+    <p style="position: absolute; top: 30%; left: 45%; color: White;">
+        Loading, please wait...<img src="../../images/ajax-loading.gif" />
+    </p>
+</div>
+@* <script src="~/js/1.7.1/jquery.min.js"></script>
+<script src="~/js/1.9.1/jquery-ui.min.js"></script> *@
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+<style>
+    /* Style for the container to keep items side by side */
+    .indicator-container {
+        display: flex;
+        align-items: center; /* Vertically align the circle and label */
+        justify-content: space-between; /* Space out the circles and labels */
+    }
+
+    .circle-indicator-lightcoral,
+    .circle-indicator {
+        width: 25px;
+        height: 25px;
+        border-radius: 23%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+        margin-right: 10px; /* Add space between the circle and label */
+    }
+
+    .indicator-container {
+        display: block; /* Ensures each container is on its own line */
+        margin-bottom: 8px; /* Add space between the indicators */
+    }
+
+    .circle-indicator, .circle-indicator-lightcoral {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        display: inline-block;
+    }
+
+    .circle-indicator-lightcoral {
+        background-color: lightcoral;
+    }
+
+    .circle-indicator {
+        background-color: #3194BF
+    }
+
+    .indicator-container label {
+        margin-left: 10px; /* Adjust spacing between circle and label */
+        font-size: 18px;
+        margin-bottom: 0px;
+    }
+
+    .steelbluerow {
+        background-color: #3194BF;
+    }
+</style>
+@section Scripts {
+    <script type="text/javascript">
+        $("#cbo_press").change(function () {
+            //$("#cbo_press,#cbo_productionside").change(function () {
+            var pressid = $("#cbo_press :selected").val();
+            //var sideid = 0;// $("#cbo_productionside :selected").val();
+            //alert(pressid);
+            $("#LoadNo").val(0);
+            // if (pressid == 0 || isNaN(pressid) || sideid == 0 || isNaN(sideid)) {
+            if (pressid == 0 || isNaN(pressid)) {
+                return;
+            }
+            var shiftid = $("#cbo_shift :selected").val();
+            if (shiftid == "") {
+                alert("Please select Shift.");
+                $("#cbo_press").val(0);
+                return;
+            }
+            $.ajax({
+                cache: false,
+                url: '@Url.Action("GetLoadNo")',
+                type: "GET",
+                // data: { pressid: pressid, sideid: sideid },
+                data: { pressid: pressid },
+                dataType: 'JSON',
+                success: function (data) {
+                    // console.log(data);
+                    data = JSON.parse(data);
+                    console.log(data);
+                    var sideid = data.sideId;
+                    console.log(sideid);
+                    if (sideid == 1) {
+                        sideid = 2;
+                    }
+                    else if (sideid == 2 || sideid == 0) {
+                        sideid = 1;
+                    }
+                    $("#cbo_productionside").val(sideid);
+
+                    $("#LoadNo").val(data.loadNo);
+                    $('#ordersearchdiv').hide();
+                    // var pressid = parseInt($("#cbo_press :selected").val());
+                    // var sideid = parseInt($("#cbo_productionside :selected").val());
+                    if (pressid === 0 || isNaN(pressid) || sideid === 0 || isNaN(sideid)) {
+                        return;
+                    }
+                    $('#daylitediv').html('');
+                    $('#loading').show();
+                    var url = '@Url.Action("DayLitePlan_Partial", "ProductionPlan")';
+                    $('#daylitediv').load(url, { pressid: pressid, sideid: sideid }, function () {
+                        $('#submit').click();
+                        $('#loading').hide();
+                    });
+                },
+            });
+        });
+    </script>
+}
+
+<script type="text/javascript">
+    $(function () {
+        var clickedRowIndex = 0;
+        var editcurrqty = 0;
+        //var editcurrplate = 0;
+        var dayliteid = 0;
+        var plates = 0;
+        var productionplanchildid = 0;
+        var sno = 0;
+        var runningdaylite = 0;
+        $(document).on('click', '.editplan', function (index, element) {
+            // sno = parseInt(index + 1);
+            console.log(sno);
+            var pressid = $("#cbo_press :selected").val();
+            if (pressid == "") {
+                alert("Please select Press.");
+                return;
+            }
+            var productionsideid = $("#cbo_productionside :selected").val();
+            if (productionsideid == "") {
+                alert("Please select Side.");
+                return;
+            }
+            var shiftid = $("#cbo_shift :selected").val();
+            if (shiftid == "") {
+                alert("Please select Shift.");
+                return;
+            }
+            var $editrow = $(this);
+            clickedRowIndex = $editrow.parents('tr').index();
+            $editrow.parents('tbody').find('tr').each(function (index, element) {
+                $(element).css('background-color', '');
+            });
+            $editrow.parents('tr').css('background-color', '#b3daf1');
+            var MasterFinishId = $editrow.parents('tr').find(".masterfinishid").text();
+            var FinishId = $editrow.parents('tr').find(".finishid").text();
+            var ThicknessId = $editrow.parents('tr').find(".thicknessid").text();
+            dayliteid = parseInt($editrow.parents('tr').find(".dayliteid").text());
+            editcurrqty = parseInt($editrow.parents('tr').find(".planqty").text());
+            plates = parseInt($editrow.parents('tr').find(".noofplate").text());
+            productionplanchildid = parseInt($editrow.parents('tr').find(".productionplanchildid").text());
+            runningdaylite = parseInt($editrow.parents('tr').find(".cbo_runningdaylite :selected").val());
+            sno = parseInt($editrow.parents('tr').find(".sno").text());
+            // alert(runningdaylite);
+            // return;
+            // editcurrplate = parseInt($editrow.parents('tr').find(".noofplate").text());
+            //alert(FinishId);
+            $("#cbo_masterfinish").val(MasterFinishId);
+            $("#cbo_thickness").val(0);
+            $("#cbo_product").val(0);
+            $("#cbo_order").val(0);
+            $('.selectpicker').selectpicker('refresh');
+            // $('#plantablediv').html('');
+            // $("#OrderSearchTable").html('');
+            $('#loading,#ordersearchdiv').show();
+            // // var url = '@Url.Action("OrderSearch_Partial", "ProductionPlan")';
+            // // // $('#plantablediv').load(url, { FinishId: FinishId, ThicknessId: ThicknessId }, function () {
+            // // $('#plantablediv').load(url, { ThicknessId: ThicknessId, MasterFinishId: MasterFinishId }, function () {
+            // //     $("#NoOfPlate").val(plates);
+            // //     var mainplanqty = plates * 2;
+            // //     $('#plantablediv').find('.mainplanqty').val(mainplanqty);
+            // //     $('#loading').hide();
+            // // });
+            $("#NoOfPlate").val(plates);
+            FillProductByFinish(MasterFinishId);
+            $("#search").click();
+            // $("#NoOfPlate").val(plates);
+            // var mainplanqty = plates * 2;
+            // $('#plantablediv').find('.mainplanqty').val(mainplanqty);
+            // $('#loading').hide();
+            // LoadData();
+
+            $('#loading').hide();
+            CalTotal();
+            //editcurrqty = CalPlanQty(dayliteid);
+        });
+
+        // $("#cbo_productionside").change(function () {
+        //     var $this = $(this);
+        //     var noofplate = $this.parents('tr').find('.mainnoofplate').val();
+        //     // var balanceplate = CalPlate(dayliteid) + noofplate;
+        //     // if (balanceplate > 10 || noofplate == 0) {
+        //     //     alert("Please enter sheets 1 to 10");
+        //     //     $this.parents('tr').find('.mainnoofplate').val(0);
+        //     //     return;
+        //     // }
+        //     var planqty = $this.parents('tr').find('.mainplanqty').val(noofplate * 2);
+        // });
+        // });
+        $("#NoOfPlate").change(function () {
+            var noofplate = $("#NoOfPlate").val();
+            if (noofplate > 10) {
+                alert("Please enter plate less than 11");
+                noofplate = 0;
+                $("#NoOfPlate").val(0).focus();
+                return;
+            }
+            var planqty = $('.mainplanqty').val(noofplate * 2);
+        });
+
+        // $(document).on('change', '.mainplanqty', function () {
+        //     var $this = $(this);
+        //     var planqty = $this.parents('tr').find('.mainplanqty').val();
+        //     var planqty = $this.parents('tr').find('.mainplanqty').val(planqty/2);
+        // });
+        $(document).on('click', '.select', function (index, element) {
+           // alert(runningdaylite);
+           // return;
+            var $row = $(this);
+            $row.parents('tbody').find('tr').each(function (index, element) {
+                $(element).css('background-color', 'white');
+            });
+            $row.parents('tr').css('background-color', '#b3daf1');
+            var planqty = parseInt($row.parents('tr').find(".mainplanqty").val()) || 0;
+            var baltoplan = parseInt($row.parents('tr').find(".baltoplan").text()) || 0;
+            // alert(planqty);
+            //alert("dayliteid"+dayliteid);
+            var balanceplanqty = ((CalPlanQty(dayliteid) - editcurrqty) + planqty);
+            if (planqty == 0) {
+                alert("Plan qty should be greater than 0!");
+                return;
+            }
+           // alert(balanceplanqty);
+            if (balanceplanqty > 20) {
+                // alert("You can add maximum 10 plate in one daylite, please check your daylite.");
+                alert("You can add maximum 20 sheets in one daylite, please check your daylite.");
+                return;
+            }
+            if (planqty > baltoplan) {
+                alert("Plan qty should be less or Equal to Balance to plan.");
+                return;
+            }
+            var NoOfPlate =parseInt(planqty/2);// parseInt($("#NoOfPlate").val());// parseInt(Math.floor(planqty / 2));
+            if (planqty == 1) {
+                NoOfPlate = planqty;
+            }
+
+            // var inputplat = $("#NoOfPlate").val();
+            var inputplat =NoOfPlate ;// $("#NoOfPlate").val();
+            if (inputplat == 0) {
+                alert("Plate should be greater than 0!");
+                return;
+            }
+            var qtyplateComboPlusOne = (inputplat * 2) + 1; // Add 1
+            var qtyplateComboMinusOne = (inputplat * 2) - 1;
+            if (planqty > qtyplateComboPlusOne || planqty < qtyplateComboMinusOne) {//
+                alert("Please Check plate Qty.");
+                $("#NoOfPlate").focus();
+                return;
+            }
+            // var NoOfPlate =parseInt(planqty/2);// parseInt($("#NoOfPlate").val());// parseInt(Math.floor(planqty / 2));
+            // if (planqty == 1) {
+            //     NoOfPlate = planqty;
+            // }
+            var balanceplatesqty = ((CalPlate(dayliteid) - plates) + NoOfPlate);//
+          //  alert(balanceplatesqty);
+            if (balanceplatesqty > 10 || balanceplatesqty < 0) {
+                alert("You can add maximum 10 plate in one daylite, please check your daylite.");
+                return;
+            }
+            // if (balanceplanqty === 20 && balanceplatesqty !== 10) {
+            //     alert("When Plan qty reaches 20 in one daylite, exactly 10 plates must be added.");
+            //     return;
+            // }
+
+            // if (balanceplatesqty === 10 && balanceplanqty !== 20) {
+            //     alert("When 10 plates are added, Plan qty must be 20.");
+            //     return;
+            // }
+            var orderid = $row.parents('tr').find(".mainorderid").text();
+            var orderno = $row.parents('tr').find(".mainorderno").text();
+            var productid = $row.parents('tr').find(".mainproductid").text();
+            var producttext = $row.parents('tr').find(".mainproductcode").text();
+            var finishid = $row.parents('tr').find(".mainfinishid").text();
+            var masterfinishid = $row.parents('tr').find(".mainmasterfinishid").text();
+            var masterfinishtext = $row.parents('tr').find(".mianmasterfinish").text();
+            // var finishtext = $row.parents('tr').find(".mainfinish").text();
+            var thicknessid = $row.parents('tr').find(".mainthicknessid").text();
+            var thicknesstext = $row.parents('tr').find(".mainthickness").text();
+            // var NoOfPlate = parseInt(planqty / 2);
+            //var NoOfPlate = parseInt($("#NoOfPlate").val());
+
+            if (clickedRowIndex !== null) {
+                $('#WTDataTable tbody tr').eq(clickedRowIndex).find('.orderno').text(orderno);
+                $('#WTDataTable tbody tr').eq(clickedRowIndex).find('.productcode').text(producttext);
+                $('#WTDataTable tbody tr').eq(clickedRowIndex).find('.thickness').text(thicknesstext);
+                $('#WTDataTable tbody tr').eq(clickedRowIndex).find('.masterfinish').text(masterfinishtext);
+                // $('#WTDataTable tbody tr').eq(clickedRowIndex).find('.finish').text(finishtext);
+                $('#WTDataTable tbody tr').eq(clickedRowIndex).find('.planqty').text(planqty);
+                $('#WTDataTable tbody tr').eq(clickedRowIndex).find('.orderid').text(orderid);
+                $('#WTDataTable tbody tr').eq(clickedRowIndex).find('.productid').text(productid);
+                $('#WTDataTable tbody tr').eq(clickedRowIndex).find('.thicknessid').text(thicknessid);
+                $('#WTDataTable tbody tr').eq(clickedRowIndex).find('.finishid').text(finishid);
+                $('#WTDataTable tbody tr').eq(clickedRowIndex).find('.masterfinishid').text(masterfinishid);
+                $('#WTDataTable tbody tr').eq(clickedRowIndex).find('.noofplate').text(NoOfPlate);
+            }
+            $("#search").click(LoadData());
+            // $("#ordersearchdiv").hide();
+            $("#NoOfPlate").val(0);
+
+            console.log("sno");
+            console.log(sno);
+            if (orderid > 0) {
+                var updateChild = {
+                    ProductionPlanId: parseInt($("#ProductionPlanId").val()),
+                    ProductionPlanChildId: parseInt(productionplanchildid),
+                    DayLiteId: parseInt(dayliteid),
+                    ProductId: parseInt(productid),
+                    MasterFinishId: parseInt(masterfinishid),
+                    ThicknessId: parseInt(thicknessid),
+                    PlanQty: parseInt(planqty),
+                    OrderId: parseInt(orderid),
+                    // SNo: parseInt(clickedRowIndex + 1),
+                    SNo: parseInt(sno),
+                    NoOfPlate: parseInt(NoOfPlate),
+                    RunningDayLiteId: parseInt(runningdaylite)
+                }
+                var re = JSON.stringify(updateChild);
+                console.log(re);
+                $(this).val('Please wait...');
+                $.ajax({
+                    type: 'POST',
+                    url: '@Url.Action("UpdatePRDPlanChild")',
+                    data: JSON.stringify(updateChild),
+                    contentType: 'application/json',
+                    success: function (response) {
+                        // console.log(typeof data);
+                        // console.log(data);
+                        console.log(response);
+                        var result;
+                        var SaveResponse;
+                        var productionPlanData;
+                        try {
+                            result = JSON.parse(response);
+                            SaveResponse = result._oAPIPostResponse;
+                            productionPlanData = result._lstViewProductionPlanDetails;
+                            console.log(result);
+                            console.log(result._oAPIPostResponse);
+                            console.log(result._lstViewProductionPlanDetails);
+                        } catch (e) {
+                            console.error("Error parsing JSON response:", e);
+                            $("#successmsg").html("<p id='tryagain'>No response from server. Click here to try again</p>").css({
+                                "color": "red",
+                                "display": "block",
+                                "cursor": "pointer"
+                            });
+                            $("#loading").hide();
+                            return;
+                        }
+                        // const tbody = $("#WTDataTable tbody");
+                        // tbody.empty(); // Clear existing rows
+
+                        // if (productionPlanData && productionPlanData.length > 0) {
+                        //     productionPlanData.forEach((item, index) => {
+                        //         // Determine row class based on condition
+                        //         const rowClass = item.runningDayLiteId === 1 ? "greenrow" : "";
+
+                        //         // Construct the row dynamically
+                        //         const row = `
+                        //         <tr class="${rowClass}">
+                        //             <td>${index + 1}</td>
+                        //             <td class="editplan"><a href="javascript:void(0);"><img src="/images/edit.png" alt="Edit"></a></td>
+                        //             <td class="addrow"><a href="javascript:void(0);">+</a></td>
+                        //             <td class="daylite">${item.dayLiteId || ""}</td>
+                        //             <td class="orderno td-nowrap">${item.orderNo || ""}</td>
+                        //             <td class="productcode">${item.productId || ""}</td>
+                        //                 <td class="thickness td-nowrap">${item.thName || ""}</td>
+                        //                 <td class="masterfinish td-nowrap">${item.masterFinishName || ""}</td>
+                        //             <td class="noofplate rightalign">${item.noOfPlate || 0}</td>
+                        //             <td class="planqty rightalign">${item.planQty || 0}</td>
+                        //             <td>
+                        //                 <select class="cbo_runningdaylite ratewidth">
+                        //                     <option value="0" ${item.runningDayLiteId === 0 ? "selected" : ""}>No</option>
+                        //                     <option value="1" ${item.runningDayLiteId === 1 ? "selected" : ""}>Yes</option>
+                        //                 </select>
+                        //             </td>
+                        //             <td class="remove"><a href="javascript:void(0);"><b>X</b></a></td>
+                        //             <td class="sno">${item.sNo}</td>
+                        //             <td class="hidden dayliteid">${item.dayLiteId || ""}</td>
+                        //             <td class="hidden productid">${item.productId || ""}</td>
+                        //             <td class="hidden finishid">${item.finishId || ""}</td>
+                        //             <td class="hidden masterfinishid">${item.masterFinishId || ""}</td>
+                        //             <td class="hidden thicknessid">${item.thicknessId || ""}</td>
+                        //             <td class="hidden orderid">${item.orderId || ""}</td>
+                        //             <td class="hidden tissueorbarrierid">${0}</td>
+                        //             <td class="hidden rangeid">${0}</td>
+                        //             <td class="hidden rcid">${0}</td>
+                        //             <td class="hidden productionplanchildid">${item.productionPlanChildId || ""}</td>
+                        //         </tr>
+                        //     `;
+                        //         tbody.append(row);
+                        //     });
+                        // } else {
+                        //     // If no data is available, show a message
+                        //     const noDataRow = `
+                        //     <tr>
+                        //         <td colspan="12" class="text-center">No data available</td>
+                        //     </tr>
+                        // `;
+                        //     tbody.append(noDataRow);
+                        // }
+                        // // if (response && SaveResponse.status == 200) {
+                        // //     var productionplanid = SaveResponse.docId;
+                        // //     $("#ProductionPlanId").val(SaveResponse.docId);
+                        // //     $('#WTDataTable tbody tr').eq(clickedRowIndex).find('.productionplanchildid').text(SaveResponse.docChildId);
+                        // //     // window.location.reload();
+                        // //     $('#daylitediv').html('');
+                        // //     var url = '@Url.Action("ProductionPlan_Partial", "ProductionPlan")';
+                        // //     $('#daylitediv').load(url, { productionplanid: productionplanid }, function () {
+                        // //         // $('#loading').hide();
+                        // //     });
+                        // //     $("#loading").hide();
+                        // // }
+                        if (response && SaveResponse.status == 200) {
+                            var productionplanid = SaveResponse.docId;
+                            $("#ProductionPlanId").val(productionplanid);
+
+                            // Update the production plan child ID in the table row
+                            $('#WTDataTable tbody tr').eq(clickedRowIndex).find('.productionplanchildid').text(SaveResponse.docChildId);
+
+                            // Clear the div before reloading
+                            $('#daylitediv').html('');
+
+                            // Load partial view using AJAX (corrected syntax)
+                            var url = '@Url.Action("ProductionPlan_Partial", "ProductionPlan")';
+                            $.post(url, { productionplanid: productionplanid }, function (data) {
+                                $('#daylitediv').html(data);
+                            }).always(function () {
+                                $("#loading").hide();
+                            });
+                        }
+                        else if (response && SaveResponse.status == 404) {
+                            alert(data.message);
+                            $("#loading").hide();
+                        }
+                        else {
+                            alert('Something went wrong please refresh page.');
+                            $("#loading").hide();
+                        }
+                        $('#submit').val('Save');
+                        $("#loading").hide();
+                    },
+                    error: function (error) {
+                        console.log(error);
+                        $('#submit').val('Save');
+                        $("#loading").hide();
+                    }
+                });
+            }
+            CalTotal();
+            // $('#submit').click();
+        });
+
+        $('#submit').click(function () {
+            //alert("save");
+            var isAllValid = true;
+
+            var pressid = $("#cbo_press :selected").val();
+            if (pressid == "") {
+                alert("Please select Press.");
+                return;
+            }
+            var productionsideid = $("#cbo_productionside :selected").val();
+            if (productionsideid == "") {
+                alert("Please select Side.");
+                return;
+            }
+            var shiftid = $("#cbo_shift :selected").val();
+            if (shiftid == "") {
+                alert("Please select Shift.");
+                return;
+            }
+            var TotalPlanQty = 10;// parseInt($('#TotalPlanQty').val());
+            if (TotalPlanQty <= 0 || isNaN(TotalPlanQty)) {
+                alert("Please check Total PlanQty");
+                $('#TotalPlanQty').focus().select();
+                return;
+            }
+
+            $("#loading").show();
+            var list = [];
+            $('#daylitediv #WTDataTable tbody tr').each(function (index, ele) {
+                var orderid = parseInt($('.orderid', this).text());
+                // var tissueOrBarrier = $('.cbo_tissueorbarrier :selected', this).val();
+                // // console.log('TissueOrBarrierId:', tissueOrBarrier);
+                // var range = $('.cbo_range :selected', this).val();
+                // var rc = $('.cbo_rc :selected', this).val();
+                // // console.log(tissueOrBarrier);
+                // // console.log(range);
+                // // console.log(rc);
+                var runningdaylite = $('.cbo_runningdaylite :selected', this).val();
+                console.log(runningdaylite);
+                // if (orderid > 0) {
+                var planqty = parseInt($('.planqty', this).text());
+                var NoOfPlat = parseInt(Math.ceil(planqty) / 2);
+                if (planqty == 1){
+                    NoOfPlat = 1;
+                }
+                var childata = {
+                    ProductionPlanChildId: parseInt($('.productionplanchildid', this).text()),
+                    ProductionPlanId: parseInt($("#ProductionPlanId").val()),
+                    DayLiteId: parseInt($('.dayliteid', this).text()),
+                    ProductId: parseInt($('.productid', this).text()),
+                    // FinishId: parseInt($('.finishid', this).text()),
+                    MasterFinishId: parseInt($('.masterfinishid', this).text()),
+                    ThicknessId: parseInt($('.thicknessid', this).text()),
+                    OrderId: parseInt($('.orderid', this).text()),
+                    SNo: index + 1,
+                    PlanQty: parseInt($('.planqty', this).text()),
+                    // TissueOrBarrierId: parseInt(tissueOrBarrier) || 1,
+                    // RangeId: parseInt(range) || 1,
+                    // RCId: parseInt(rc) || 1,
+                    TissueOrBarrierId: parseInt($('.tissueorbarrierid', this).text()),
+                    RangeId: parseInt($('.rangeid', this).text()),
+                    RCId: parseInt($('.rcid', this).text()),
+                    NoOfPlate: parseInt(NoOfPlat), // parseInt(Math.ceil(parseInt($('.planqty', this).text()) / 2)),// parseInt($('.noofplate', this).text()),
+                    RunningDayLiteId: parseInt(runningdaylite) || 0,
+                    // QCGrade: $('.qcgarde', this).text(),
+                    // ErrorCodeId: parseInt($('.errorcodeid', this).text()),
+                };
+                list.push(childata);
+                var re = JSON.stringify(childata);
+                console.log(re);
+                // }
+            });
+            if (isAllValid) {
+                var masterdata = {
+                    EditMode: parseInt($("#EditMode").val()),
+                    ProductionPlanId: parseInt($("#ProductionPlanId").val()),
+                    PressId: parseInt($("#cbo_press :selected").val()),
+                    ProductionSideId: parseInt($('#cbo_productionside :selected').val()),
+                    LoadNo: parseInt($('#LoadNo').val()),
+                    Remarks: $('#Remarks').val(),
+                    PlanDate: $('#PlanDate').val(),
+                    PRDId: parseInt($('#PRDId').val()),
+                    TotalPlanQty: parseInt($('#TotalPlanQty').val()),
+                    ShiftId: parseInt($("#cbo_shift :selected").val()),
+                    ProductionPlanChildModel: list,
+                }
+                var re = JSON.stringify(masterdata);
+                //console.log(re);
+                $(this).val('Please wait...');
+                $.ajax({
+                    type: 'POST',
+                    url: '@Url.Action("Save")',
+                    data: JSON.stringify(masterdata),
+                    contentType: 'application/json',
+                    success: function (data) {
+                        // console.log(typeof data);
+                        console.log(data);
+                        // data = JSON.parse(data);
+                        // console.log(typeof data);
+                        // console.log(typeof data);
+                        // console.log(data);
+                        // console.log(data.message);
+                        // console.log(data.docId);
+                        // console.log(data.docChildId);
+                        if (data && data.status == 200) {
+                            $("#ProductionPlanId").val(data.docId);
+                            window.location.href = '@Url.Action("EditProductionPlan", "ProductionPlan")/' + data.docId;
+                            $('#WTDataTable tbody tr').eq(clickedRowIndex).find('.productionplanchildid').text(data.docChildId);
+                            $("#loading").hide();
+                        }
+                        // else if (data && data.status == 202) {
+                        //     // window.location.reload();
+                        //     $("#ordersearchdiv").hide();
+                        //     $("#loading").hide();
+                        // }
+                        else if (data && data.status == 404) {
+                            alert(data.message);
+                            $("#loading").hide();
+                        }
+                        // else if (data && data.status == 500) {
+                        //    window.location.href = "../../Login/Login/Login";
+                        // }
+                        // if (data == "Record Save") {
+                        //     alert('Successfully saved');
+                        //     window.location.href = '@Url.Action("CreateProductionPlan", "ProductionPlan")';
+                        //     $("#loading").hide();
+                        // }
+                        // else if (data == "Record Updated") {
+                        //     alert('Successfully Update');
+                        //     window.location.href = '@Url.Action("ProductionPlanList", "ProductionPlan")';
+                        //     $("#loading").hide();
+                        // }
+                        else {
+                            alert('Something went wrong please refresh page.');
+                            $("#loading").hide();
+                        }
+                        $('#submit').val('Save');
+                        $("#loading").hide();
+                    },
+                    error: function (error) {
+                        console.log(error);
+                        $('#submit').val('Save');
+                        $("#loading").hide();
+                    }
+                    // });
+                });
+            }
+        });
+
+        $(function () {
+            $("#cbo_order").change(function () {
+                 LoadData();
+            });
+        });
+        $('#search').click(function () {
+            //alert("Clicked");
+            // $("#NoOfPlate").val(plates);
+            LoadData();
+            // $("#NoOfPlate").val(plates);
+            // var mainplanqty = plates * 2;
+            // $('#plantablediv').find('.mainplanqty').val(mainplanqty);
+            // $('#loading').hide();
+            //alert("Hii");
+            // var url = '@Url.Action("CreateProductionPlan_Partial")';
+            // var _osearch = {
+            //     "FinishId": 0,// parseInt($("#cbo_finish :selected").val()),
+            //     "MasterFinishId": parseInt($("#cbo_masterfinish :selected").val()),
+            //     "OrderId": parseInt($("#cbo_order :selected").val()),
+            //     "ProductId": parseInt($("#cbo_product :selected").val()),
+            //     "ThicknessId": parseInt($("#cbo_thickness :selected").val()),
+            // };
+            // $('#plantablediv').html('');
+            // $('#loading,#ordersearchdiv').show();
+            // var url = '@Url.Action("OrderSearch_Partial", "ProductionPlan")';
+            // $('#plantablediv').load(url, _osearch, function () {
+            //     $("#NoOfPlate").val(plates);
+            //     var mainplanqty = plates * 2;
+            //     $('#plantablediv').find('.mainplanqty').val(mainplanqty);
+            //     $('#loading').hide();
+            // });
+            // $("#NoOfPlate").val(0);
+        });
+
+        function LoadData() {
+            // var noofplates = $("#NoOfPlate").val();
+            // alert(noofplates);
+            // var mainplanqty = noofplates * 2;
+
+            $('#OrderSearchTable').DataTable().destroy();
+            $("#OrderSearchTable").DataTable({
+                aLengthMenu: [
+                    [14,25, 50, 100, 500, 1000, 2500, 5000, 10000, 100000],
+                    [14,25, 50, 100, 500, 1000, 2500, 5000, 10000, 100000]
+                ],
+                "processing": true,
+                "serverSide": true,
+                "filter": true,
+                "orderMulti": false,
+                "searching": false,
+                "ordering": false, // Enable global ordering
+                "ajax": {
+                    "url": "@Url.Action("OrderSearch_Partial")",
+                    "type": "POST",
+                    "datatype": "json",
+                    "data": function (d) {
+                        return $.extend({}, d, {
+                            "FinishId": 0,
+                            "MasterFinishId": parseInt($("#cbo_masterfinish :selected").val() || 0),
+                            "OrderId": parseInt($("#cbo_order :selected").val() || 0),
+                            "ProductId": parseInt($("#cbo_product :selected").val() || 0),
+                            "ThicknessId": parseInt($("#cbo_thickness :selected").val() || 0),
+                            "ToBePlanQty": parseInt($("#NoOfPlate").val() || 0),
+                        });
+                    }
+                },
+                "columns": [
+                    {
+                        "data": null,
+                        "orderable": false,
+                        "className": "add",
+                        "render": function (data) {
+                            return '<a href="javascript:void(0);" class="select">Select</a>';
+                        }
+                    },
+                    {
+                        "data": null,
+                        "orderable": false,
+                        "className": "td-nowrap mainorderno",
+                        "render": function (data) {
+                            return '<span>' + data.orderNo + '</span>';
+                        }
+                    },
+                    //{ "data": "orderNo", "name": "OrderNo", "autoWidth": true, "className": " td-nowrap mainorderno" },
+                    {
+                        "data": null,
+                        "orderable": false,
+                        "className": "mainproductcode td-nowrap",
+                        "render": function (data) {
+                            return '<span>' + data.code + '</span>';
+                        }
+                    },
+                    // { "data": "code", "name": "Code", "autoWidth": true, "className": " mainproductcode" },
+                    {
+                        "data": null,
+                        "orderable": false,
+                        "className": "td-nowrap mianmasterfinish",
+                        "render": function (data) {
+                            return '<span>' + data.masterFinish + '</span>';
+                        }
+                    },
+                    //{ "data": "masterFinish", "name": "MasterFinish", "autoWidth": true, "className": "td-nowrap mianmasterfinish" },
+                    // { "data": "mfName", "name": "MFName", "autoWidth": true, "className": "td-nowrap mainfinish" },
+                    {
+                        "data": null,
+                        "orderable": false,
+                        "className": "td-nowrap mainthickness tdwidth40px",
+                        "render": function (data) {
+                            return '<span>' + data.thName + '</span>';
+                        }
+                    },
+                   // { "data": "thName", "name": "THName", "autoWidth": true, "className": "td-nowrap mainthickness tdwidth40px" },
+                    {
+                        "data": null,
+                        "orderable": false,
+                        "className": "rightalign tdwidth40px",
+                        "render": function (data) {
+                            return '<span>' + data.orderQty + '</span>';
+                        }
+                    },
+                    //{ "data": "orderQty", "name": "OrderQty", "autoWidth": true, "className": "rightalign tdwidth40px" },
+                    {
+                        "data": null,
+                        "orderable": false,
+                        "className": "rightalign plannedqty tdwidth40px",
+                        "render": function (data) {
+                            return '<span>' + data.plannedQty + '</span>';
+                        }
+                    },
+                    //{ "data": "plannedQty", "name": "PlannedQty", "autoWidth": true, "className": "rightalign plannedqty tdwidth40px" },
+                    {
+                        "data": null,
+                        "orderable": false,
+                        "className": "rightalign baltoplan tdwidth40px",
+                        "render": function (data) {
+                            return '<span>' + data.balanceToPlan + '</span>';
+                        }
+                    },
+                   // { "data": "balanceToPlan", "name": "BalanceToPlan", "autoWidth": true, "className": "rightalign baltoplan tdwidth40px" },
+                    {
+                        "data": null,
+                        "orderable": false,
+                        "className": "tdwidth40px",
+                        "render": function (data) {
+                            var toBePlanQty = data && data.toBePlanQty ? data.toBePlanQty : 0;
+                            return '<input value="' + toBePlanQty + '" class="inputwidth mainplanqty rightalign td-nowrap"/>';
+                        }
+                    },
+                    { "data": "fitemId", "name": "FitemId", "autoWidth": true, "className": "mainproductid hidden" },
+                    { "data": "finishId", "name": "FinishId", "autoWidth": true, "className": "mainfinishid hidden" },
+                    { "data": "masterFinishId", "name": "MasterFinishId", "autoWidth": true, "className": "mainmasterfinishid hidden" },
+                    { "data": "thicknessId", "name": "ThicknessId", "autoWidth": true, "className": "mainthicknessid hidden" },
+                    { "data": "orderMasterID", "name": "OrderMasterID", "autoWidth": true, "className": "mainorderid hidden" },
+                ],
+                 "footerCallback": function (row, data, start, end, display) {
+                    var api = this.api();
+                    var OrderQty = 0;
+                    var PlannedQty = 0;
+                    var BalToPlan = 0;
+                    data.forEach(element => {
+                        OrderQty += parseInt(element.orderQty);
+                        PlannedQty += parseInt(element.plannedQty);
+                        BalToPlan += parseInt(element.balanceToPlan);
+                    });
+                    // Update the footer column with the calculated value
+                    $(api.column(5).footer()).html(OrderQty);
+                    $(api.column(6).footer()).html(PlannedQty);
+                    $(api.column(7).footer()).html(BalToPlan);
+                },
+                "drawCallback": function (settings) {
+                    if ($('#WTDataTable tbody tr').length === 1) {
+                        $('#WTDataTable tfoot tr').hide();
+                        $('#WTDataTable tfoot th').hide();
+                    } else {
+                        $('#WTDataTable tfoot tr').show();
+                        $('#WTDataTable tfoot th').show();
+                    }
+                }
+            });
+
+        }
+
+        clickedRowIndex = 0;
+    });
+
+    // $(function () {
+    //     $('#search').click(function () {
+    //         var url = '@Url.Action("CreateProductionPlan_Partial")';
+    //         var _osearch = {
+    //             "FinishId": parseInt($("#cbo_finish :selected").val()),
+    //             "MasterFinishId": parseInt($("#cbo_masterfinish :selected").val()),
+    //             "OrderId": parseInt($("#cbo_order :selected").val()),
+    //             "ProductId": parseInt($("#cbo_product :selected").val()),
+    //             "ThicknessId": parseInt($("#cbo_thickness :selected").val()),
+    //         };
+    //         $('#plantablediv').html('');
+    //         $('#loading,#ordersearchdiv').show();
+    //         var url = '@Url.Action("OrderSearch_Partial", "ProductionPlan")';
+    //         $('#plantablediv').load(url, _osearch, function () {
+    //             $("#NoOfPlate").val(plates);
+    //             var mainplanqty = plates * 2;
+    //             $('#plantablediv').find('.mainplanqty').val(mainplanqty);
+    //             $('#loading').hide();
+    //         });
+    //         // $("#NoOfPlate").val(0);
+    //     });
+    // });
+
+    $(document).on('click', '.addrow', function () {
+        $(this).parents('tbody').find('tr').each(function (index, element) {
+            // $(element).css('background-color', 'white');
+        });
+        var $addrow = $(this).parents('tr');
+        $addrow.css('background-color', '#b3daf1');
+        var dayliteid = parseInt($addrow.find('.dayliteid').text());
+        var currplanqty = parseInt($addrow.find('.planqty').text());
+        // var runningdayliteid = parseInt($addrow.find('.runningdayliteid').text());
+        var runningdayliteid = parseInt($addrow.find('.cbo_runningdaylite :selected').val());
+        var sno = parseInt($addrow.find('.sno').text());
+        // alert(sno+1);
+        // alert(runningdayliteid);
+
+        var planqty = CalPlanQty(dayliteid);
+        var plate = CalPlate(dayliteid);
+        var balanceplate = (10 - plate);
+        // alert(balanceplate);
+        // if (balanceplate <= 0) {
+        //     balanceplate = 1;
+        // }
+        if (balanceplate <= 0) {
+            alert("10 plates already added in this daylite.");
+            return;
+        }
+        var balanceplanqty = (20 - planqty);
+        // // var currplate = balanceplanqty / 2;
+        // if (balanceplanqty === 0) {
+        //     alert("Please check Plan Qty.");
+        //     return;
+        // }
+
+        var index = $addrow.index() + 1;
+        var clonedRow = $addrow.clone(true);
+        // clonedRow.find('.orderno, .productcode, .thickness').text('');
+        // clonedRow.find('.orderid, .productid, .thicknessid').text('');
+        clonedRow.find('.orderno, .productcode').text('');
+        clonedRow.find('.orderid, .productid,.productionplanchildid,.planqty').text(0);
+        // clonedRow.find('.planqty').text(balanceplanqty);
+        clonedRow.find('.noofplate').text(balanceplate);
+        clonedRow.find('.cbo_runningdaylite').val(runningdayliteid);
+        clonedRow.find('.sno').text(sno + 1);
+        // Check if it's the last row
+        if (index >= $addrow.parents('table').find('tbody tr').length) {
+            $addrow.parents('tbody').append(clonedRow); // Append if last row
+        } else {
+            $addrow.parents('table').find('tbody tr').eq(index).before(clonedRow);
+        }
+        // alert("last");
+        CalTotal();
+    });
+
+    // $(function () {
+    //     $("#cbo_press").change(function () {
+
+    //         $('#ordersearchdiv').hide();
+    //         var pressid = parseInt($("#cbo_press :selected").val());
+    //         var sideid = parseInt($("#cbo_productionside :selected").val());
+    //         if (pressid === 0 || isNaN(pressid) || sideid === 0 || isNaN(sideid)) {
+    //             return;
+    //         }
+    //         $('#daylitediv').html('');
+    //         $('#loading').show();
+    //         var url = '@Url.Action("DayLitePlan_Partial", "ProductionPlan")';
+    //         $('#daylitediv').load(url, { pressid: pressid, sideid: sideid }, function () {
+    //             $('#submit').click();
+    //             $('#loading').hide();
+    //         });
+
+    //     });
+    // });
+
+    function CalTotal() {
+        var TotalPlanQty = 0;
+        $('#WTDataTable tbody tr').each(function () {
+            var editmode = parseInt($("#EditMode").val());
+            if (editmode == 0) {
+                var orderid = parseInt($('.orderid', this).text()) || 0;
+                if (orderid > 0) {
+                    var planQty = parseInt($('.planqty', this).text()) || 0;
+                    TotalPlanQty += planQty;
+                }
+            }
+            else {
+                var planQty = parseInt($('.planqty', this).text()) || 0;
+                TotalPlanQty += planQty;
+            }
+        });
+        $('#TotalPlanQty').val(TotalPlanQty);
+    }
+    function CalPlanQty(dayliteid) {
+        var groupedPlanQty = {};
+        var planQty = 0;
+        $('#WTDataTable tbody tr').each(function () {
+            var currentDayliteId = parseInt($('.dayliteid', this).text()) || 0;
+            if (currentDayliteId === dayliteid) {
+                planQty = parseInt($('.planqty', this).text()) || 0;
+                // Grouping logic
+                if (groupedPlanQty[dayliteid]) {
+                    groupedPlanQty[dayliteid] += planQty;
+                } else {
+                    groupedPlanQty[dayliteid] = planQty;
+                }
+                console.log(`Plan Qty for Daylite ID ${dayliteid}:`, planQty);
+            }
+        });
+        console.log(groupedPlanQty);
+        var totalPlanQty = Object.values(groupedPlanQty).reduce((a, b) => a + b, 0);
+        console.log('Total Plan Quantity:', totalPlanQty);
+        return totalPlanQty;
+    }
+    function CalPlate(dayliteid) {
+        var groupedPlate = {};
+        var plate = 0;
+        $('#WTDataTable tbody tr').each(function () {
+            var currentDayliteId = parseInt($('.dayliteid', this).text()) || 0;
+            var currentplanqty = parseInt($('.planqty', this).text()) || 0;
+            //if (currentDayliteId === dayliteid && currentplanqty > 0) {
+            if (currentDayliteId === dayliteid) {
+                plate = parseInt($('.noofplate', this).text()) || 0;
+                // Grouping logic
+                if (groupedPlate[dayliteid]) {
+                    groupedPlate[dayliteid] += plate;
+                } else {
+                    groupedPlate[dayliteid] = plate;
+                }
+                console.log(`Plan Qty for Daylite ID ${dayliteid}:`, plate);
+            }
+        });
+        console.log(groupedPlate);
+        var totalPlate = Object.values(groupedPlate).reduce((a, b) => a + b, 0);
+        console.log('Total Plate:', totalPlate);
+        return totalPlate;
+    }
+    $(document).on('click', '.remove', function () {
+        var $button = $(this);
+        var $row = $button.closest('tr');
+        var rowdayliteid = $row.find('.dayliteid').text();
+        var prdchildid = $row.find('.productionplanchildid').text();
+
+        // Count rows with the same Daylite ID
+        var dayliteCount = $('#WTDataTable tbody tr').filter(function () {
+            return $(this).find('.dayliteid').text() === rowdayliteid;
+        }).length;
+
+        if (dayliteCount <= 1) {
+            alert("At least one row with this Daylite must remain in the table.");
+            return;
+        }
+
+        // Confirmation dialog
+        $("#dialog-confirm").dialog({
+            buttons: {
+                "Yes": function () {
+                    if (prdchildid > 0) {
+                        $.ajax({
+                            cache: false,
+                            url: '@Url.Action("DeleteProductionChild")',
+                            type: "GET",
+                            data: { prdchildid: prdchildid },
+                            dataType: 'JSON',
+                            success: function (data) {
+                                console.log("Deletion Response:", data);
+                                // Remove the row only after successful deletion
+                                $row.remove();
+                                CalTotal(); // Update totals
+                                window.location.reload();
+
+                            },
+                            error: function (xhr, status, error) {
+                                console.error("Error in deletion:", error);
+                                alert("Failed to delete the record. Please try again.");
+                            }
+                        });
+                    } else {
+                        // Remove the row directly if no prdchildid
+                        $row.remove();
+                        CalTotal(); // Update totals
+                    }
+
+                    $(this).dialog("close");
+                },
+                "Cancel": function () {
+                    $(this).dialog("close");
+                }
+            }
+        }).dialog("open");
+    });
+
+    // $(document).on('click', '.remove', function () {
+    //     var $button = $(this);
+    //     var rowdayliteid = $button.parents('tr').find('dayliteid').text();
+    //     $('#WTDataTable tbody tr').each(function () {
+    //         var tabledayliteid = $('.dayliteid', this).text();
+    //         $("#dialog-confirm").dialog({
+    //             buttons: {
+    //                 "Yes": function () {
+    //                     $(this).dialog("close");
+    //                     $button.closest('tr').remove(); // Remove the row
+    //                     CalTotal(); // Call your total calculation function
+    //                 },
+    //                 "Cancel": function () {
+    //                     $(this).dialog("close");
+    //                 }
+    //             }
+    //         }).dialog("open"); // Open the dialog
+    //     });
+    // });
+    $(function () {
+        $("#cbo_masterfinish").change(function () {
+            var mfinishid = $("#cbo_masterfinish :selected").val(); //cat id
+            FillProductByFinish(mfinishid);
+        });
+    });
+
+    function FillProductByFinish(mfinishid) {
+        $.ajax({
+            cache: false,
+            url: '@Url.Action("GetProductByMFinish")',
+            type: "GET",
+            data: { mfid: mfinishid },
+            dataType: 'JSON',
+            success: function (data) {
+                var data = JSON.parse(data);
+                var items = [];
+                items.push("<option value=''>" + "-- Select Product --" + "</option>");
+                for (var i = 0; i < data.length; i++) {
+                    items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                }
+                $("#cbo_product").html(items.join(' '));
+                $("#cbo_product").selectpicker('refresh');
+            },
+        });
+    }
+</script>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+        $('#ordersearchdiv').hide();
+        var editmode = $("#EditMode").val();
+        if (editmode == 1) {
+            $("#cbo_shift").prop("disabled", true);
+            $("#cbo_press").prop("disabled", true);
+            $("#cbo_productionside").prop("disabled", true);
+        } else {
+            $("#cbo_shift").prop("disabled", false);
+            $("#cbo_press").prop("disabled", false);
+            $("#cbo_productionside").prop("disabled", false);
+        }
+        let myVar;
+        const currentTime = new Date();
+        const currentHour = currentTime.getHours(); // Get the current hour (0-23)
+
+        // Check if current time is between 8 AM (8) and 8 PM (20)
+        if (currentHour >= 8 && currentHour < 20) {
+            myVar = 1; // Between 8 AM and 8 PM
+        } else {
+            myVar = 2; // Outside of 8 AM to 8 PM
+        }
+        $("#cbo_shift").val(myVar);
+        console.log("myVar:", myVar);
+    });
+</script>
+<style>
+    .tablecompact th, td {
+        text-align: center;
+        padding: 0px 3px !important;
+        font-size: 10px !important;
+    }
+
+    .tablecompact td a {
+        font-size: 10px !important;
+    }
+
+    .tablecompact td img {
+        height: 10px !important;
+        width: 10px !important;
+    }
+
+    .tablecompact select {
+        padding: 0px !important;
+        margin: 0px !important;
+        font-size: 8px !important;
+    }
+
+    .formcompact {
+        padding-left: 2px !important;
+        padding-top: 2px !important;
+    }
+
+    .width70 {
+        width: 70px !important;
+        border-right: 0px solid;
+    }
+
+    .width80 {
+        width: 80px !important;
+        border-right: 0px solid;
+    }
+
+    .width100 {
+        width: 100px !important;
+        border-right: 0px solid;
+    }
+
+    .width135 {
+        /* width: 135px !important; */
+        width: 150px !important;
+        border-right: 0px solid;
+    }
+
+</style>
+
+@Html.HiddenFor(a => a.ProductionPlanId)
+@Html.HiddenFor(a => a.EditMode)
+@Html.DropDownListFor(a => a.ShiftId, new SelectList(Model.ShiftList, "Value", "Text", Model.ShiftId), "-Shift-", new { id = "cbo_shift", @required = "true", @class = "ratewidth" })
+@Html.DropDownListFor(a => a.PressId, new SelectList(Model.PressList, "Value", "Text", Model.PressId), "-Press-", new { id = "cbo_press", @required = "true", @class = "ratewidth" })
+@Html.DropDownListFor(a => a.ProductionSideId, new SelectList(Model.ProductionSideList, "Value", "Text", Model.ProductionSideId), "-Side-", new { id = "cbo_productionside", @required = "true", @class = "ratewidth" })
+
+@Html.LabelFor(a => a.PRDId)
+@Html.TextBoxFor(a => a.PRDId, new { @disabled = "true", @class = "cnteralign tdwidth50px" })
+@Html.LabelFor(a => a.LoadNo)
+@Html.TextBoxFor(a => a.LoadNo, new { @disabled = "true", @class = "cnteralign tdwidth50px" })
+
+@Html.TextBoxFor(a => a.PlanDate, "{0:yyyy-MM-dd}", new { @type = "date ", @class = "selectwidth" })
+
+@Html.LabelFor(a => a.TotalPlanQty)
+@Html.TextBoxFor(a => a.TotalPlanQty, new { @disabled = "true", @class = "amountwidth rightalign tdwidth50px" })
+
+@* <div class="form" style="display:flex;">
+<div class="indicator-container">
+    <div class="circle-indicator-lightcoral"></div>
+    <label class="">Other than 10 Plates</label>
+</div>
+
+<div class="indicator-container">
+    <div class="circle-indicator"></div>
+    <label class="">Running Daylite</label>
+</div>
+</div> *@
+@*
+<div class="clear"></div>
+<div class="container containerheight">
+    <div class="row clearleft-custom flow-offset-1">
+        <div class="col-xs-12 col-sm-6 col-lg-3">
+            <div class="thumbnail thumbnail-mod-1">
+                <div class="form">
+                    <div>
+
+                    </div>
+                    <p class="contact">
+                        @Html.LabelFor(a => a.ShiftId)
+                    </p>
+                    @Html.DropDownListFor(a => a.ShiftId, new SelectList(Model.ShiftList, "Value", "Text", Model.ShiftId), "-- Select --", new { id = "cbo_shift", @required = "true", @class = "" })
+
+                    <p class="contact">
+                        @Html.LabelFor(a => a.PressId)
+                    </p>
+                    @Html.DropDownListFor(a => a.PressId, new SelectList(Model.PressList, "Value", "Text", Model.PressId), "-- Select --", new { id = "cbo_press", @required = "true", @class = "selectpicker show-tick" })
+
+                    <p class="contact">
+                        @Html.LabelFor(a => a.ProductionSideId)
+                    </p>
+                    @Html.DropDownListFor(a => a.ProductionSideId, new SelectList(Model.ProductionSideList, "Value", "Text", Model.ProductionSideId), "-- Select --", new { id = "cbo_productionside", @required = "true", @class = "selectpicker show-tick" })
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xs-12 col-sm-6 col-lg-3">
+            <div class="thumbnail thumbnail-mod-1">
+                <div class="form">
+
+                    <p class="contact">
+                        @Html.LabelFor(a => a.PRDId)
+                    </p>
+                    @Html.TextBoxFor(a => a.PRDId, new { @disabled = "true", @class = "cnteralign" })
+                    <p class="contact">
+                        @Html.LabelFor(a => a.LoadNo)
+                    </p>
+                    @Html.TextBoxFor(a => a.LoadNo, new { @disabled = "true", @class = "cnteralign" })
+                    <p class="contact">@Html.LabelFor(a => a.PlanDate)</p>
+                    @Html.TextBoxFor(a => a.PlanDate, "{0:yyyy-MM-dd}", new { @type = "date" })
+                </div>
+            </div>
+        </div>
+        <div class="col-xs-12 col-sm-6 col-lg-3">
+            <div class="thumbnail thumbnail-mod-1">
+                <div class="form">
+                    <p class="contact">
+                        @Html.LabelFor(a => a.Remarks)
+                    </p>
+                    @Html.TextAreaFor(a => a.Remarks, new { rows = 5 })
+
+                </div>
+            </div>
+        </div>
+        <div class="col-xs-12 col-sm-6 col-lg-3">
+            <div class="thumbnail thumbnail-mod-1">
+                <div class="form">
+
+                    <p class="contact">
+                        @if (Model.EditMode == 1)
+                        {
+                            <h4 class="redtext">You are now in Edit Mode.</h4>
+                        }
+                        else
+                        {
+                            <h4>You are creating a New Production Plan.</h4>
+                        }
+                    </p>
+                    <div class="indicator-container">
+                        <div class="circle-indicator-lightcoral"></div>
+                        <label class="">Other than 10 Plates</label>
+                    </div>
+
+                    <div class="indicator-container">
+                        <div class="circle-indicator"></div>
+                        <label class="">Running Daylite</label>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div> *@
+
+<div style="display:flex;border:groove;">
+    <div id="daylitediv" style="border:groove;height: 650px; overflow-y: auto; overflow-x: hidden; width: 50%;">
+        @if (Model.ProductionPlanChildModel != null && Model.EditMode == 1)
+        {
+            <div class="form" style="padding-top: 0px !important;">
+                <table id="WTDataTable" class="table table-bordered dt-responsive font12 tablecompact" width="100%" cellspacing="0" style="width:50%;">
+                    <thead>
+                        <tr>
+                            <th>SNo</th>
+                            <th></th>
+                            <th></th>
+                            <th>DL</th>
+                            <th>Order</th>
+                            <th class="td-nowrap">Product Code</th>
+                            <th>Thick.</th>
+                            <th>M.Finish</th>
+                            <th>Plate</th>
+                            <th>Qty</th>
+                            <th>Running</th>
+                            <th></th>
+                            <td class="hidden">ProductId</td>
+                            <td class="hidden">FinishId</td>
+                            <td class="hidden">MasterFinishId</td>
+                            <td class="hidden">ThicknessId</td>
+                            <td class="hidden">OrderId</td>
+                            <td class="hidden">TissueOrBarrierId</td>
+                            <td class="hidden">RangeId</td>
+                            <td class="hidden">RCId</td>
+                            <td class="hidden">DayLiteId</td>
+                            <td class="hidden">ProductionPlanChildId</td>
+                            @*<td class="">sno</td> *@
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.ProductionPlanChildModel.Count > 0)
+                        {
+                            foreach (var item in Model.ProductionPlanChildModel)
+                            {
+                                var rowClass = item.RunningDayLiteId == 1 ? "steelbluerow" : item.DayLiteId % 2 == 0 ? "even" : "odd";
+                                var SumOfPlates = Model.ProductionPlanChildModel.Where(x => x.DayLiteId == item.DayLiteId).Sum(x => x.NoOfPlate);
+                                var dayLiteClass = (@SumOfPlates < 10) ? "bgcellred" : "";
+
+                                <tr class="@rowClass">
+                                    @*   <td>@(@rowNumber++)</td> *@
+                                    <td class="sno">@item.SNo</td>
+                                    <td class="editplan"><a href='javascript:void(0);'><img src=@Url.Content("~/images/edit.png")></a></td>
+                                    <td class="addrow"><a href='javascript:void(0);'><b>+</b></a></td>
+                                    @*   <td class="daylite">@item.DayLite</td> *@
+                                    <td class="daylite @dayLiteClass">@item.DayLite</td>
+                                    <td class="orderno td-nowrap">@item.OrderNo</td>
+                                    <td class="productcode td-nowrap">@item.ProductCode</td>
+                                    <td class="thickness td-nowrap">@item.ThicknessName</td>
+                                    <td class="masterfinish td-nowrap">@item.MasterFinish</td>
+                                    <td class="noofplate ">@item.NoOfPlate</td>
+                                    <td class="planqty ">@item.PlanQty</td>
+                                    <td>@Html.DropDownListFor(m => item.RunningDayLiteId, new SelectList(item.RunningDayLiteList, "Value", "Text", item.RunningDayLiteId), new { @class = "cbo_runningdaylite tdwidth50px" })</td>
+                                    <td class="remove"><a href='javascript:void(0);'><b>X</b></a></td>
+                                    <td class="hidden dayliteid">@item.DayLiteId</td>
+                                    <td class="hidden productid">@item.ProductId</td>
+                                    <td class="hidden finishid">@item.FinishId</td>
+                                    <td class="hidden masterfinishid">@item.MasterFinishId</td>
+                                    <td class="hidden thicknessid">@item.ThicknessId</td>
+                                    <td class="hidden orderid">@item.OrderId</td>
+                                    <td class="hidden tissueorbarrierid">@item.TissueOrBarrierId</td>
+                                    <td class="hidden rangeid">@item.RangeId</td>
+                                    <td class="hidden rcid">@item.RCId</td>
+                                    <td class="hidden productionplanchildid">@item.ProductionPlanChildId</td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="8" class="text-center">No data available</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+    <div id="ordersearchdiv" style="border:groove;height: 650px; overflow-y: auto; overflow-x: hidden; width: 50%;">
+
+        <div class="form formcompact">
+            @*<h5>Balance Order for Production</h5> *@
+            @Html.DropDownListFor(a => a.OrderId, new SelectList(Model.OrderNoList, "Value", "Text", Model.OrderId), "-- Select Order --", new { id = "cbo_order", @required = "true", @class = "width135 selectpicker show-tick" })
+            @Html.DropDownListFor(a => a.FinishId, new SelectList(Model.FinishList, "Value", "Text", Model.FinishId), "-- Select Master Finish --", new { id = "cbo_masterfinish", @required = "true", @class = "width70 selectpicker show-tick" })
+            @Html.DropDownListFor(a => a.ThicknessId, new SelectList(Model.ThicknessList, "Value", "Text", Model.ThicknessId), "-- Select Thickness --", new { id = "cbo_thickness", @required = "true", @class = "width80 selectpicker show-tick" })
+            @Html.DropDownListFor(a => a.ProductId, new SelectList(Model.ProductList, "Value", "Text", Model.ProductId), "-- Select Product --", new { id = "cbo_product", @required = "true", @class = "width135 selectpicker show-tick" })&nbsp;
+
+            <span>Plate </span>
+            @Html.TextBoxFor(a => a.NoOfPlate, new { @class = "tdwidth50px rightalign" })
+            <input type="submit" value="Go" class="btn btn-primary" id="search" style="width: 40px" />
+        </div>
+
+        <div id="plantablediv">
+
+            <table id="OrderSearchTable" class="table table-striped table-bordered dt-responsive tableproductlist" width="100%" cellspacing="0" style="max-height:400px;">
+                <thead>
+                    <tr>
+                        <th></th>
+                        <th>Order</th>
+                        <th>Code</th>
+                        <th>MF</th>
+                        <th>Thick</th>
+                        <th>Order</th>
+                        <th>Planed</th>
+                        <th class="">Bal</th>
+                        <th class="">Qty</th>
+                        <th class="hidden">ProductId</th>
+                        <th class="hidden">FinishId</th>
+                        <th class="hidden">MasterFinishId</th>
+                        <th class="hidden">ThicknessId</th>
+                        <th class="hidden">OrderId</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+                <tfoot>
+                    <tr>
+                        <th colspan="4"></th>
+                        <th>Total</th>
+                        <th></th>
+                        <th></th>
+                        <th></th>
+                        <th></th>
+                    </tr>
+                </tfoot>
+
+            </table>
+        </div>
+    </div>
+</div>
+@* 
+<div class="panel-footer clearfix form">
+    <table class="pull-right">
+        <tr>
+            <td>@Html.LabelFor(a => a.TotalPlanQty) &nbsp;</td>
+            <td>@Html.TextBoxFor(a => a.TotalPlanQty, new { @disabled = "true", @class = "amountwidth rightalign", style = "margin-right: 196px;width: 93px;" })</td>
+        </tr>
+    </table>
+</div> *@
+
+<div class="container">
+    <input id="submit" type="button" value="Save" class="button hidden" />
+</div>
+@* <div id="dialog-confirm" title="Remove Confirmation" style="display:none;">
+    <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;"></span>This Row will be Remove. Are you sure?</p>
+</div> *@
+
+<!--jQuery Modal Div-->
+<div id="dialog-confirm" title="Delete Confirmation" style="display:none;">
+    <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;"></span>This Row will be Remove. Are you sure?</p>
+</div>
+
+<div id="dataConfirmModal" class="modal" role="dialog" aria-labelledby="dataConfirmLabel" aria-hidden="true">
+    <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+        <h3 id="dataConfirmLabel">Please Confirm</h3>
+    </div><div class="modal-body"></div><div class="modal-footer"><button class="btn" data-dismiss="modal" aria-hidden="true">Cancel</button><a class="btn btn-primary" id="dataConfirmOK">OK</a></div>
+</div>
+<!-- These methods are invoked at different stages of the AJAX call-->
+<link href="~/datatables/css/dataTables.bootstrap4.min.css" rel="stylesheet" />
+<script src="~/datatables/js/jquery.dataTables.min.js"></script>
+<script src="~/datatables/js/dataTables.bootstrap4.min.js"></script>
+
+<link href="~/datatables/css/dataTables.bootstrap4.min.css" rel="stylesheet" />
+<script src="~/datatables/js/jquery.dataTables.min.js"></script>
+<script src="~/datatables/js/dataTables.bootstrap4.min.js"></script>
+<script src="~/js/table2excel.js" type="text/javascript"></script>
+<style>
+    .tableproductlist th, td, span {
+        text-align: center;
+        padding: 0px 3px !important;
+        font-size: 10px !important;
+    }
+
+    .tableproductlist td a {
+        font-size: 10px !important;
+    }
+
+    .mainorderno {
+        font-size: 10px !important;
+    }
+</style>

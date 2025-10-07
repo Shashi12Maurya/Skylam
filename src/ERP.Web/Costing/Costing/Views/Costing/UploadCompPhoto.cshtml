@@ -1,0 +1,73 @@
+﻿@using ERP.Domain.Entities;
+@model List<ViewCostingRMPrint>
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Specification Sheet";
+}
+
+@section Scripts {
+    <script type="text/javascript">
+        $(document).on('change', '.photo', function (e) {
+            //var fileName = e.target.files[0].name;
+            //alert(fileName);
+
+            var id = $(this).parent("tr").find('.id').text();
+            var costid = $(this).parent("tr").find('.costid').text();
+            //alert(id);
+
+            var formData = new FormData();
+            formData.append('file', e.target.files[0]);
+            formData.append("CostingRMComponentID", id);
+            formData.append("CostingID", costid);
+            $.ajax({
+                url: '@Url.Action("UploadCompPhoto")',
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function (result) {
+                    location.reload();
+                }
+            });
+        });
+    </script>
+}
+
+@if (Model.Count > 0)
+{
+    @*<p>@Model.FirstOrDefault().ProductName </p>*@
+    <p>@Model.FirstOrDefault().ProductCode</p>
+}
+
+<table id="WTDataTable" class="table table-striped table-bordered dt-responsive nowrap" width="100%" cellspacing="0">
+    <thead>
+        <tr>
+            <th>Group</th>
+            <th>Component</th>
+            <th>Image</th>
+            <th>Photo</th>
+            <th>Code</th>
+            <th>RM</th>
+            <th>Qty</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var onerow in Model)
+        {
+        <tr>
+            <td>@onerow.CompGroupName</td>
+            <td> @onerow.Comp_Name<br /><br>@onerow.Remark</td>
+            <td><a href='@Url.Content("~/" + onerow.CompPhotoPath)' target='_blank'><img src='@Url.Content("~/" + onerow.CompPhotoPath)' width='70' height='70'></a></td>
+            <td class="photo"><input type='file' name='file' accept='image/x-png,image/gif,image/jpeg'></td>
+            <td> @onerow.Code</td>
+            <td> @onerow.Full_Name</td>
+            <td> @onerow.RMComQty &nbsp; @onerow.CostUnitSName </td>
+            <td class="hidden id">@onerow.CostingRMComponentID</td>
+            <td class="hidden costid">@onerow.CostingRMComponentID</td>
+
+        </tr>
+        }
+    </tbody>
+</table>
+

@@ -1,0 +1,97 @@
+﻿@model ERP.Web.Areas.Costing.Models.CostingModel
+
+
+
+@{
+    int rowNumber = 1;
+}
+<table id="WTDataTable" class="table table-striped table-bordered dt-responsive nowrap" width="100%" cellspacing="0">
+    <thead>
+        <tr>
+             <th>Order No : </th>
+            <td colspan="5" class="orderno">@Model.OrderNo</td>
+            <th>Buyer : </th>
+            <td colspan="6" class="buyercode">@Model.BuyerCode</td>
+        </tr>
+        <tr>
+            <th>S.No.</th>
+            <th><input type="checkbox" class="chkall"></th>
+            <th>Photo</th>
+            <th>Category</th>
+            <th>Sub Category</th>
+            <th>RM Code</th>
+            <th>Raw Material</th>
+            <th>Required</th>
+            <th>Unit</th>
+            <th>Reserve</th>
+            <th>Issue</th>
+            <th>Balance</th>
+            <th>Stock</th>
+        </tr>
+    </thead>
+    <tbody>
+     
+        @foreach (var onerow in Model.OrderBOMSUM)
+        {
+            <tr>
+                <td> @(rowNumber++)</td>
+                <td class=""><input type="checkbox" class="chk"></td>
+                <td><a href='@Url.Content("~/" + onerow.Title)' target='_blank'><img src="@Url.Content("~/" + onerow.Title)" width='20' height='20'></a></td>
+                <td class="catname">@onerow.CategoryName</td>
+                <td class="subcatname">@onerow.SubCategoryName</td>
+                <td class="rmcode td-nowrap">@onerow.RMCode</td>
+                <td class="rm">@onerow.Full_Name</td>
+                <td class="rqty rightalign">@onerow.RequiredQty.ToString("0.000")</td>
+                <td class="cunit">@onerow.CostUnitSName</td>
+                <td class="reserveqty rightalign">@onerow.ReserveQty</td>
+                <td class="issueqty rightalign">@onerow.IssueQty.ToString("0.000")</td>
+                <td class="balanceqty rightalign">@onerow.BalanceQty.ToString("0.000")</td>
+                <td class="rmstockqty rightalign">@onerow.RMStock.ToString("0.000")</td>
+                <td class="ritemid hidden">@onerow.RItemID</td>
+                <td class="title hidden">@onerow.Title</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@*<table id="WTDataTable" class="table table-striped table-bordered dt-responsive nowrap" width="100%" cellspacing="0">
+    <thead>
+        <tr>
+            <th class="edit_del_width">Photo</th>
+            <th>RM Code</th>
+            <th>Raw Material</th>
+            <th>Required Qty</th>
+            <th>Unit</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var onerow in Model.OrderBOMSUM)
+        {
+            <tr>
+                <td> <a href='../../{@onerow.Title}' target='_blank'><img src="@Url.Content("~/" + @onerow.Title)" width='20' height='20'></a></td>
+                <td> @onerow.RMCode</td>
+                <td class="rm"> @onerow.Full_Name</td>
+                <td class="rqty rightalign"> @onerow.RequiredQty.ToString("0.000")</td>
+                <td class="cunit"> @onerow.CostUnitSName</td>
+                <td class="hidden ritemid"> @onerow.RItemID</td>
+            </tr>
+        }
+    </tbody>
+</table>*@
+
+@*@(Html
+        .Grid(Model.OrderBOMSUM)
+        .Build(columns =>
+        {
+            columns.Add(model => $"<a href='../../{model.Title}' target='_blank' ><img src=" + @Url.Content("~/" + model.Title) + " width='20' height='20' ></a>").Encoded(false);
+            columns.Add(model => model.RMCode).Titled("RM Code");
+            columns.Add(model => model.Full_Name).Titled("Raw Material").Css("rm");
+            columns.Add(model => model.RequiredQty).Titled("Required Qty").Css("rqty").Formatted("{0:0.000}");
+            columns.Add(model => model.CostUnitSName).Titled("Unit").Css("cunit");
+            columns.Add(model => model.RItemID).Titled("RitemID").Css("ritemid hidden");
+            //columns.Add(model => $"<a href='#' > Issue </a>").Css("issue").Encoded(false);
+        })
+        .Sortable()
+        .Filterable()
+        .Css("table-hover")
+)*@

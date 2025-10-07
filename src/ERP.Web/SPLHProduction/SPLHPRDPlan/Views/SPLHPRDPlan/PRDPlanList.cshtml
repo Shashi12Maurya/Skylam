@@ -1,0 +1,382 @@
+﻿@using Microsoft.AspNetCore.Http
+@model ERP.Web.Areas.SPLHPRDPlan.Models.SPLHPRDPlanModel;
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "SPLH Production Plan List";
+    string ReportServiceUrl = @Context.Session.GetString("crurl");
+    string DBConnectionStringName = @Context.Session.GetString("DBConnectionStringName");
+}
+<div id="loading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+    <p style="position: absolute; top: 30%; left: 45%; color: White;">
+        Loading, please wait...<img src="../../images/ajax-loading.gif" />
+    </p>
+</div>
+
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+
+@section Scripts {
+    <script type="text/javascript">
+
+     
+        var chkPlandatefrom = 0;
+        $('input[name="ChkPlandatefrom"]').on('click', function () {
+
+            if ($(this).is(':checked')) {
+
+                $('input[name="PlandateFrom"]').prop('disabled', false)
+                $('input[name="ChkPlandateto"]').prop('disabled', false)
+                chkPlandatefrom = 1;
+            }
+            else {
+                $('input[name="PlandateFrom"]').prop('disabled', true)
+                $('input[name="PlanDateTo"]').prop('disabled', true)
+                $('input[name="ChkPlandateto"]').prop('checked', false)
+                $('input[name="ChkPlandateto"]').prop('disabled', true)
+                chkPlandatefrom = 0;
+            }
+        });
+
+        var chkPlandateto = 0;
+        $('input[name="ChkPlandateto"]').on('click', function () {
+            if ($(this).is(':checked')) {
+                $('input[name="PlanDateTo"]').prop('disabled', false)
+                chkPlandateto = 1;
+            }
+            else {
+                $('input[name="PlanDateTo"]').prop('disabled', true)
+                chkPlandateto = 0;
+            }
+        });
+
+        $(function () {
+            $('#search').click(function () {
+                LoadData();
+            });
+        });
+
+        function LoadData() {
+            $('#WTDataTable').DataTable().destroy();
+            $("#WTDataTable").DataTable({
+                aLengthMenu: [
+                    [25, 50, 100, 500, 1000, 2500, 5000, 10000, 100000],
+                    [25, 50, 100, 500, 1000, 2500, 5000, 10000, 100000]
+                ],
+                "processing": true, // for show progress bar
+                "serverSide": true, // for process server side
+                "filter": true, // this is for disable filter (search box)
+                "orderMulti": false, // for disable multiple column at once
+                "searching": false,
+                "ajax": {
+                    "url": "@Url.Action("LoadData")",
+                    "type": "POST",
+                    "datatype": "json",
+                    "data": function (d) {
+                        return $.extend({}, d, {
+                            "PressMasterId": $("#cbo_press :selected").val(),
+                            "FItemId": $("#cbo_product :selected").val(),
+                            "PlanNo": $("#PlanNo").val(),
+                            "ChkPlanDateFromInt": chkPlandatefrom,
+                            "PlandateFrom": $('#PlandateFrom').val(),
+
+                            "ChkPlanDateToInt": chkPlandateto,
+                            "PlanDateTo": $('#PlanDateTo').val(),
+                        });
+                    }
+                },
+                "columns": [
+                    {
+                        "data": null,
+                        "autoWidth": true,
+                        "render": function (data, type, row, meta) {
+                            if ((@Context.Session.GetInt32("allowdel") == 1) && (data.approveStatus == 0)) {
+                                return '<a href="#" onclick="showJqueryDialog(\'' + data.prdPlanMasterID + '\');" title="Delete">' + '<img src="' + '@Url.Content("~/images/delete.png")' + '" /></a>';
+                            } else {
+                                return "";
+                            }
+                        }
+                    },
+                   
+                    {
+                        "data": null,
+                        "orderable": false,
+                        "render": function (data) {
+                            if ((@Context.Session.GetInt32("allowedit") == 1) && (data.approveStatus == 0)) {
+                                var editurl = '@Url.Action("EditPRDPlan", "SPLHPRDPlan")/' + data.prdPlanMasterID;
+                                return '<a href="' + editurl + '" target ="_blank" title="Edit Product"><img src = "' + "@Url.Content("~/images/edit.png")" + '" ></a>';
+                            }
+                            else {
+                                return '';
+                            }
+                        }
+                    },
+                    {
+                        "data": null,
+                        "orderable": false,
+                        "className": "noExl cnteralign",
+                        "render": function (data) {
+                            return '<a href="' + '@ReportServiceUrl' + "SPLHPRDPlan/SPLHPRDPlan/SPLHPRDPlanPrint/?id=" + data.prdPlanMasterID + '" target ="_blank" title="Plan Print "><img src = "' + "@Url.Content("~/images/print.png")" + '" ></a>';
+                        }
+                    },
+                    {
+                        "data": "entryDate", "name": "EntryDate", "autoWidth": true,
+                        "render": function (data) {
+                            return moment(data).format('DD/MMM/YYYY');
+                        }
+                    },
+                    {
+                        "data": "planDate", "name": "PlanDate", "autoWidth": true,
+                        "render": function (data) {
+                            return moment(data).format('DD/MMM/YYYY');
+                        }
+                    },
+
+                    { "data": "pressName", "name": "PressName", "autoWidth": true },
+                    { "data": "planNo", "name": "PlanNo", "autoWidth": true },
+                    { "data": "planName", "name": "PlanName", "autoWidth": true },
+                    // { "data": "remark", "name": "Remark", "autoWidth": true }, 
+                    { "data": "name", "name": "Name", "autoWidth": true },
+                    { "data": "rawMaterialCode", "name": "RawMaterialCode", "autoWidth": true },
+                    { "data": "noofRole", "name": "NoofRole", "autoWidth": true, "className": "rightalign" },
+                    { "data": "noofQR", "name": "NoofQR", "autoWidth": true, "className": "rightalign" },
+                    { "data": "userName", "name": "UserName", "autoWidth": true, "className": "rightalign" },
+                    {
+                        "data": null,
+                        "autoWidth": true,
+                        "className": "cnteralign",
+                        "render": function (data, type, row, meta) {
+                            if (data.approveStatus == 0) {
+                                return '<a href= "javascript:void(0);" class="btn btn-primary" onclick = "FuncUpdatePrdStatus(' + data.prdPlanMasterID + ');" style="padding:1px 7px; font-size: 12px;">Verify</a>';
+                            }
+                            else {
+                                return '<span class="greentext">Verified</span>';
+                            }
+                        }
+                    },
+                    // { "data": "approvedByName", "name": "ApprovedByName", "autoWidth": true },
+                    {
+                        "data": null,
+                        "autoWidth": true,
+                        "className": "cnteralign",
+                        "render": function (data, type, row, meta) {
+                            if (data.approveStatus == 0) {
+                               return '<span>-</span>';
+                            }
+                            else {
+                                return '<span>'+data.approvedByName+'</span>';
+                                
+                            }
+                        }
+                    },
+                                        {
+                        "data": null,
+                        "autoWidth": true,
+                        "className": "cnteralign",
+                        "render": function (data, type, row, meta) {
+                            if (data.approveStatus == 1) {
+                                return '<a href="' + '@ReportServiceUrl' + "ProductBarcode/ProductBarcode/ProductMultiBarcodePrint?batchno=" +  "&productid=" + 0 + "&sheetsreturnId=" + data.prdPlanMasterID +  "&sourceofqr=3"+'" target = "_blank" title = "Print Barcode" > <img src = "' + "@Url.Content("~/images/print.png")" + '" > </a>';
+                            }
+                            else {
+                                return '-';
+                            }
+                        }
+                    },
+                    {
+                        "data": "approveStatus",
+                        "autoWidth": true,
+                        "render": function (data, type, row, meta) {
+                            if (row.approveStatus == 1) {
+                                return moment(row.approveDate).format('DD/MMM/YYYY h:mm:ss A');
+                            } else {
+                                return '-';
+                            }
+                        }
+                    },
+                ], 
+            });
+        };
+    </script>
+}
+
+<div id="dataConfirmModal" class="modal" role="dialog" aria-labelledby="dataConfirmLabel" aria-hidden="true">
+    <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+        <h3 id="dataConfirmLabel">Please Confirm</h3>
+    </div><div class="modal-body"></div><div class="modal-footer"><button class="btn" data-dismiss="modal" aria-hidden="true">Cancel</button><a class="btn btn-primary" id="dataConfirmOK">OK</a></div>
+</div>
+<div class="clear"></div>
+<div class="row clearleft-custom flow-offset-1">
+    <div class="col-xs-12 col-sm-6 col-lg-4">
+        <div class="thumbnail thumbnail-mod-1 bordernone">
+            <div class="form">
+                <p class="contact">
+                    @Html.LabelFor(a => a.PressMasterId)
+                </p>
+                @Html.DropDownListFor(a => a.PressMasterId, new SelectList(Model.PressList, "Value", "Text", Model.PressMasterId), "-- Select --", new { id = "cbo_press", @class = "selectpicker show-tick" })
+                <p class="contact">
+                    @Html.LabelFor(a => a.FItemId)
+                </p>
+                @Html.DropDownListFor(a => a.FItemId, new SelectList(Model.ProductList, "Value", "Text", Model.FItemId), "-- Select --", new { id = "cbo_product", @required = "true", @class = "selectpicker show-tick" })
+
+                <p class="contact">@Html.LabelFor(x => x.PlanNo)</p>
+                @Html.TextBoxFor(x => x.PlanNo, new { @placeholder = "Plan  No like" })
+
+
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xs-12 col-sm-6 col-lg-4">
+        <div class="thumbnail thumbnail-mod-1 bordernone">
+            <div class="form">
+
+              <p class="contact">@Html.LabelFor(a => a.PlandateFrom) </p>
+                @Html.CheckBoxFor(x => x.ChkPlandatefrom, new { @class = "chksearch" })
+                @Html.TextBoxFor(a => a.PlandateFrom, "{0:yyyy-MM-dd}", new { @class = "datesearch", @type = "date", @disabled = "true" })
+
+                <p class="contact">@Html.LabelFor(a => a.PlanDateTo) </p>
+                @Html.CheckBoxFor(x => x.ChkPlandateto, new { @class = "chksearch", @disabled = "true" })
+                @Html.TextBoxFor(a => a.PlanDateTo, "{0:yyyy-MM-dd}", new { @class = "datesearch", @type = "date", @disabled = "true" })
+
+                @* <p class="contact">@Html.LabelFor(a => a.DeliveryDateFrom) </p>
+                @Html.CheckBoxFor(x => x.Chkdeliverydatefrom, new { @class = "chksearch" })
+                @Html.TextBoxFor(a => a.DeliveryDateFrom, "{0:yyyy-MM-dd}", new { @class = "datesearch", @type = "date", @disabled = "true" })
+
+                <p class="contact">@Html.LabelFor(a => a.DeliveryDateTo) </p>
+                @Html.CheckBoxFor(x => x.Chkdeliverydateto, new { @class = "chksearch", @disabled = "true" })
+                @Html.TextBoxFor(a => a.DeliveryDateTo, "{0:yyyy-MM-dd}", new { @class = "datesearch", @type = "date", @disabled = "true" }) *@
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xs-12 col-sm-6 col-lg-4">
+        <div class="thumbnail thumbnail-mod-1 bordernone">
+            <div class="form">
+                @* <p class="contact">@Html.LabelFor(a => a.CloseStatus)</p>
+                @Html.DropDownListFor(a => a.CloseStatus, new SelectList(Model.OrderCloseStatusList, "Value", "Text", Model.CloseStatus), "-- Select --", new { id = "cbo_closestatus", @class = "selectpicker show-tick" })*@
+                <p class="contact">&nbsp;</p>
+                <input type="submit" value="Search" class="" id="search" style="width:28%;" />
+                <input type="submit" value="Excel" class="" id="excel" style="width:29%;" />
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+      
+    });
+</script>
+<table id="WTDataTable" class="table table-striped table-bordered dt-responsive nowrap" width="100%" cellspacing="0">
+    <thead>
+        <tr>
+            <th>Del</th>
+            <th>Edit</th>
+            <th> </th>
+            <th>Entry Date</th>
+            <th>Plan Date</th>
+            <th>Press</th>
+            <th>Plan No</th>
+            <th>Plan Name</th>
+            @* <th>Remark</th> *@
+            <th>Product</th>
+            <th>Raw Material</th>
+            <th>No Of Role</th>
+            <th>No Of QR </th>
+
+            <th>User  Name</th>
+            <th class="">Status</th>
+            <th class="">Verified By</th>
+            <th class="">Print</th>
+            <th class="">Verified Date</th>
+        </tr>
+    </thead>
+   
+</table>
+
+<script src="~/js/table2excel.js" type="text/javascript"></script>
+<script type="text/javascript">
+    $(function () {
+        $("#excel").click(function () {
+            //alert("excel");
+            $(".table").table2excel({
+                filename: "ERPExcel"
+            });
+        });
+    });
+
+    function showJqueryDialog(id) {
+        //alert(id);
+     
+        $("#dialog-confirm").dialog({
+            resizable: false,
+            height: "auto",
+            width: 400,
+            modal: true,
+            buttons: {
+                "Yes": function (data) {
+                    $.ajax({
+                        cache: false,
+                        url: '@Url.Action("Delete")',
+                        type: "GET",
+                        data: { id: id },
+                        dataType: 'JSON',
+                        success: function (data) {
+                            alert(data);
+                            $("#search").click();
+                        },
+                    });
+                    $(this).dialog("close");
+                    
+                },
+                Cancel: function () {
+                    $(this).dialog("close");
+                }
+            }
+        });
+    }
+
+     function FuncUpdatePrdStatus(id) {
+        // alert(id);
+        $("#dialog-confirm-PrdStaus").dialog({
+            resizable: false,
+            height: "auto",
+            width: 400,
+            modal: true,
+            buttons: {
+                "Yes": function (data) {
+                    $.ajax({
+                        cache: false,
+                        url: '@Url.Action("UpdatePrdStatus")',
+                        type: "GET",
+                        data: { prdPlanId: id },
+                        dataType: 'JSON',
+                        success: function (data) {
+                            alert(data);
+                            $('#search').trigger('click');
+                        },
+                    });
+                    $(this).dialog("close");
+                },
+                Cancel: function () {
+                    $(this).dialog("close");
+                }
+            }
+        });
+    }
+</script>
+<div id="dialog-confirm" title="Delete Confirmation" style="display:none;">
+    <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;"></span>This Production Plan will be permanently deleted and cannot be recovered. Are you sure?</p>
+</div>
+<div id="dialog-confirm-PrdStaus" title="Confirmation" style="display:none;">
+    <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;"></span> Are you sure? you want to Verify this Production Plan.</p>
+</div>
+<link href="~/datatables/css/dataTables.bootstrap4.min.css" rel="stylesheet" />
+<script src="~/datatables/js/jquery.dataTables.min.js"></script>
+<script src="~/datatables/js/dataTables.bootstrap4.min.js"></script>

@@ -1,0 +1,27 @@
+﻿@model ERP.Domain.Entities.ReserveStockMaster
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Reserve Report";
+}
+
+<p>
+    <strong>Reserve Report List</strong>
+</p>
+
+<div id="WTList"> </div>
+@section Scripts {
+    <script type="text/javascript">
+
+        $(document).ready(function () {
+            var url = '@Url.Action("ReserveReportList_Partial")';
+            $('#WTList').load(url, function () {
+                $("#WTDataTable").DataTable({
+
+                });
+            });
+        });
+    </script>
+}
+<link href="~/datatables/css/dataTables.bootstrap4.min.css" rel="stylesheet" />
+<script src="~/datatables/js/jquery.dataTables.min.js"></script>
+<script src="~/datatables/js/dataTables.bootstrap4.min.js"></script>

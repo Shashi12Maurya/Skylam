@@ -1,0 +1,131 @@
+﻿@using ERP.Domain.Entities;
+@model IEnumerable<ViewBuyerDetails>
+@using Microsoft.AspNetCore.Http;
+@{
+    int rowNumber = 1;
+    // string ReportServiceUrl = @Context.Session.GetString("crurl");
+}
+
+<table id="WTDataTable" class="table table-striped table-bordered dt-responsive nowrap" width="100%" cellspacing="0">
+    <thead>
+        <tr>
+            <th class="noExl hidden ">BuyerId</th>
+            <th class=" noExl edit_del_width">Edit</th>
+            <th class="noExl">Photo</th>
+            @* <th>Bank</th>*@
+            @*<th>Print</th>*@
+            @*<th>Branch</th>*@
+            <th>Status</th>
+            <th>Buyer Tyep</th>
+            <th>Code</th>
+            <th>Name</th>
+            <th>Person</th>
+            <th>Address</th>
+            <th>State</th>
+            <th>City</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Mobile</th>
+            <th>GST No.</th>
+            <th>Sale Person</th>
+            @* <th class="edit_del_width noExl">Delete</th> *@
+        </tr>
+    </thead>
+    <tbody>
+        @if(Model != null)
+        {
+            @foreach (ViewBuyerDetails onerow in Model)
+            {
+                @* var lnk = @ReportServiceUrl + "Buyer/Buyer/BuyerPrint/" + onerow.BuyerId; *@
+                <tr>
+                    <td class="hidden noExl"> @onerow.BuyerId</td>
+                    <td class="noExl"> <a href=@Url.Action("EditBuyer", "Buyer", new { id = onerow.BuyerId }) target="_blank"> <img src=@Url.Content("~/images/edit.png")></a></td>
+                    <td class="noExl"><a href='@Url.Content("~/" + onerow.LogoPath)' target='_blank'><img src="@Url.Content("~/" + onerow.LogoPath)" width='20' height='20'></a></td>
+                    @* <td> <a href=@Url.Action("BuyerBank", "Buyer", new { id = onerow.BuyerId }) target="_blank">Bank</a></td>*@
+                    @*<td class="edit_del_width"><a href="@lnk" target="_blank"> <img src="@Url.Content("~/images/print.png") " title='Print'></a></td>*@
+                    @* <td> @onerow.BranchCode</td>*@
+                    @if (onerow.IsApproved == 0)
+                    {
+                        <td class="redtext">Pending </td>
+                    }
+                    else
+                    {
+                        <td class="greentext">Approved</td>
+                    }
+
+                    <td> @onerow.BuyerTypeName</td>
+                    <td> @onerow.BuyerCode</td>
+                    <td> @onerow.BuyerName</td>
+                    <td> @onerow.ContactPerson</td>
+                    <td> @onerow.BuyerAddress</td>
+                    <td> @onerow.BuyerStateName</td>
+                    <td> @onerow.BuyerCityName</td>
+                    <td> @onerow.BuyerEmail</td>
+                    <td> @onerow.BuyerPhoneNo</td>
+                    <td> @onerow.BuyerMobileNo</td>
+                    <td> @onerow.BuyerUPTTNo</td>
+                    <td> @onerow.SalesPersonName</td>
+                    @* <td class="noExl"> <a href='#'> <img src=@Url.Content("~/images/delete.png") onclick=showJqueryDialog(@onerow.BuyerId);></a></td> *@
+                </tr>
+            }
+        }
+       
+    </tbody>
+</table>
+
+<!--jQuery Modal Div-->
+<div id="dialog-confirm" title="Delete Confirmation" style="display:none;">
+    <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;"></span>This items will be permanently deleted and cannot be recovered. Are you sure?</p>
+</div>
+
+
+<div id="dataConfirmModal" class="modal" role="dialog" aria-labelledby="dataConfirmLabel" aria-hidden="true">
+    <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+        <h3 id="dataConfirmLabel">Please Confirm</h3>
+    </div><div class="modal-body"></div><div class="modal-footer"><button class="btn" data-dismiss="modal" aria-hidden="true">Cancel</button><a class="btn btn-primary" id="dataConfirmOK">OK</a></div>
+</div>
+
+<!-- These methods are invoked at different stages of the AJAX call-->
+<script type="text/javascript">
+    function showJqueryDialog(id) {
+        $("#dialog-confirm").dialog({
+            resizable: false,
+            height: "auto",
+            width: 400,
+            modal: true,
+            buttons: {
+                "Yes": function () {
+
+                    $.ajax({
+                        cache: false,
+                        url: '@Url.Action("DeleteBuyer")',
+                        type: "GET",
+                        data: { id: id },
+                        dataType: 'JSON',
+                        success: function (data) {
+                        },
+                    });
+
+                    $(this).dialog("close");
+                    //ShowSuccess("Delete Sucessfully.");
+                    window.location.href = "../../Buyer/Buyer/BuyerList";
+                },
+                Cancel: function () {
+                    $(this).dialog("close");
+                }
+            }
+        });
+    }
+
+    function showJavascriptDelete() {
+        var deleteUser = window.confirm('Are you sure you want to delete?');
+        if (deleteUser) {
+            //Logic to delete the item
+            alert('deleted');
+        }
+        else {
+            return false;
+        }
+    }
+</script>

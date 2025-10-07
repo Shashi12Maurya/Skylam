@@ -1,0 +1,48 @@
+﻿@using ERP.Domain.Entities;
+@model IEnumerable<ViewSaleOrderItemBalBOM>
+@{ int rowNumber = 1; }
+
+@if (@Model != null)
+{
+    <h4 class="purpletext">Balance Order for RawMaterial : @Model.FirstOrDefault().Code  / @Model.FirstOrDefault().Full_Name</h4>
+}
+
+<table id="WTDataTable" class="table table-striped table-bordered dt-responsive nowrap" width="100%" cellspacing="0">
+    <thead>
+        <tr>
+            <th class="edit_del_width">SNo.</th>
+
+            <th>Order No</th>
+            <th>Item Code</th>
+            <th>Item Size</th>
+            <th>Qty For WP</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody>
+
+        @foreach (ViewSaleOrderItemBalBOM onerow in Model)
+        {
+            <tr>
+                <td>@(rowNumber++)</td>
+
+                @if (onerow.IsShoesOrder == 1)
+                {
+                    <td><a href=@Url.Action("ShoesSaleOrderPrint", "SaleOrder", new { id = onerow.OrderMasterID, area = "SaleOrder" }) target=_blank>@onerow.OrderNo</a></td>
+                }
+                else
+                {
+                    <td><a href=@Url.Action("SaleOrderPrint", "SaleOrder", new { id = onerow.OrderMasterID, area = "SaleOrder" }) target=_blank>@onerow.OrderNo</a></td>
+
+                }
+                <td class=""> @onerow.Code</td>
+                <td class=""> @onerow.ProductSizeName</td>
+                <td class="rightalign"> @onerow.BalanceQtyForWorkPlan</td>
+                <td class="rightalign"> @onerow.Required.ToString("0.000")</td>
+
+            </tr>
+        }
+    </tbody>
+</table>
+<h4>Total: @Model.Sum(x => x.Required) </h4>
+

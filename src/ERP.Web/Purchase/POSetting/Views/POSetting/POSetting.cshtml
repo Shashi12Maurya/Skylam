@@ -1,0 +1,112 @@
+﻿@model ERP.Domain.Entities.POSettingsDetails
+@{
+	Layout = "~/Views/Shared/_Layout.cshtml";
+	ViewData["Title"] = "POSettings";
+}
+<meta charset="UTF-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="" />
+<meta name="keywords" content="" />
+
+@section Scripts {
+	<script type="text/javascript">
+		prevententertosubmit();
+	</script>
+}
+<script type="text/javascript">
+	function ShowSuccess(data) {
+		window.location.href = "../../POSetting/POSetting/POSetting";
+		alert(data);
+	}
+
+	function HideForm() {
+		//When the form is submitted, we hide the form
+		$("#form-area").hide();
+	}
+
+	function ShowFailure(data) {
+		alert(data);
+		//In the case that the AJAX call fails to communicate with the server
+		//(e.g. the user's internet connection cuts out), we should display a message to that effect
+		$('#message-area').html("<div class='alert alert-danger'><strong>Error!</strong>The server could not be contacted and your message has not been sent. Please check your internet connection and try again later.</div>");
+	}
+</script>
+
+<form asp-controller="POSettings" asp-action="POSettings" data-ajax="true" data-ajax-success="ShowSuccess" data-ajax-failure="ShowFailure" data-ajax-method="POST">
+	@Html.ValidationSummary(true)
+	<div class="clear"></div>
+	<div class="container">
+		<div class="tab-content">
+			<div id="tab1" class="tab-pane active">
+				<div class="row clearleft-custom flow-offset-1">
+					<div class="col-xs-12 col-sm-6 col-lg-4">
+						<div class="thumbnail thumbnail-mod-1">
+							<div class="form">
+								@*<div>
+								<h3>@Html.ActionLink("Department List", "DepartmentList", "Department")</h3>
+								</div>*@
+								<div>
+									<h2>POSetting</h2>
+								</div>
+								@Html.HiddenFor(a => a.POSettingID)
+								<p class="contact">
+									<label>POPrefix </label>
+								</p>
+								@Html.TextBoxFor(a => a.POPrefix, new { @required = "true", autocomplete = "off", maxlength = "100" })
+								<p class="contact">
+									<label>Declaration Code </label>
+								</p>
+								@Html.TextAreaFor(a => a.Declaration, new { autocomplete = "off", rows = "4", maxlength = "150" })
+
+								<p class="contact">
+									<label>For Any Query</label>
+								</p>
+								@Html.TextAreaFor(a => a.ForAnyQuery, new { autocomplete = "off", rows = "4", maxlength = "150" })
+								<p class="contact">
+									<label>Remark</label>
+								</p>
+								@Html.TextAreaFor(a => a.Remark, new { autocomplete = "off", rows = "4", maxlength = "150" })
+								<p class="contact">
+									<label>Need Approval</label>
+								</p>
+								@Html.TextBoxFor(a => a.NeedApproval, new { @required = "true", @class = "rightalign", @type = "number", min = "0", max = "1", })
+
+								<p class="contact">
+									<label>User Name</label>
+								</p>
+								@Html.TextBoxFor(a => a.UserName, new { @required = "true", autocomplete = "off", maxlength = "250" })
+
+								@* <p class="contact">
+									<label>&nbsp;</label>
+								</p>
+								<input id="Submit1" type="submit" value="Save" /> *@
+							</div>
+						</div>
+					</div>
+					<div class="col-sm-8">
+						<div class="form-group" style="min-height: 430px; border: 3px solid #c9c1c1; margin-bottom: 1rem;">
+							<div class="form">
+								<p class="contact">
+									<label>Terms & Conditions </label>
+								</p>
+								@Html.TextAreaFor(a => a.TermsAndConditions, new { @required = "true", autocomplete = "off", rows = "20", style = "min-width: 99%;" })
+								<p class="contact">
+									<label>&nbsp;</label>
+								</p>
+								<input id="Submit1" type="submit" value="Save" class="btn btn-primary" />
+							</div>
+						</div>
+					</div>
+					
+				</div>
+
+			</div>
+		</div>
+	</div>
+	
+</form>
+
+
+
+

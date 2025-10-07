@@ -1,0 +1,7 @@
+﻿Id	DbName		DisplayName		IsActive
+1	SPLHapur	SPL Hapur		1
+2	SKYDECOR	Sky Decor		1
+3	SKYLAM		Sky Lam			1
+4	DLIDepo		DLI Depo		1
+5	BLRDepo		BLR Depo		1
+6	KOLDepo		KOL Depo		1

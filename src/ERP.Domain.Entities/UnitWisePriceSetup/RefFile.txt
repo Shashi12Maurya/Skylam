@@ -1,0 +1,7 @@
+﻿UnitLocationId   UnitLocationName
+1					HPL
+2					SKYDECOR
+3					SKYLAM
+4					KOLDepot
+5					BLRDepot
+6					DLIDepot	

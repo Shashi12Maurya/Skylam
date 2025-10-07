@@ -1,0 +1,541 @@
+﻿@model ERP.Web.Areas.POGateEntry.Models.POGateEntryModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "PO Gate Entry";
+}
+
+@section Scripts {
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $('.selectpicker').selectpicker({
+                liveSearch: true,
+                showSubtext: true
+            });
+
+            $("#POID").change(function () {
+                var poids = $(this).val();
+                $(".poerrormsg").html("");
+
+                $.ajax({
+                    type: "GET",
+                    url: '@Url.Action("GetPOGateEntry")',
+                    data: { id: parseInt(poids) },
+                    success: function (data) {
+                        console.log("API Response:", data);
+
+                        if (data && data.poid) {
+                            $('#SupplierId').val(data.sid);
+
+                            var newSupplierId = data.sid;
+                            var poIdExists = false;
+                            var validToAdd = true;
+
+                            $('#podetailsItems tbody tr.childrow').each(function () {
+                                var rowPoId = $(this).find('.POID').text().trim();
+                                var rowSupplierId = $(this).find('.SID').text().trim();
+
+                                if (rowPoId == poids) {
+                                    poIdExists = true;
+                                    return false;
+                                }
+
+                                if (rowSupplierId != newSupplierId) {
+                                    validToAdd = false;
+                                }
+                            });
+
+                            if (poIdExists) {
+                                $(".poerrormsg").html("PO Number already exists in the table.");
+                            } else if (validToAdd) {
+                                // Add new row
+                                var newRow = $('<tr class="childrow">' +
+                                    '<td class="Getpono">' + data.pono + '</td>' +
+                                    '<td class="Getsuppliername">' + data.supplierName + '</td>' +
+                                    '<td class="hidden POID">' + data.poid + '</td>' +
+                                    '<td class="hidden SID">' + data.sid + '</td>' +
+                                    '</tr>');
+                                $("#pobody").append(newRow);
+
+                                $('#POID').val('');
+                            } else {
+                                $(".poerrormsg").html("Supplier does not match with the existing PO Number.");
+                            }
+                        } else {
+                            $(".poerrormsg").html("POID does not match or no data found. Please enter a correct POID.");
+                        }
+                    },
+                    error: function (error) {
+                        console.log(error);
+                    }
+                });
+            });
+
+            // $('#submit').click(function () {
+            //     var isAllValid = true;
+
+            //     var DriverName = $("#drivername").val();
+            //     if (DriverName == "") {
+            //         alert("Please enter Driver Name");
+            //         $('#drivername').focus();
+            //         return;
+            //     }
+
+            //     var VechileNO = $("#vechileno").val();
+            //     if (VechileNO == "") {
+            //         alert("Please enter Vehicle Number");
+            //         $('#vechileno').focus();
+            //         return;
+            //     }
+
+            //     var MobileNo = $("#mobileno").val();
+            //     if (MobileNo == "") {
+            //         alert("Please enter Mobile Number");
+            //         $('#mobileno').focus();
+            //         return;
+            //     }
+
+            //     var Remark = $("#remark").val();
+            //     if (Remark == "") {
+            //         alert("Please enter Remark");
+            //         $('#remark').focus();
+            //         return;
+            //     }
+
+            //     var list = [];
+
+            //     $('#podetailsItems tbody tr.childrow').each(function () {
+            //         var poItem = {
+            //             POGateEntryMasterId: 0,
+            //             POGateEntryChildId: 0,
+            //             POID: parseInt($('.POID', this).text().trim()),
+            //             PONO: $('.Getpono', this).text().trim()
+            //         };
+            //         list.push(poItem);
+            //     });
+
+            //     if (isAllValid) {
+            //         var poItem = {
+            //             POGateEntryMasterId: parseInt($('#POGateEntryMasterId').val()),
+            //             SupplierId: parseInt($('#SupplierId').val()),
+            //             EditMode: parseInt($('#EditMode').val()),
+            //             DriverName: $('#drivername').val(),
+            //             VechileNO: $('#vechileno').val(),
+            //             MobileNo: $('#mobileno').val(),
+            //             Remark: $('#remark').val(),
+            //             POGateEntryChildModel: list
+            //         };
+
+            //         console.log(JSON.stringify(poItem)); // Debugging
+
+            //         $(this).val('Please wait...');
+
+            //         $.ajax({
+            //             type: 'POST',
+            //             url: '@Url.Action("Save")',
+            //             data: JSON.stringify(poItem),
+            //             dataType: "json",
+            //             contentType: 'application/json; charset=utf-8',
+            //             success: function (data) {
+            //                 if (data.status == 200) {
+            //                     alert(data.message);
+            //                     window.location.href = '@Url.Action("CreatePoGateEntry", "POGateEntry")';
+            //                 } else {
+            //                     alert(data.message);
+            //                 }
+            //                 $('#submit').val('Save');
+            //             },
+            //             error: function (error) {
+            //                 console.log(error);
+            //             }
+            //         });
+            //     }
+            // });
+        });
+        function readfile(input) {
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    $('#image_preview').attr('src', e.target.result);
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        // $('#pogateentryform').submit(function (e) {
+        //     e.preventDefault(); // Prevent default form submission
+        //     var isAllValid = true;
+        //     var DriverName = $("#drivername").val();
+        //     if (DriverName == "") {
+        //         alert("Please enter Driver Name");
+        //         $('#drivername').focus();
+        //         return;
+        //     }
+
+        //     var VechileNO = $("#vechileno").val();
+        //     if (VechileNO == "") {
+        //         alert("Please enter Vehicle Number");
+        //         $('#vechileno').focus();
+        //         return;
+        //     }
+
+        //     var MobileNo = $("#mobileno").val();
+        //     if (MobileNo == "") {
+        //         alert("Please enter Mobile Number");
+        //         $('#mobileno').focus();
+        //         return;
+        //     }
+
+        //     var Remark = $("#remark").val();
+        //     if (Remark == "") {
+        //         alert("Please enter Remark");
+        //         $('#remark').focus();
+        //         return;
+        //     }
+
+        //     var list = [];
+        //         $('#podetailsItems tbody tr.childrow').each(function () {
+        //             var pochilddata = {
+        //                 POGateEntryMasterId: 0,
+        //                 POGateEntryChildId: 0,
+        //                 POID: parseInt($('.POID', this).text()),
+        //                 PONO: $('.Getpono', this).text()
+        //             };
+        //         list.push(pochilddata);
+        //             console.log(list);
+        //         });
+
+        //     if (isAllValid) {
+        //         var pomasterdata = {
+        //             POGateEntryMasterId: parseInt($('#POGateEntryMasterId').val()),
+        //             SupplierId:parseInt($('#SupplierId').val()),
+        //             EditMode:parseInt($('#EditMode').val()),
+        //             DriverName:$('#drivername').val(),
+        //             VechileNO:$('#vechileno').val(),
+        //             MobileNo:$('#mobileno').val(),
+        //             Remark:$('#remark').val(),
+        //             POGateEntryChildModel:list
+        //         };
+        //         console.log(pomasterdata);
+        //         var formData = new FormData();
+        //         formData.append('pomasterdata', JSON.stringify(pomasterdata));
+        //         console.log(formData);
+        //         var fileInput = $('#fileupload')[0];
+        //         if (fileInput.files.length > 0) {
+        //             formData.append('file', fileInput.files[0]);
+        //         }
+        //         console.log(formData);
+        //         $(this).find('button[type="submit"]').text('Please wait...');
+        //         console.log(formData);
+        //         $.ajax({
+        //             type:'POST',
+        //             url: "@Url.Action("SavePoGateEntry")",
+        //             data:formData,
+        //             processData: false,
+        //             contentType: false,
+        //             success: function (data) {
+        //                 if (data.status == 200) {
+        //                     alert(data.message);
+        //                     window.location.href = '@Url.Action("CreatePoGateEntry", "POGateEntry")';
+        //                 } else {
+        //                     alert(data.message);
+        //                 }
+        //                 $('#submit').text('Save');
+        //             },
+        //             error: function (error) {
+        //                 console.log(error);
+        //             }
+        //         });
+        //     }
+        // });
+
+        // $(document).ready(function () {
+        //     $('#pogateentryform').submit(function (e) {
+        //         e.preventDefault(); // Prevent default form submission
+
+        //         var isAllValid = true;
+
+        //         var DriverName = $("#drivername").val();
+        //         if (DriverName === "") {
+        //             alert("Please enter Driver Name");
+        //             $('#drivername').focus();
+        //             return;
+        //         }
+
+        //         var VechileNO = $("#vechileno").val();
+        //         if (VechileNO === "") {
+        //             alert("Please enter Vehicle Number");
+        //             $('#vechileno').focus();
+        //             return;
+        //         }
+
+        //         var MobileNo = $("#mobileno").val();
+        //         if (MobileNo === "") {
+        //             alert("Please enter Mobile Number");
+        //             $('#mobileno').focus();
+        //             return;
+        //         }
+
+        //         var Remark = $("#remark").val();
+        //         if (Remark === "") {
+        //             alert("Please enter Remark");
+        //             $('#remark').focus();
+        //             return;
+        //         }
+
+        //         // var list = [];
+
+        //         // $('#podetailsItems tbody tr.childrow').each(function () {
+        //         //     var poItem = {
+        //         //         POGateEntryMasterId: 0,
+        //         //         POGateEntryChildId: 0,
+        //         //         POID: parseInt($('.POID', this).text().trim(), 10),
+        //         //         PONO: $('.Getpono', this).text().trim()
+        //         //     };
+        //         //     list.push(poItem);
+        //         // });
+
+        //         // if (isAllValid) {
+        //         //     var poItem = {
+        //         //         POGateEntryMasterId: parseInt($('#POGateEntryMasterId').val(), 10),
+        //         //         SupplierId: parseInt($('#SupplierId').val(), 10),
+        //         //         EditMode: parseInt($('#EditMode').val(), 10),
+        //         //         DriverName: $('#drivername').val(),
+        //         //         VechileNO: $('#vechileno').val(),
+        //         //         MobileNo: $('#mobileno').val(),
+        //         //         Remark: $('#remark').val(),
+        //         //         POGateEntryChildModel: list
+        //         //     };
+
+        //         //     var formData = new FormData();
+        //         //     formData.append('poItem', JSON.stringify(poItem));
+
+        //         //     // var fileInput = $('#fileupload')[0];
+        //         //     // if (fileInput.files.length > 0) {
+        //         //     //     formData.append('file', fileInput.files[0]);
+        //         //     // }
+
+        //         //     $(this).find('button[type="submit"]').text('Please wait...');
+
+        //         //     $.ajax({
+        //         //         type: 'POST',
+        //         //         url: '@Url.Action("SavePoGateEntry")',
+        //         //         data: formData,
+        //         //         processData: false,
+        //         //         contentType: false,
+        //         //         success: function (data) {
+        //         //             if (data.status === 200) {
+        //         //                 alert(data.message);
+        //         //                 window.location.href = '@Url.Action("CreatePoGateEntry", "POGateEntry")';
+        //         //             } else {
+        //         //                 alert(data.message);
+        //         //             }
+        //         //             $('#submit').text('Save');
+        //         //         },
+        //         //         error: function (error) {
+        //         //             console.error('AJAX Error:', error);
+        //         //             $('#submit').text('Save');
+        //         //         }
+        //         //     });
+        //         // }
+        //     });
+        // });
+
+        $(document).ready(function () {
+            $('#pogateentryform').submit(function (e) {
+                e.preventDefault(); // Prevent default form submission
+
+                var isAllValid = true;
+
+                var DriverName = $("#drivername").val();
+                if (DriverName == "") {
+                    alert("Please enter Driver Name");
+                    $('#drivername').focus();
+                    return;
+                }
+                var PhotoPath = $("#PhotoPath").val();
+                if (PhotoPath == "") {
+                    alert("Please enter PhotoPath Name");
+                    $('#PhotoPath').focus();
+                    return;
+                }
+
+                var VechileNO = $("#vechileno").val();
+                if (VechileNO == "") {
+                    alert("Please enter Vehicle Number");
+                    $('#vechileno').focus();
+                    return;
+                }
+
+                var MobileNo = $("#mobileno").val();
+                if (MobileNo == "") {
+                    alert("Please enter Mobile Number");
+                    $('#mobileno').focus();
+                    return;
+                }
+
+                var Remark = $("#remark").val();
+                if (Remark == "") {
+                    alert("Please enter Remark");
+                    $('#remark').focus();
+                    return;
+                }
+
+                var list = [];
+                $('#podetailsItems tbody tr.childrow').each(function () {
+                    var pochildItem = {
+                        POGateEntryMasterId: 0,
+                        POGateEntryChildId: 0,
+                        POID: parseInt($('.POID', this).text().trim()),
+                        PONO: $('.Getpono', this).text().trim()
+                    };
+                    list.push(pochildItem);
+                });
+
+                if (isAllValid) {
+                    var poItem = {
+                        POGateEntryMasterId:parseInt($('#POGateEntryMasterId').val()),
+                        SupplierId:parseInt($('#SupplierId').val()),
+                        EditMode:parseInt($('#EditMode').val()),
+                        DriverName:$('#drivername').val(),
+                        VechileNO:$('#vechileno').val(),
+                        MobileNo:$('#mobileno').val(),
+                        Remark:$('#remark').val(),
+                        POGateEntryNO:$('#POGateEntryNO').val(),
+                        POGateEntryChildModel:list
+                    };
+
+                    var formData = new FormData();
+                    formData.append('poItem', JSON.stringify(poItem));
+
+                    var fileInput = $('#fileupload')[0];
+                    if (fileInput.files.length > 0) {
+                        for (var i = 0; i < fileInput.files.length; i++) {
+                            formData.append('files', fileInput.files[i]);
+                        }
+                    }
+                    else {
+                        alert("Please upload image.");
+                        return; 
+                    }
+
+
+                    $(this).find('button[type="submit"]').text('Please wait...');
+
+                    $.ajax({
+                        type: 'POST',
+                        url: '@Url.Action("SavePoGateEntry")',
+                        data: formData,
+                        processData: false,
+                        contentType: false,
+                        success: function (data) {
+                            if (data.status == 200) {
+                                alert(data.message);
+                                window.location.href = '@Url.Action("CreatePoGateEntry", "POGateEntry")';
+                            } else {
+                                alert(data.message);
+                            }
+                            $('#submit').text('Save');
+                        },
+                        error: function (error) {
+                            console.log(error);
+                        }
+                    });
+                }
+            });
+        });
+    </script>
+}
+
+<!-- HTML Form -->
+
+<div class="form" style="background: #fff;
+    width: 100%;
+    margin: 0 auto;
+    padding-left: 25px;
+    padding-top: 20px;">
+    <div class="details">
+        <div>
+            <label class="poerrormsg" style="color:red"></label>
+        </div>
+        <div class="">
+            <label>Scan PO</label>
+            @Html.TextBoxFor(a => a.PONO, new { @class = "Getpono ratewidth rightalign", @autocomplete = "off", id = "POID" })
+        </div>
+        <table class="table table-bordered dt-responsive nowrap" id="podetailsItems" style="width: 30%; max-width: 100%; margin-bottom: 20px;">
+            <thead>
+                <tr>
+                    <th>PO NO</th>
+                    <th>Supplier</th>
+                    <th class="hidden mainpoid">POID</th>
+                    <th class="hidden ">SID</th>
+                </tr>
+            </thead>
+            <tbody id="pobody">
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="clear"></div>
+
+<div class="container containerheight">
+    <div class="row clearleft-custom flow-offset-1">
+       @*  <form id="pogateentryform" asp-controller="POGateEntry" asp-action="SavePoGateEntry" enctype="multipart/form-data" method="post"> *@
+        <form id="pogateentryform" action="@Url.Action("SavePoGateEntry", "POGateEntry")" method="post" enctype="multipart/form-data">
+            <div class="col-xs-12 col-sm-6 col-lg-4">
+                <div class="thumbnail thumbnail-mod-1">
+                    <div class="form">
+                        @Html.HiddenFor(a => a.POGateEntryMasterId, new { id = "POGateEntryMasterId" })
+                        @Html.HiddenFor(a => a.SupplierId, new { id = "SupplierId" })
+                        @Html.HiddenFor(a => a.POID)
+                        @Html.HiddenFor(a => a.EditMode)
+                        
+                        <p class="contact">
+                            @Html.LabelFor(a => a.POGateEntryNO)
+                        </p>
+                        @Html.TextBoxFor(a => a.POGateEntryNO, new { @required = "true", autocomplete = "off",@readonly="true" })
+
+                        <p class="contact">
+                            @Html.LabelFor(a => a.POGateEntryDate)
+                        </p>
+                        @Html.TextBoxFor(a => a.POGateEntryDate, "{0:yyyy-MM-dd}", new { @type = "date" })
+
+                        <p class="contact">
+                            @Html.LabelFor(a => a.DriverName)
+                        </p>
+                        @Html.TextBoxFor(a => a.DriverName, new { @required = "true", autocomplete = "off", id = "drivername" })
+                        
+                        <p class="contact">
+                            @Html.LabelFor(a => a.VechileNO)
+                        </p>
+                        @Html.TextBoxFor(a => a.VechileNO, new { @required = "true", autocomplete = "off", id = "vechileno" })
+
+                        <p class="contact">
+                            @Html.LabelFor(a => a.MobileNo)
+                        </p>
+                        @Html.TextBoxFor(a => a.MobileNo, new { @required = "true", autocomplete = "off", id = "mobileno" })
+
+                        <p class="contact">
+                            @Html.LabelFor(a => a.Remark)
+                        </p>
+                        @Html.TextAreaFor(a => a.Remark, new { @required = "true", autocomplete = "off", rows = "3", id = "remark" })
+
+                        <p class="contact">@Html.LabelFor(a => a.PhotoPath)</p>
+                        <div style="height:140px; overflow:auto">
+                            @* <input type="file" onchange="readfile(this);" id="fileupload" name="file" accept=".jpg" style="width: 212px;" /> *@
+                            <input type="file" onchange="readfile(this);" id="fileupload" name="files" multiple style="width: 212px;" />
+                            <img id="image_preview" src="@Url.Content("~/" + Model.PhotoPath)" alt="your image" width="120" height="80" />
+                        </div>
+
+                        <p class="contact">&nbsp;</p>
+                        <input id="submit" type="submit" value="Save" class="button" />
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>

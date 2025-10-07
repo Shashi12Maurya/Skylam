@@ -1,0 +1,95 @@
+﻿@model List<ERP.Domain.Entities.ViewDailyMaterialIssueNote>
+@using System.Linq;
+@{
+    int rowNumber = 1;
+    long i = 1;
+
+}
+
+<div class="tab-content">
+    <div id="tab1" class="tab-pane active">
+
+        <table id="WTDataTable" class="table  table-striped table-bordered dt-responsive nowrap" width="100%" cellspacing="0">
+            <thead>
+                <tr>
+                    <th class="edit_del_width">SNo.</th>
+                    <th>Issue Type</th>
+                    <th>Issue Date</th>
+                    <th>Refrence No.</th>
+                    <th>Category</th>
+                    <th>SubCategory</th>
+                    <th>Code</th>
+                    <th>RawMaterial</th>
+                    <th class="noExl">Photo</th>
+                    <th>Supplier</th>
+                    <th>Rack</th>
+                    <th>Lot.No.</th>
+                    <th>Qty.</th>
+                    <th>Unit</th>
+                    <th>Rate</th>
+                    <th>Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+
+                @foreach (var onerow in Model)
+                {
+                    <tr>
+                        <td>@(rowNumber++)</td>
+                        <td class="td-nowrap">@onerow.RecordName</td>
+                        <td class="td-nowrap">@onerow.RecordDate.ToString("dd/MMM/yyyy")</td>
+                        <td class="td-nowrap">@onerow.RefrenceNo</td>
+                       @* <td class="td-nowrap"> @onerow.</td> *@
+                        <td class="td-nowrap">@onerow.CategoryName</td>
+                        <td class="td-nowrap">@onerow.SubCategoryName</td>
+                        <td class="td-nowrap">@onerow.Code</td>
+                        <td class="">@onerow.Full_Name</td>
+                        <td class="noExl"><a href='@Url.Content("~/" + @onerow.Title)' target='_blank'><img src="@Url.Content("~/" + @onerow.Title)" width='20' height='20'></a></td>
+                        <td class="td-nowrap">@onerow.SupplierName</td>
+                        <td class="td-nowrap">@onerow.RackNo</td>
+                        <td class="td-nowrap">@onerow.LotNo</td>
+                        <td class="rightalign">@onerow.IssueQty.ToString("0.0000")</td>
+                        <td class="td-nowrap">@onerow.Unit</td>
+                        <td class="rightalign">@onerow.Rate.ToString("0.00")</td>
+                        <td class="rightalign">@onerow.Amount.ToString("0.00")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div id="tab2" class="tab-pane">
+        <table id="WTDataTable2" class="table  table-striped table-bordered dt-responsive nowrap" width="100%" cellspacing="0">
+            <thead>
+                <tr>
+                    <th class="edit_del_width">SNo.</th>
+                    <th>RM Category</th>
+                    <th>RM SubCategory</th>
+                    <th>Code</th>
+                    <th>RawMaterial</th>
+                    <th class="noExl">Photo</th>
+                    <th>Qty</th>
+                    <th>Unit</th>
+                    <th>Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.GroupBy(u => u.Code, (key, items) => new { Name = key, Qty = items.Sum(u => u.IssueQty), FullName = items.FirstOrDefault().Full_Name, Title = items.FirstOrDefault().Title,Unit = items.FirstOrDefault().Unit, SubCategoryName = items.FirstOrDefault().SubCategoryName, Categoryname = items.FirstOrDefault().CategoryName, Amount = items.Sum(u => u.Amount) }))
+                {
+                    <tr>
+                        <td>@(i++)</td>
+                        <td class="td-nowrap">@item.Categoryname</td>
+                        <td class="td-nowrap">@item.SubCategoryName</td>
+                        <td scope="row">@item.Name</td>
+                        <td scope="row">@item.FullName</td>
+                        <td class="noExl"><a href='@Url.Content("~/" + @item.Title)' target='_blank'><img src="@Url.Content("~/" + item.Title)" width='20' height='20'></a></td>
+                        <td scope="row" class="rightalign">@item.Qty.ToString("0.0000")</td>
+                        <td class="row">@item.Unit</td>
+                        <td scope="row" class="rightalign">@item.Amount.ToString("0.00")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+

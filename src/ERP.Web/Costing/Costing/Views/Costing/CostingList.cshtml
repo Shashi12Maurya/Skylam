@@ -1,0 +1,396 @@
+﻿@model ERP.Web.Areas.Costing.Models.CostingModel
+@using Microsoft.AspNetCore.Http;
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Costing List";
+    string ReportServiceUrl = @Context.Session.GetString("crurl");
+}
+
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+
+<div id="loading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+    <p style="position: absolute; top: 30%; left: 45%; color: White;">
+        Loading, please wait...<img src="../../images/ajax-loading.gif" />
+    </p>
+</div>
+
+@section Scripts {
+    <script type="text/javascript">
+
+        @*$(function () {
+            $("#productcategoryid").change(function () {
+                var value = $("#productcategoryid :selected").val();
+                //alert(value);
+                $.ajax({
+                    cache: false,
+                    url: '@Url.Action("GetProSubCategory")',
+                    type: "GET",
+                    data: { id: value },
+                    dataType: 'JSON',
+                    success: function (data) {
+                        var data = JSON.parse(data);
+                        var items = [];
+                        items.push("<option value=''>" + "-- Select --" + "</option>");
+                        for (var i = 0; i < data.length; i++) {
+                            items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                        }
+                        $("#productsubcategoryid").html(items.join(' '));
+
+                    },
+                });
+            });
+        });*@
+
+        var chkdate = 0;
+        $('input[name="ChkCreationDate"]').on('click', function () {
+            //alert("checked change ");
+            if ($(this).is(':checked')) {
+                //alert("checked change if");
+                $('input[name="CreationDate"]').prop('disabled', false)
+                chkdate = 1;
+            }
+            else {
+                //alert("checked change else");
+                $('input[name="CreationDate"]').prop('disabled', true)
+                chkdate = 0;
+            }
+        });
+
+        var chkupdationdatefrom = 0;
+        $('input[name="ChkUpdationDateFrom"]').on('click', function () {
+            if ($(this).is(':checked')) {
+                $('input[name="UpdationDateFrom"]').prop('disabled', false)
+                $('input[name="ChkUpdationDateTo"]').prop('disabled', false)
+                chkupdationdatefrom = 1;
+            }
+            else {
+                $('input[name="UpdationDateFrom"]').prop('disabled', true)
+                $('input[name="UpdationDateTo"]').prop('disabled', true)
+                $('input[name="ChkUpdationDateTo"]').prop('checked', false)
+                $('input[name="ChkUpdationDateTo"]').prop('disabled', true)
+                chkupdationdatefrom = 0;
+            }
+        });
+
+        var chkupdationdateto = 0;
+        $('input[name="ChkUpdationDateTo"]').on('click', function () {
+            if ($(this).is(':checked')) {
+                $('input[name="UpdationDateTo"]').prop('disabled', false)
+                chkupdationdateto = 1;
+            }
+            else {
+                $('input[name="UpdationDateTo"]').prop('disabled', true)
+                chkupdationdateto = 0;
+            }
+        });
+
+        @*$(function () {
+            $('#search').click(function () {
+                $("#loading").show();
+                $("#list").html('');
+
+                var data = {
+                    BuyerID: parseInt($("#buyerid :selected").val()),
+                    Code: $("#code").val(),
+                    ChkCreationDateInt: chkdate,
+                    CreationDate: $("#creationdate").val(),
+
+                    ChkUpdationDateFromInt: chkupdationdatefrom,
+                    UpdationDateFrom: $('#updationdatefrom').val(),
+
+                    ChkUpdationDateToInt: chkupdationdateto,
+                    UpdationDateTo: $('#updationdateto').val()
+                }
+                var url = '@Url.Action("CostingList_Partial", "Costing")';
+                $('#list').load(url, { CS: data, }, function () {
+                    $("#loading").hide();
+                });
+            });
+        });*@
+
+        $(function () {
+            $('#search').click(function () {
+                //$("#WTDataTable").DataTable().draw();
+                LoadData();
+            });
+        });
+
+      function LoadData() {
+            $("#WTDataTable").DataTable({
+                 aLengthMenu: [
+                    [10, 25, 50, 100, 500, 1000, 2500, 5000, 10000],
+                    [10, 25, 50, 100, 500, 1000, 2500, 5000, 10000]
+                ],
+                  destroy: true,
+                "processing": true, // for show progress bar
+                "serverSide": true, // for process server side
+                "filter": true, // this is for disable filter (search box)
+                "orderMulti": false, // for disable multiple column at once
+                "searching": false,
+                "ajax": {
+                    "url": "@Url.Action("LoadDataCosting")",
+                    "type": "POST",
+                    "datatype": "json",
+                    "data": function (d) {
+                        return $.extend({}, d, {
+                            "BuyerID": parseInt($("#buyerid :selected").val()),
+                            "Code": $("#code").val(),
+                            "ChkCreationDateInt": chkdate,
+                            "CreationDate": $("#creationdate").val(),
+
+                            "ChkUpdationDateFromInt": chkupdationdatefrom,
+                            "UpdationDateFrom": $('#updationdatefrom').val(),
+
+                            "ChkUpdationDateToInt": chkupdationdateto,
+                            "UpdationDateTo": $('#updationdateto').val()
+                        });
+                    }
+                },
+                "columns": [
+                 {
+                     "data": null,
+                     "orderable": false,
+                        "render": function (data) {
+                         return '<a href="' + '@ReportServiceUrl' + "Costing/Costing/MatPrint/" + data.costingID + '" target ="_blank"><img src = "' + "@Url.Content("~/images/print.png")" + '" ></a>';
+
+                         @*var editurl = '@Url.Action("MatPrint", "Costing")/' + data.costingID;
+                         return '<a href="' + editurl + '" target ="_blank" title="Specification Sheet Print"><img src = "' + "@Url.Content("~/images/print.png")" + '" ></a>';*@
+                     }
+                 },
+                 {
+                     "data": null,
+                     "orderable": false,
+                     "render": function (data) {
+                         return '<a href="' + '@ReportServiceUrl' + "Costing/Costing/CostPrint/" + data.costingID + '" target ="_blank"><img src = "' + "@Url.Content("~/images/print.png")" + '" ></a>';
+
+                         @*var editurl = '@Url.Action("CostPrint", "Costing")/' + data.costingID;
+                         return '<a href="' + editurl + '" target ="_blank" title="Cost Sheet"><img src = "' + "@Url.Content("~/images/print.png")" + '" ></a>';*@
+                     }
+                 },
+                 {
+                     "data": null,
+                     "orderable": false,
+                     "render": function (data) {
+                         return '<a href="' + '@ReportServiceUrl' + "Costing/Costing/CostSheetRM/" + data.costingID + '" target ="_blank"><img src = "' + "@Url.Content("~/images/print.png")" + '" ></a>';
+
+                         @*var editurl = '@Url.Action("CostSheetRM", "Costing")/' + data.costingID;
+                         return '<a href="' + editurl + '" target ="_blank" title="Cost Sheet RM"><img src = "' + "@Url.Content("~/images/print.png")" + '" ></a>';*@
+                     }
+                 },
+
+         
+                //{ "data": "buyerCode", "name": "BuyerCode", "autoWidth": true },
+                { "data": "productCategoryName", "name": "ProductCategoryName", "autoWidth": true },
+                { "data": "productSubCategoryName", "name": "ProductSubCategoryName", "autoWidth": true },
+                {
+                    "data": null,
+                    "orderable": false,
+                    "render": function (data) {
+                        var imageurl = '@Url.Content("~/")' + data.photoPath;
+                            return '<a href="' + imageurl + '" target ="_blank"><img src = "' + imageurl + '" width="30" height="30" class="zoom"></a>';
+                    }
+                },
+                { "data": "code", "name": "Code", "autoWidth": true },
+                { "data": "clName", "name": "CLName", "autoWidth": true },
+                { "data": "productSizeName", "name": "ProductSizeName", "autoWidth": true },
+                {
+                    "data": "creationDate",
+                    "name": "CreationDate",
+                    "autoWidth": true,
+                    render: function (data) {
+                        return moment(data).format('DD/MMM/YYYY');
+                    }
+                },
+                {
+                    "data": "updationDate",
+                    "name": "UpdationDate",
+                    "autoWidth": true,
+                    render: function (data) {
+                        return moment(data).format('DD/MMM/YYYY');
+                    }
+                },
+                        {
+                     "data": null,
+                     "autoWidth": true,
+                     "render": function (data, type, row, meta) {
+                         if (@Context.Session.GetInt32("allowdel") == 1)
+                         {
+                             return '<a href= "javascript: void (0);" onclick = "showJqueryDialog(' + row.costingID + ');" ><img src = "' + "@Url.Content("~/images/delete.png")" + '" ></a>';
+                         }
+                         else {
+                             return '';
+                         }
+                     }
+                 },
+
+                ]
+            });
+        };
+    </script>
+}
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+    });
+</script>
+
+<div class="clear"></div>
+<div class="row clearleft-custom flow-offset-1">
+    <div class="col-xs-12 col-sm-6 col-lg-4">
+        <div class="thumbnail thumbnail-mod-1 bordernone">
+            <div class="form">
+               @* <p class="contact">@Html.LabelFor(a => a.BuyerID)</p>
+                @Html.DropDownListFor(a => a.BuyerID, new SelectList(Model.BuyerList, "Value", "Text", Model.BuyerID), "-- Select --", new { @class = "selectpicker show-tick", id = "buyerid" })*@
+
+                <p class="contact">@Html.LabelFor(x => x.Code)</p>
+                @Html.TextBoxFor(x => x.Code, new { @placeholder = "Product Code like", id = "code" })
+
+            </div>
+        </div>
+    </div>
+    <div class="col-xs-12 col-sm-6 col-lg-4">
+        <div class="thumbnail thumbnail-mod-1 bordernone">
+            <div class="form">
+
+                @*<p class="contact">@Html.LabelFor(a => a.CreationDate)</p>
+                    @Html.CheckBoxFor(x => x.ChkCreationDate, new { @style = "width: 14px;" })
+                    @Html.TextBoxFor(a => a.CreationDate, "{0:yyyy-MM-dd}", new { @style = "width: 194px;", @type = "date", @disabled = "true" })*@
+
+                <p class="contact">@Html.LabelFor(x => x.UpdationDateFrom)</p>
+                @Html.CheckBoxFor(x => x.ChkUpdationDateFrom, new { @class = "chksearch" })
+                @Html.TextBoxFor(a => a.UpdationDateFrom, "{0:yyyy-MM-dd}", new { @class = "datesearch", @type = "date", @disabled = "true", id = "updationdatefrom" })
+
+                <p class="contact">@Html.LabelFor(x => x.UpdationDateTo)</p>
+                @Html.CheckBoxFor(x => x.ChkUpdationDateTo, new { @class = "chksearch", @disabled = "true" })
+                @Html.TextBoxFor(a => a.UpdationDateTo, "{0:yyyy-MM-dd}", new { @class = "datesearch", @type = "date", @disabled = "true", id = "updationdateto" })
+
+
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xs-12 col-sm-6 col-lg-4">
+        <div class="thumbnail thumbnail-mod-1 bordernone">
+            <div class="form">
+                <p class="contact">&nbsp;</p>
+                <input type="submit" value="Search" class="" id="search" style="width:28%;" />
+                <input type="submit" value="Excel" class="" id="excel" style="width:29%;" />
+            </div>
+        </div>
+    </div>
+</div>
+
+@*<div id="list" style="height:350px; overflow:auto; border:groove;"></div>*@
+<table id="WTDataTable" class="table table-striped table-bordered dt-responsive nowrap" width="100%" cellspacing="0">
+    <thead>
+        <tr>
+            <th>Print1</th>
+            <th>Print2</th>
+            <th>Print3</th>
+@*         
+            <th>Party</th>*@
+            <th>Category</th>
+            <th>SubCategory</th>
+
+            <th>Photo</th>
+            <th>Product Code</th>
+            <th>Color</th>
+            <th>Size</th>
+            <th>First Entry</th>
+            <th>Last Update</th>
+            <th>Del</th>
+        </tr>
+    </thead>
+</table>
+
+
+<script src="~/js/table2excel.js" type="text/javascript"></script>
+<script type="text/javascript">
+    $(function () {
+        $("#excel").click(function () {
+            //alert("excel");
+            $(".table").table2excel({
+                filename: "ERPExcel"
+            });
+        });
+    });
+</script>
+
+<link href="~/datatables/css/dataTables.bootstrap4.min.css" rel="stylesheet" />
+<script src="~/datatables/js/jquery.dataTables.min.js"></script>
+<script src="~/datatables/js/dataTables.bootstrap4.min.js"></script>
+<div id="dialog-confirm" title="Delete Confirmation" style="display:none;">
+    <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;"></span>This items will be permanently deleted and cannot be recovered. Are you sure?</p>
+</div>
+
+
+<div id="dataConfirmModal" class="modal" role="dialog" aria-labelledby="dataConfirmLabel" aria-hidden="true">
+    <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+        <h3 id="dataConfirmLabel">Please Confirm</h3>
+    </div><div class="modal-body"></div><div class="modal-footer"><button class="btn" data-dismiss="modal" aria-hidden="true">Cancel</button><a class="btn btn-primary" id="dataConfirmOK">OK</a></div>
+</div>
+
+<!-- These methods are invoked at different stages of the AJAX call-->
+<script type="text/javascript">
+    function showJqueryDialog(sizeid) {
+        $("#dialog-confirm").dialog({
+            resizable: false,
+            height: "auto",
+            width: 400,
+            modal: true,
+            buttons: {
+                "Yes": function () {
+
+                    $.ajax({
+                        cache: false,
+                        url: '@Url.Action("DeleteMaterial")',
+                        type: "GET",
+                        data: { costingid: sizeid },
+                        dataType: 'JSON',
+                        success: function (data) {                          
+                             alert(data);
+                            // console.log(data);
+                             $("#search").click();
+                        },
+                    });
+
+                    $(this).dialog("close");
+                    //ShowSuccess("Delete Sucessfully.");
+                   // window.location.href = "../../Costing/Costing/CostingList";
+                    //window.location.href = "../../MetalPart/MetalPart/MetalPartList";
+                },
+                Cancel: function () {
+                    $(this).dialog("close");
+                }
+            }
+        });
+    }
+
+    //function showJavascriptDelete() {
+    //    var deleteUser = window.confirm('Are you sure you want to delete?');
+    //    if (deleteUser) {
+    //        //Logic to delete the item
+    //        alert('deleted');
+    //    }
+    //    else {
+    //        return false;
+    //    }
+    //}
+
+    //function ShowSuccess(data) {
+    //    alert(data);
+    //}
+
+    //function HideForm() {
+    //    //When the form is submitted, we hide the form
+    //    $("#form-area").hide();
+    //}
+</script>

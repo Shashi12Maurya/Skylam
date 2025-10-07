@@ -1,0 +1,158 @@
+﻿@using ERP.Domain.Entities;
+
+@model ERP.Web.Areas.Product.Models.ProductModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Upload Pictures";
+}
+
+<form asp-controller="Product" asp-action="UploadPictures" enctype="multipart/form-data" method="POST">
+    <div class="clear"></div>
+    <div class="container">
+        <div class="row clearleft-custom flow-offset-1">
+
+            <div class="col-xs-12 col-sm-6 col-lg-4">
+                <div class="thumbnail thumbnail-mod-1">
+                    <div class="form">
+                        @Html.HiddenFor(x => x.FItemId)
+                        @Html.HiddenFor(x => x.ProcessId)
+                        <p class="contact">@Html.LabelFor(a => a.Code) </p>
+                        @Html.TextAreaFor(a => a.Code, new { @disabled = "true" })
+                        <p class="contact">@Html.LabelFor(a => a.Name)  </p>
+                        @Html.TextAreaFor(a => a.Name, new { @disabled = "true" })
+                        <p class="contact">@Html.LabelFor(a => a.ProcessName)  </p>
+                        @Html.TextAreaFor(a => a.ProcessName, new { @disabled = "true" })
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xs-12 col-sm-6 col-lg-4">
+                <div class="thumbnail thumbnail-mod-1">
+                    <div class="form">
+
+                        @*<p class="contact"></p>
+                            <input type="file" name="file" required />*@
+
+                        <p class="contact">@Html.LabelFor(a => a.PhotoPath)</p>
+                        @*<div style="height:140px; overflow:auto">
+                                <input type="file" onchange="readfile(this);" id="fileupload" name="file" multiple />
+                                <img id="image_preview" src="../../../@Model.PhotoPath" alt="your image" width="120" height="80" />
+                            </div>*@
+
+                        <input type="file" onchange="readfile(this);" name="files" accept=".jpg" multiple />
+
+                        <p class="contact"></p>
+                        <img id="image_preview" src="../../../@Model.PhotoPath" alt="your image" width="120px" height="80px"  />
+                         
+                        <p class="contact"></p>
+                        <input type="submit" value="Upload" />
+
+                        <div id="msg"></div>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</form>
+
+<div>
+    <br />
+    <p><strong> List of Attached Images</strong></p>
+    <table id="WTDataTable" class="table table-striped table-bordered dt-responsive nowrap" width="100%" cellspacing="0">
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Code</th>
+                <th>Upload Date</th>
+                <th>File Name</th>
+                <th>Photo</th>
+                <th>View</th>
+                <th>Delete</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var onerow in Model.ProductProcessPicturesModel)
+            {
+                <tr>
+                    <td> @onerow.Name</td>
+                    <td> @onerow.Code</td>
+                    <td>@onerow.UploadDate.ToString("dd/MMM/yyyy")</td>
+                    <td> @onerow.FileName</td>
+                    <td><a href='@Url.Content("~/" + onerow.FileLocation)' target='_blank'><img src="@Url.Content("~/" + onerow.FileLocation)" width='20' height='20'></a></td>
+                    <td><a href='@Url.Content("~/" + onerow.FileLocation)' target='_blank'>View</a></td>
+                    <td> <a href='javascript:void(0);'> <img src="@Url.Content("~/images/delete.png")" onclick=showJqueryDialog("@onerow.ProductProcessPicturesId");> </a></td>
+
+                </tr>
+            }
+        </tbody>
+    </table>
+
+</div>
+
+<div id="dialog-confirm" title="Delete Confirmation" style="display:none;">
+    <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;"></span>This items will be permanently deleted and cannot be recovered. Are you sure?</p>
+</div>
+
+<div id="dataConfirmModal" class="modal" role="dialog" aria-labelledby="dataConfirmLabel" aria-hidden="true">
+    <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+        <h3 id="dataConfirmLabel">Please Confirm</h3>
+    </div><div class="modal-body"></div><div class="modal-footer"><button class="btn" data-dismiss="modal" aria-hidden="true">Cancel</button><a class="btn btn-primary" id="dataConfirmOK">OK</a></div>
+</div>
+<script type="text/javascript">
+
+    function readfile(input) {
+        if (input.files && input.files[0]) {
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                $('#image_preview').attr('src', e.target.result);
+            }
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    function ShowSuccess(data) {
+        alert(data);
+    }
+
+    function showJqueryDialog(productprocesspicturesid) {
+        //alert("inside");
+
+        //alert("productprocesspicturesid : "+productprocesspicturesid);
+        $("#dialog-confirm").dialog({
+            resizable: false,
+            height: "auto",
+            width: 400,
+            modal: true,
+            buttons: {
+                "Yes": function () {
+
+                    $(this).dialog("close");
+                    $.ajax({
+                        cache: false,
+                        url: '@Url.Action("DeletePictures")',
+                        type: "GET",
+                        data: { productprocesspicturesid: productprocesspicturesid },
+                        dataType: 'JSON',
+                        success: function (data) {
+                            if (data === 1) {
+                                window.location.reload();
+                            }
+                            else {
+                                alert("Something went wrong!");
+                            }
+                        },
+                    });
+                },
+                Cancel: function () {
+                    $(this).dialog("close");
+                }
+            }
+        });
+    }
+</script>
+ 
+

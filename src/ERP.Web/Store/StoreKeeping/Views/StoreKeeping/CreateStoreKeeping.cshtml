@@ -1,0 +1,593 @@
+﻿@model ERP.Web.Areas.StoreKeeping.Models.StoreKeepingModel
+@using Microsoft.AspNetCore.Http;
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Store keeping";
+}
+<script src="~/js/1.7.1/jquery.min.js"></script>
+@*jquery for clone*@
+<script src="~/js/jquery-2.2.4.min.js"></script>
+<div id="loading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+    <p style="position: absolute; top: 30%; left: 45%; color: White;">
+        Loading, please wait...<img src="../../images/ajax-loading.gif" />
+    </p>
+</div>
+
+@section Scripts {
+    <script type="text/javascript">
+        $(function () {
+            $('.mainskqty,.mainside').on('keydown', function (e) { -1 !== $.inArray(e.keyCode, [46, 8, 9, 27, 13, 110, 190]) || (/65|67|86|88/.test(e.keyCode) && (e.ctrlKey === true || e.metaKey === true)) && (!0 === e.ctrlKey || !0 === e.metaKey) || 35 <= e.keyCode && 40 >= e.keyCode || (e.shiftKey || 48 > e.keyCode || 57 < e.keyCode) && (96 > e.keyCode || 105 < e.keyCode) && e.preventDefault() });
+        })
+
+        $(function () {
+            $('.skqty,skside').on('keydown', function (e) { -1 !== $.inArray(e.keyCode, [46, 8, 9, 27, 13, 110, 190]) || (/65|67|86|88/.test(e.keyCode) && (e.ctrlKey === true || e.metaKey === true)) && (!0 === e.ctrlKey || !0 === e.metaKey) || 35 <= e.keyCode && 40 >= e.keyCode || (e.shiftKey || 48 > e.keyCode || 57 < e.keyCode) && (96 > e.keyCode || 105 < e.keyCode) && e.preventDefault() });
+        })
+        $(function () {
+            $("#StoreKeepingDate").change(function () {
+                // alert("Working");
+                if (@Context.Session.GetInt32("allowbackdate") == 1) {
+                    var StoreKeepingDate = $("#StoreKeepingDate").val();
+                    //var StoreKeepingdate = new Date($("#StoreKeepingDate").val());
+                    $.ajax({
+                        cache: false,
+                        url: '@Url.Action("GetStoreKeepingNo_Session")',
+                        type: "GET",
+                        data: { StoreKeepingDate: StoreKeepingDate },
+                        dataType: 'JSON',
+                        success: function (data) {
+                            //var result = JSON.stringify(data);
+                            //alert("result:" + result)
+                            var remark = new String(data.remark);
+                            if (remark != "null") {
+                                alert(remark);
+                                window.location.href = '@Url.Action("CreateStoreKeeping", "StoreKeeping")';
+                            }
+                            $("#StoreKeepingNO").val(data.storeKeepingNO);
+                        },
+                    });
+                    $("#loading").show();
+                    $.ajax({
+                        cache: false,
+                        url: '@Url.Action("GetGRNListAgaistDate")',
+                        type: "GET",
+                        data: { StoreKeepingDate: StoreKeepingDate },
+                        dataType: 'JSON',
+                        success: function (data) {
+                            var data = JSON.parse(data);
+                            var items = [];
+                            items.push("<option value=''>" + "-- Select --" + "</option>");
+                            for (var i = 0; i < data.length; i++) {
+                                items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                            }
+                            $("#cbogrnno").html(items.join(' '));
+                            $("#cbogrnno").selectpicker('refresh');
+                            $("#loading").hide();
+                        },
+                    });
+
+                } else {
+                    alert("StoreKeeping date must be grator or equal to previous StoreKeeping No. ,Please check your StoreKeeping date.");
+                    window.location.href = '@Url.Action("CreateStoreKeeping", "StoreKeeping")';
+                }
+            });
+
+        });
+        $(function () {
+            $("#cbogrnno").change(function () {
+                $('#WTDataTable').empty();
+                $('#SupplierName').val('');
+                $('#GRNTotalQty').val(0);
+
+                var grnid = $("#cbogrnno :selected").val();
+                var grntext = $("#cbogrnno :selected").text();
+                if (grntext == "-- Select --") {
+                    //alert(grntext);
+                    return;
+                }
+
+                $("#loading").show();
+
+                var url = '@Url.Action("CreateStoreKeeping_Partial", "StoreKeeping")';
+                $('#WTDataTable').load(url, { id: grnid }, function () {
+                    $("#loading").hide();
+                });
+                $('#cborackno,#StoreKeepingQty,#GRNChildId,#RItem_Id').val('0');
+                $('#RawMaterial').val('');
+                $('#orderdetailsItems').empty();
+            });
+        });
+
+        $(function () {
+            $("#cborackno").change(function () {
+                var rackid = $("#cborackno :selected").val();
+                $(".mainrackid").val(rackid);
+            });
+        });
+
+        $(document).ready(function () {
+            $(document).on("change", ".mainstore", function () {
+                var storeid = $(this).val();
+                console.log("Store ID selected: ", storeid);
+                var $currentTd = $(this).closest('td');
+                var $rackSelect = $currentTd.siblings().find(".mainrack");
+
+                // console.log("Current TD: ", $currentTd);
+                // console.log("Rack Select: ", $rackSelect);
+
+                $.ajax({
+                    cache: false,
+                    url: '@Url.Action("GetStoreRackList")',
+                    type: "GET",
+                    data: { storeid: storeid },
+                    dataType: 'json', // Ensure lowercase 'json'
+                    success: function (data) {
+                        console.log("Data received from server: ", data);
+                        var data = JSON.parse(data);
+                        var items = [];
+                        items.push("<option value=''>" + "-- Select --" + "</option>");
+                        for (var i = 0; i < data.length; i++) {
+                            items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                        }
+                        $rackSelect.html(items.join(' '));
+                    },
+                    error: function (xhr, status, error) {
+                        console.error("AJAX Error: ", status, error);
+                    }
+                });
+            });
+        });
+    </script>
+}
+
+<script type="text/javascript">
+    // $(function () {
+    //     $('#add').click(function () {
+    //         var rm = $(".mainrm").val();
+    //         //alert(rm);
+    //         if (rm == "") {
+    //             alert("Please select Raw Material");
+    //             return;
+    //         }
+
+    //         var mainstore = $("#cbostore :selected").val();
+    //         //alert(rmid);
+    //         if (mainstore == "") {
+    //             alert("Please select Store");
+    //             $('#cbostore').focus().select();
+    //             return;
+    //         }
+
+    //         var mainrackid = $("#cborackno :selected").val();
+    //         //alert(rackid);
+    //         if (mainrackid == "") {
+    //             alert("Please select Rack No.");
+    //             $('#cborackno').focus().select();
+    //             return;
+    //         }
+
+    //         var mainskqty = parseFloat($('.mainskqty').val());
+    //         if (mainskqty <= 0) {
+    //             alert("Please check Store Keeping Qty");
+    //             $('.mainskqty').focus().select();
+    //             return;
+    //         }
+
+    //         var mainritemid = $(".mainritemid").val();
+    //         //alert(rmid);
+    //         if (mainritemid == "") {
+    //             alert("Please select Raw Material");
+    //             return;
+    //         }
+
+    //         var maingrnchildid = $(".maingrnchildid").val();
+    //         //alert(maingrnchild);
+    //         if (maingrnchildid == "") {
+    //             alert("Please select Raw Material");
+    //             return;
+    //         }
+
+    //         var rackid = 0;
+    //         var ritemid = 0;
+    //         var pono = 0;
+    //         var rm_status = 0;
+    //         var mainpono = $('.mainpono').val();
+    //         $('#orderdetailsItems tr').each(function (index, ele) {
+    //             ritemid = parseInt($(this).find('.ritemid').val());
+    //             pono = $(this).find('.pono').val();
+    //             rackid = parseInt($(this).find('.rackid').val());
+
+    //             if (mainritemid == ritemid && mainrackid == rackid && mainpono == pono) {
+    //                 rm_status = 1;
+    //             }
+    //         });
+    //         if (rm_status == 1) {
+    //             alert("Raw material already placed on selected rack against selected PO, Please check.");
+    //             return;
+    //         }
+
+    //         var balqty = 0;
+    //         var balside = 0;
+    //         $('#WTDataTable table tbody tr').each(function (index, ele) {
+    //             var ritemid = parseInt($(this).find('.ritemid').text());
+    //             var pono = $(this).find('.pono').text();
+    //             if (mainritemid == ritemid && mainpono == pono) {
+    //                 balqty = parseFloat($(this).find('.balqty').text());
+    //                 balside = parseFloat($(this).find('.balside').text());
+    //             }
+    //         });
+
+    //         var totqty = 0.0;
+    //         var totside = 0.0;
+    //         $('#orderdetailsItems tr').each(function (index, ele) {
+    //             ritemid = parseInt($(this).find('.ritemid').val());
+    //             pono = $(this).find('.pono').val();
+    //             if (mainritemid == ritemid && mainpono == pono) {
+    //                 totqty += parseFloat($(this).find('.skqty').val());
+    //                 totside += parseFloat($(this).find('.skside').val());
+    //             }
+    //         });
+    //         var mainskqty = parseFloat($('.mainskqty').val());
+    //         totqty += mainskqty;
+    //         var mainskside = parseFloat($('.mainskside').val());
+    //         totside += mainskside;
+
+    //         if (totqty > balqty) {
+    //             alert("Please check Raw Material Bal Qty. ");
+    //             return;
+    //         }
+    //         if (totside > balside) {
+    //             alert("Please check Raw Material Bal Side Qty. ");
+    //             return;
+    //         }
+
+    //         var $newRow = $('#mainrow').clone().removeAttr('id');
+
+    //         $('#add', $newRow).addClass('remove').val('Remove').removeClass('btn-success').addClass('btn-danger');
+    //         $('.maincode', $newRow).addClass('code').removeClass('maincode');
+    //         $('.mainrm', $newRow).addClass('rm').removeClass('mainrm');
+    //         $('.mainpono', $newRow).addClass('pono').removeClass('mainpono');
+    //         $('.mainstore', $newRow).replaceWith($('#cbostore :Selected ').text()).addClass('');
+    //         $('.mainrack', $newRow).replaceWith($('#cborackno :Selected ').text()).addClass('');
+
+    //         $('.mainskqty', $newRow).addClass('skqty').removeClass('mainskqty').attr("disabled", "true");
+    //         $('.mainskside', $newRow).addClass('skside').removeClass('mainskside').attr("disabled", "true");
+
+    //         $('.maingrnchildid', $newRow).addClass('grnchildid').removeClass('maingrnchildid');
+    //         $('.mainritemid', $newRow).addClass('ritemid').removeClass('mainritemid');
+    //         $('.mainrackid', $newRow).addClass('rackid').removeClass('mainrackid');
+    //         $('.mainlotno', $newRow).addClass('lotno').removeClass('mainlotno');
+    //         $('.mainsupplierid', $newRow).addClass('supplierid').removeClass('mainsupplierid');
+
+    //         //remove id attribute from new clone row
+    //         $('#cborackno,#add,#RawMaterial,#RackId', $newRow).removeAttr('id');
+
+    //         //append clone row
+    //         $('#orderdetailsItems').append($newRow);
+    //         $('.mainskqty,.mainskside').val('0');
+    //         UpdateUnSavedQty();
+    //     });
+
+
+    //     function UpdateUnSavedQty() {
+
+    //         var totqty = 0.0;
+    //         var totside = 0.0;
+    //         var ritemid = 0;
+    //         var pono = "";
+
+    //         var mainritemid = 0;
+    //         var mainpono = "";
+    //         $('#WTDataTable table tbody tr').each(function (index, ele) {
+    //             mainritemid = parseInt($(this).find('.ritemid').text());
+    //             mainpono = $(this).find('.pono').text();
+
+    //             totqty = 0.0;
+    //             totside = 0.0;
+    //             $('#orderdetailsItems tr').each(function (index, ele) {
+    //                 ritemid = parseInt($(this).find('.ritemid').val());
+    //                 pono = $(this).find('.pono').val();
+    //                 if (mainritemid == ritemid && mainpono == pono) {
+    //                     totqty += parseFloat($(this).find('.skqty').val());
+    //                     totside += parseFloat($(this).find('.skside').val());
+    //                 }
+    //             });
+
+    //             $(this).find('.unsavedqty').text(totqty);
+    //             $(this).find('.unsavedside').text(totside);
+    //         });
+    //     }
+
+    //     //remove button click event
+    //     $('#orderdetailsItems').on('click', '.remove', function () {
+    //         var old = $(this);
+    //         $("#dialog-confirm").dialog({
+    //             resizable: false,
+    //             height: "auto",
+    //             width: 400,
+    //             modal: true,
+    //             buttons: {
+    //                 "Yes": function () {
+    //                     $(this).dialog("close");
+    //                     old.parents('tr').remove();
+    //                     UpdateUnSavedQty();
+    //                 },
+    //                 Cancel: function () {
+    //                     $(this).dialog("close");
+    //                 }
+    //             }
+    //         });
+    //     });
+    // });
+
+    $(function () {
+        $('#submit').click(function () {
+            //alert("save");
+
+            //if (new Date($('#StoreKeepingDate').val()) > new Date()) {
+            //    alert("StoreKeeping date can't be greater than today.");
+            //    $('#StoreKeepingDate').focus();
+            //    return;
+            //}
+
+            var isAllValid = true;
+
+            var GrnId = $("#cbogrnno :selected").val();
+            //alert("GrnId :"+GrnId);
+            if (GrnId == "") {
+                alert("Please select GRN No.");
+                return;
+            }
+
+            //var SupplierId = parseInt($('#SupplierId').val());
+            //if (isNaN(SupplierId) || SupplierId == 0) {
+            //    alert("Something went wrong, please refresh form, and check that after GRN selection, supplier has been show.");
+            //    return;
+            //}
+
+            var skBY = $("#StoreKeepingBY").val();
+            //alert("skBY" + skBY);
+            if (skBY == "") {
+                alert("Please Enter the StoreKeeping BY");
+                return;
+            }
+
+            var list = [];
+            var count = 0;
+            var rackstatus = 0;
+            var qtystatus = 0;
+            $('#WTDataTable tbody tr.childdata').each(function (index, ele) {
+                var rackid = parseInt($('.mainrack :selected', this).val());
+                if (isNaN(rackid) || rackid == 0) {
+                    rackstatus=1;
+                }
+                var skqty = parseFloat($('.skqty', this).val());
+                if (isNaN(skqty) || skqty == 0) {
+                    qtystatus = 1;
+                }
+
+                var childdata = {
+                    StoreKeepingChildID: parseInt($('.storekeepingchildid', this).text()),
+                    StoreKeepingID: parseInt($('.storekeepingid', this).text()),
+                    GRNChildID: parseInt($('.grnchildid', this).text()),
+                    RitemID: parseInt($('.ritemid', this).text()),
+                    RackID: parseInt($('.mainrack :selected', this).val()) > 0 ? parseInt($('.mainrack :selected', this).val()) : 0,
+                    StoreKeepingQty: parseFloat($('.skqty', this).val()) > 0 ? parseFloat($('.skqty', this).val()) : 0,
+                    Side: parseFloat($('.grnside', this).val()) > 0 ? parseFloat($('.grnside', this).val()) : 0,
+                    SupplierID: parseInt($('.supplierid', this).text()),
+                    LotNo: $('.lotno', this).text(),
+                    Rate: parseFloat($('.rate', this).text()),
+                    RMCategoryId: parseInt($('.rmcategoryid', this).text()),
+                }
+                count++;
+                list.push(childdata);
+                // }
+
+            })
+            var re = JSON.stringify(list);
+            console.log(re);
+            // return;
+            if (count == 0) {
+                alert("Nothing to save.");
+                return;
+            }
+            if (rackstatus == 1) {
+                alert("Please check Rack.");
+                return;
+            }
+            if (qtystatus == 1) {
+                alert("Please check StoreKeeping Qty.");
+                return;
+            }
+            if (isAllValid) {
+                var masterdata = {
+                    EditMode: parseInt($('#EditMode').val()),
+                    StoreKeepingID: parseInt($('#StoreKeepingID').val()),
+                    GRNID: parseInt($('#cbogrnno :selected').val()),
+                    StoreKeepingNO: $('#StoreKeepingNO').val(),
+                    StoreKeepingDate: $('#StoreKeepingDate').val(),
+                    StoreKeepingBY: $("#StoreKeepingBY").val(),
+                    Remark: $("#Remark").val(),
+                    StoreKeepingSerial: parseInt($('#StoreKeepingSerial').val()),
+                    ReadForReserve: 0,
+                    StoreKeepingChildModel: list
+                }
+                //alert(masterdata);
+                var result = JSON.stringify(masterdata);
+                console.log(result);
+                // alert(result);
+                //return;
+                $(this).val('Please wait...');
+                $.ajax({
+                    type: 'POST',
+                    url: '@Url.Action("SaveStoreKeeping")',
+                    data: JSON.stringify(masterdata),
+                    contentType: 'application/json',
+                    success: function (data) {
+                        if (data.status == 200) {
+                            alert(data.message);
+                            //var printurl = '' + 'GRN/GRN/GRNPrint/?id=' + data.docId;
+                            //// console.log(printurl);
+                            //window.open(printurl);
+                            window.location.href = '@Url.Action("CreateStoreKeeping", "StoreKeeping")';
+                        }
+                        else {
+                            alert(data.message);
+                        }
+                        $('#submit').val('Save');
+                    },
+                    error: function (error) {
+                        console.log(error);
+                        $('#submit').val('Save');
+                    }
+                });
+            }
+        });
+    });
+
+</script>
+
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+    });
+</script>
+
+<div class="clear"></div>
+<div class="container containerheight">
+    <div class="row clearleft-custom flow-offset-1">
+        <div class="col-xs-12 col-sm-6 col-lg-4">
+            <div class="thumbnail thumbnail-mod-1">
+                <div class="form">
+                    <div>
+                        @Html.HiddenFor(a => a.StoreKeepingID)
+                        @Html.HiddenFor(a => a.EditMode)
+                        @Html.HiddenFor(a => a.StoreKeepingSerial)
+                    </div>
+                    <p class="contact">
+                        @Html.LabelFor(a => a.StoreKeepingNO)
+                    </p>
+                    @Html.TextBoxFor(a => a.StoreKeepingNO, new { @disabled = "true" })
+
+                    <p class="contact">
+                        @Html.LabelFor(a => a.StoreKeepingDate)
+                    </p>
+                    @Html.TextBoxFor(a => a.StoreKeepingDate, "{0:yyyy-MM-dd}", new { @type = "date" })
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xs-12 col-sm-6 col-lg-4">
+            <div class="thumbnail thumbnail-mod-1">
+                <div class="form">
+                    <p class="contact">
+                        @Html.LabelFor(a => a.GRNID)
+                    </p>
+                    @Html.DropDownListFor(a => a.GRNID, new SelectList(Model.GRNNoList, "Value", "Text", Model.GRNID), "-- Select --", new { @required = "true", id = "cbogrnno", @class = "selectpicker show-tick" })
+                    <p class="contact">
+                        <label>GRN Type</label>
+                    </p>
+                    @Html.TextBoxFor(x => x.GRNType, new { @disabled = "true" })
+                    <p class="contact">
+                        <label>Receive Branch</label>
+                    </p>
+                    @Html.TextBoxFor(x => x.ReceiveBranch, new { @disabled = "true" })
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xs-12 col-sm-6 col-lg-4">
+            <div class="thumbnail thumbnail-mod-1">
+                <div class="form">
+                    <p class="contact">@Html.LabelFor(a => a.StoreKeepingBY)</p>
+                    @Html.TextBoxFor(a => a.StoreKeepingBY, new { })
+
+                    <p class="contact">
+                        @Html.LabelFor(a => a.Remark)
+                    </p>
+                    @Html.TextAreaFor(a => a.Remark, new { @rows = "2" })
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="WTDataTable" class="form"></div>
+
+@* <div class="form">
+    <div class="details">
+        <table class="table table-responsive">
+            <tr>
+                <td class="selectwidth tableheading">PONO/JWNO</td>
+                <td class="selectwidth tableheading">Code</td>
+                <td class="selectwidth tableheading">Raw Material</td>
+                <td class="selectwidth tableheading">Store</td>
+                <td class="selectwidth tableheading">Rack No.</td>
+                <td class="unitwidth tableheading">Qty(FUnit)</td>
+                <td class="unitwidth tableheading">Qty(Side/Roll)</td>
+                <td class="ratewidth">&nbsp;</td>
+            </tr>
+
+            <tr class="mycontainer" id="mainrow">
+                <td class="selectwidth">
+                    @Html.TextBoxFor(a => a.PONO, new { @disabled = "true", @class = "mainpono selectwidth" })
+                </td>
+
+                <td class="selectwidth">
+                    @Html.TextAreaFor(a => a.Code, new { @disabled = "true", @class = "maincode largeinputwidth" })
+                </td>
+
+                <td class="selectwidth">
+                    @Html.TextAreaFor(a => a.RawMaterial, new { @disabled = "true", @class = "mainrm largeinputwidth" })
+                </td>
+
+                <td class="selectwidth">
+                    @Html.DropDownListFor(a => a.StoreId, new SelectList(Model.StoreList, "Value", "Text", Model.StoreId), "-- Select --", new { id = "cbostore", @class = "mainstore largeinputwidth selectpicker show-tick" })
+                </td>
+
+                <td class="selectwidth">
+                    @Html.DropDownListFor(a => a.RackID, new SelectList(Model.RackNoList, "Value", "Text", Model.RackID), "-- Select --", new { id = "cborackno", @class = "mainrack largeinputwidth selectpicker show-tick" })
+                </td>
+
+                <td class="unitwidth">
+                    @Html.TextBoxFor(a => a.StoreKeepingQty, new { @class = "mainskqty ratewidth rightalign", maxlength = "9" })
+                </td>
+                <td class="unitwidth">
+                    @Html.TextBoxFor(a => a.StoreKeepingSide, new { @class = "mainskside ratewidth rightalign", maxlength = "9" })
+                </td>
+
+                <td class="ratewidth">
+                    @Html.HiddenFor(a => a.GRNChildID, new { @class = "maingrnchildid" })
+                    @Html.HiddenFor(a => a.RItem_Id, new { @class = "mainritemid" })
+                    @Html.HiddenFor(a => a.RackID, new { @class = "mainrackid" })
+                    @Html.HiddenFor(a => a.LotNo, new { @class = "mainlotno" })
+                    @Html.HiddenFor(a => a.SupplierID, new { @class = "mainsupplierid" })
+                    <input type="button" id="add" value="Add" style="width:80px" class="btn btn-success" />
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <div id="orderItems">
+        <table class="table table-responsive" id="orderdetailsItems">
+            <thead>
+            </thead>
+            <tbody></tbody>
+        </table>
+        <span id="orderItemError" style="color:red"></span>
+    </div>
+</div> *@
+
+<input id="submit" type="submit" value="Save" class="button" />
+
+<div id="dialog-confirm" title="Remove Confirmation" style="display:none;">
+    <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;"></span>This Row will be Remove. Are you sure?</p>
+</div>
+

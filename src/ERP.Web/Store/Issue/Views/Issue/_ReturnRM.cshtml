@@ -1,0 +1,18 @@
+﻿
+@model List<ERP.Domain.Entities.ViewRetRMList>
+@*@(Html
+        .Grid(Model)
+        .Build(columns =>
+        {
+            columns.Add(model => $"<a href='../../{model.Title}' target='_blank' ><img src=" + @Url.Content("~/" + model.Title) + " width='20' height='20' ></a>").Encoded(false);
+            columns.Add(model => model.Code).Titled("Code.");
+            columns.Add(model => model.SubCategoryName + ">" + model.Full_Name).Titled("Raw Material").Css("rm");
+            columns.Add(model => model.ReturnQty).Titled("ReturnQty").Css("rqty").Formatted("{0:0.0000}");
+            columns.Add(model => model.Unit).Titled("Unit").Css("cunit");
+            columns.Add(model => model.CurrentStock).Titled("RMStock").Formatted("{0:0.0000}");
+            columns.Add(model => model.RMRemark).Titled("Remark").Css("");
+            columns.Add(model => $"<a href='javascript:void(0);' >Recv</a>").Css("issue").Encoded(false);
+            columns.Add(model => model.RitemId).Titled("").Css("hidden ritemid");
+        })
+        .Css("table-hover")
+)*@

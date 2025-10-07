@@ -1,0 +1,73 @@
+﻿@model List<ERP.Web.Areas.GRN.Models.GRNModel>
+
+<script type="text/javascript">
+
+</script>
+
+<div class="form">
+
+    @*<div class="details">*@
+    <table class="table table-responsive rmtable">
+        @if (Model != null)
+            {
+            <thead>
+                <tr class="tableheading">
+                    <td class="">Stock Transfer NO</td>
+                    @*<td class="selectwidth tableheading">&nbsp;</td>*@
+                    <td class="" style="width:200px;">Raw Material</td>
+                    <td class="" style="width:100px;">Supplier</td>
+                    <td class="" style="width:100px;">LotNo</td>
+                    @*<td class="selectwidth tableheading">&nbsp;</td>*@
+                    <td class="">STI Qty.</td>
+                    @*<td class="selectwidth tableheading">&nbsp;</td>*@
+                    <td class="">GRN Qty</td>
+                    @*<td class="selectwidth tableheading">&nbsp;</td>*@
+                    <td class="">Rate</td>
+                    <td class="">Amount</td>
+                    <td class="">&nbsp;</td>
+
+                </tr>
+            </thead>
+
+
+            @Html.HiddenFor(m => m[0].BranchId, new { @class = "branchid" })
+            @for (int i = 0; i < Model.Count; i++)
+                {
+
+                <tr>
+                    <td class="stino td-nowrap" style="width:200px;">@Html.DisplayTextFor(m => m[i].STINO)</td>
+                    <td class="" >@Html.DisplayTextFor(m => m[i].RMName)</td>
+                    <td class="">@Html.DisplayTextFor(m => m[i].SupplierName)</td>
+                    <td class="">@Html.DisplayTextFor(m => m[i].LotNo)</td>
+                    <td class="purpletext">@Html.DisplayTextFor(m => m[i].STIQtyWithUnit)</td>
+                    @*<td class="selectwidth greentext">@Html.DisplayTextFor(m => m[i].ReceivedGRNQtyWithUnit)</td>
+                        <td class="selectwidth redtext">@Html.DisplayTextFor(m => m[i].BalanceWithUnit)</td>*@
+
+                    <td class="">@Html.TextBoxFor(m => m[i].GRNQty, "{0:0.000}", new { @class = "grnqty ratewidth rightalign" }) </td>
+                    @*<td class="ratewidth odd">Rate/@Html.DisplayTextFor(m => m[i].SuppUnit)</td>*@
+                    <td class="">@Html.TextBoxFor(m => m[i].Rate, "{0:0.000}", new { @class = "rate ratewidth rightalign" })</td>
+                    @*<td class="ratewidth">@Html.LabelFor(m => m[i].Amount)</td>*@
+                    <td class="">@Html.TextBoxFor(m => m[i].Amount, "{0:0.000}", new { @class = "amount ratewidth rightalign", @disabled = "true" }) </td>
+
+
+                    @Html.HiddenFor(m => m[i].STIChildID, new { @class = "stichildid" })
+                    @Html.HiddenFor(m => m[i].RItem_Id, new { @class = "ritemid" })
+                    @Html.HiddenFor(m => m[i].Balance, new { @class = "balance" })
+
+                    @Html.HiddenFor(m => m[i].HSNCode, new { @class = "hsncode" })
+                    @Html.HiddenFor(m => m[i].TaxId, new { @class = "taxid" })
+                    @Html.HiddenFor(m => m[i].CGSTPer, new { @class = "cgstper" })
+                    @Html.HiddenFor(m => m[i].SGSTPer, new { @class = "sgstper" })
+                    @Html.HiddenFor(m => m[i].IGSTPer, new { @class = "igstper" })
+                    @Html.HiddenFor(m => m[i].SupplierID, new { @class = "supplierid" })
+                </tr>
+            }
+        }
+    </table>
+
+
+
+
+    @*</div>*@
+</div>
+

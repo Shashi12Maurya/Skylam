@@ -1,0 +1,254 @@
+﻿@using Microsoft.AspNetCore.Http;
+@using ERP.Domain.Entities;
+@model IEnumerable<ViewPOApprovalList>
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "PO List For Approval";
+    string ReportServiceUrl = @Context.Session.GetString("crurl");
+    int rowNumber = 1;
+}
+
+<table id="WTDataTable" class="table table-striped table-bordered dt-responsive nowrap" width="100%" cellspacing="0">
+    <thead>
+        <tr>
+            <th>S.No.</th>@* 
+            <th>&nbsp;</th> *@
+            <th>Branch</th>
+            <th>Supplier Name</th>
+            <th>POType</th>
+            <th>PO No</th>
+            <th>PO Date</th>
+            <th>DL Date</th>
+           @*  <th>Code</th>
+            <th>Raw Material</th>
+            <th>Qty</th>
+            <th>Unit</th>
+            <th>Rate</th>
+            <th>Amount</th> *@
+            <th class="td-nowrap">User</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var onerow in Model)
+        {
+            <tr>
+                <td>@(rowNumber++)</td>
+
+@*                 @if (@Context.Session.GetInt32("usertypeid") == 1)
+                {
+                    <td><a href="#" onclick="showJqueryDialogForApproved(@onerow.Poid);">Pendding</a></td>
+                }
+                else
+                {
+                    <td>Pendding</td>
+                } 
+                <td><a href="#" onclick="showJqueryDialogForApproved(@onerow.Poid);">Pendding</a></td>*@
+                <td>@onerow.BranchCode</td>
+                <td>@onerow.SupplierName</td>
+                <td class="td-nowrap">@onerow.POTypeName</td>
+              @*   <td class="td-nowrap">@onerow.PONO</td> *@
+                <td class="td-nowrap">
+                    <a href="#" onclick="podetails(@onerow.POID)" title="PO Details">
+                        @onerow.PONO
+                    </a>
+                </td>
+
+              <td class="td-nowrap">@onerow.PODate.ToString("dd/MMM/yyyy")</td>
+                <td class="td-nowrap">@onerow.DLDate.ToString("dd/MMM/yyyy")</td>
+               
+                @* <td>@onerow.Code</td>
+                <td>@onerow.Full_Name</td>
+                <td class="rightalign">@onerow.Qty.ToString("0.000")</td>
+                <td>@onerow.Unit</td>
+                <td class="rightalign">@onerow.Rate.ToString("0.000")</td>
+                <td class="rightalign">@onerow.Amount.ToString("0.000")</td>
+                 *@
+                <td class="">
+                    @onerow.UserName &nbsp;&nbsp; @onerow.NewDate.ToString("dd-MMM-yyyy HH:mm")
+                </td>
+
+
+
+            </tr>
+        }
+    </tbody>
+</table>
+
+<script type="text/javascript">
+    // function showJqueryDialogForApproved(id) {
+
+    //     $.ajax({
+    //         cache: false,
+    //         url: '@Url.Action("PutApprovedStatus")',
+    //         type: "GET",
+    //         data: { poid: id },
+    //         dataType: 'JSON',
+    //         success: function (data) {
+    //             window.location.reload();
+    //         },
+    //     });
+
+    // }
+
+
+
+    // function podetails(poid) {
+    //  //   alert(poid);
+    //     var url = '@Url.Action("PODetails", "PO")';
+    //     $("#podetails").dialog({
+    //         title: 'PO(Details)',
+    //         autoOpen: false,
+    //         top: 200,
+    //         //position: top,
+    //         resizable: false,
+    //         height: 450,
+    //         width: 1000,
+    //         show: { effect: 'drop', direction: "up" },
+    //         modal: true,
+    //         draggable: true,
+    //         open: function (event, ui) {
+    //             $(this).load(url, { id: poid });
+    //         },
+    //         close: function (event, ui) {
+    //             $(this).dialog('close');
+    //         }
+    //     });
+    //     $("#podetails").dialog('open');
+    //     return false;
+    // };
+            function podetails(poid) {
+        var printurl = '@ReportServiceUrl' + "PO/PO/POPrintNew/?poid=" + poid + "&isphotoprint=0";
+
+        $("#podetails").dialog({
+            title: 'PO (Print & Action)',
+            autoOpen: false,
+            resizable: false,
+            height: 550,
+            width: 1000,
+            modal: true,
+            draggable: true,
+            open: function () {
+                $("#podetails").html(`
+                    <div style="display:flex; flex-direction:column; gap:15px; height:100%;">
+
+                        <!-- Print iframe -->
+                        <div style="flex:1; overflow:hidden; border-bottom:1px solid #ccc;">
+                            <iframe src="${printurl}" width="100%" height="100%" style="border:none;"></iframe>
+                        </div>
+
+                        <!-- Buttons section -->
+                        <div style="text-align:center; padding:10px;">
+                            <button type="button" class="btn btn-success"
+                                onclick="showJqueryDialogForApproved(${poid})">
+                                <i class="fa fa-check"></i> Approved
+                            </button>
+
+                            <button type="button" class="btn btn-danger"
+                                onclick="showJqueryDialogForReject(${poid})">
+                                <i class="fa fa-times"></i> Reject
+                            </button>
+
+                            <a href="@Url.Action("EditPo", "PO")?id=${poid}"
+                               target="_blank" title="Edit PO">
+                                <img src="@Url.Content("~/images/edit.png")"
+                                     alt="Edit" style="width:33px; height:29px;" />
+                            </a>
+                        </div>
+                    </div>
+                `);
+            },
+            close: function () {
+                $("#podetails").html(""); // clear on close
+            }
+        });
+
+        $("#podetails").dialog('open');
+        return false;
+    }
+
+</script>
+<div id="dialog-confirm" title="Approve Confirmation" style="display:none;">
+    <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;"></span>Are you sure? You want to approve this PO.</p>
+</div>
+<div id="crdiv" style="display:none;">
+    </div>
+<div id="podetails"></div>
+
+<div id="dialog-confirm" title="Confirmation" style="display:none;">
+    <p>Are you sure you want to approve this PO?</p>
+</div>
+<div id="dialog-reject" title="Confirmation" style="display:none;">
+    <p style="color:red">
+        Are you sure you want to reject this PO?<br />
+        Once rejected, you will not be able to take any further action on this PO.
+    </p>
+</div>
+
+<script type="text/javascript">
+        function showJqueryDialogForReject(poid) {
+        $("#dialog-reject").dialog({
+            resizable: false,
+            height: "auto",
+            width: 450,
+            modal: true,
+            buttons: {
+                "Yes": function () {
+                    $(this).dialog("close");
+
+                    $.ajax({
+                        cache: false,
+                        url: '@Url.Action("PutRejectStatus")', // 🔔 Isko apne controller action se match karna
+                        type: "GET",
+                        data: { poid: poid },
+                        dataType: 'JSON',
+                        success: function (data) {
+                            alert("PO has been rejected successfully. No further actions can be performed.");
+                            window.location.reload();
+                        },
+                        error: function () {
+                            alert("Something went wrong while rejecting the PO.");
+                        }
+                    });
+                },
+                "Cancel": function () {
+                    $(this).dialog("close");
+                }
+            }
+        });
+    }
+
+
+    function showJqueryDialogForApproved(poid) {
+      //  alert(poid);
+        $("#dialog-confirm").dialog({
+            resizable: false,
+            height: "auto",
+            width: 400,
+            modal: true,
+            buttons: {
+                "Yes": function () {
+                    $(this).dialog("close");
+
+
+                    $.ajax({
+                        cache: false,
+                        url: '@Url.Action("PutApprovedStatus")',
+                        type: "GET",
+                        data: { poid: poid },
+                        dataType: 'JSON',
+                        success: function (data) {
+                            window.location.reload();
+                        },
+                        error: function () {
+                            alert("Something went wrong while approving the GRN.");
+                        }
+                    });
+                },
+                "No": function () {
+                    $(this).dialog("close");
+                }
+            }
+        });
+    }
+
+</script>

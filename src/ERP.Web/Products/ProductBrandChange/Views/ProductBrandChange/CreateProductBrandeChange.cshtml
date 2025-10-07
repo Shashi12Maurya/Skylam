@@ -1,0 +1,137 @@
+﻿@model ERP.Web.Areas.Models.ProductBrandChangeModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Product Brand Change";
+}
+
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+
+<div id="message-area"></div>
+
+@section Scripts {
+    <script type="text/javascript">
+        prevententertosubmit();
+    </script>
+}
+
+<script type="text/javascript">
+    function ShowSuccess(data) {
+        $(".container").find("input:text").val('');
+        $(".container").find("textarea").val('');
+        alert(data);
+        window.location.href = "../../ProductBrandChange/ProductBrandChange/CreateProductBrandeChange";
+    }
+
+    function ShowFailure(data) {
+        alert("Already Exists");
+    }
+
+    function handleProductIdChange() {
+        let FitemId = parseInt($("#cbo_product :selected").val());
+        let GradeCode = $("#cbo_grade").val();
+
+        // Check if both values are valid
+        if (isNaN(FitemId) || FitemId <= 0 || !GradeCode) {
+            $("#cbo_stock").val('');
+            return;
+        }
+       
+
+        $.ajax({
+            cache: false,
+            url: '@Url.Action("ProductBrandChangeDetails", "ProductBrandChange")',
+            type: "GET",
+            data: { FitemId: FitemId, GradeCode: GradeCode },
+            dataType: 'JSON',
+            success: function (data) {
+                if (data) {
+                    $("#cbo_stock").val(data.currentStock);
+                    validateNumberOfSheet();
+                } else {
+                    $("#cbo_stock").val(0);
+                }
+            },
+            
+        });
+    }
+
+    function validateNumberOfSheet() {
+        let currentStock = parseInt($("#cbo_stock").val());
+        let numberOfSheet = parseInt($("#NumberOfSheet").val()) || 0;
+
+        if (isNaN(currentStock) || currentStock < 0) {
+            alert("Current stock must be a valid number.");
+            return;
+        }
+
+        if (numberOfSheet > currentStock) {
+            alert("Number of sheets must be less than or equal to current stock.");
+            $("#NumberOfSheet").val('');
+        } else if (currentStock === 0 && numberOfSheet > 0) {
+            alert("Cannot request sheets when current stock is zero.");
+            $("#NumberOfSheet").val('');
+        }
+    }
+
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+
+        $("#cbo_product, #cbo_grade").change(handleProductIdChange);
+        $("#NumberOfSheet").on('input', validateNumberOfSheet);
+    });
+</script>
+
+
+<form asp-controller="ProductBrandChange" asp-action="CreateProductBrandeChange" data-ajax="true" data-ajax-success="ShowSuccess" data-ajax-failure="ShowFailure" data-ajax-method="POST">
+    @Html.ValidationSummary(true)
+
+    <div class="clear"></div>
+    <div class="container containerheight">
+        <div class="row clearleft-custom flow-offset-1">
+            <div class="col-xs-12 col-sm-6 col-lg-4">
+                <div class="thumbnail thumbnail-mod-1">
+                    <div class="form">
+                        <div>
+                            <h2>Product Brand Change</h2>
+                            @Html.HiddenFor(a => a.ProductBrandChangeId)
+                            @Html.HiddenFor(a => a.QRCode)
+                        </div>
+
+                        <p class="contact">
+                            @Html.LabelFor(a => a.FromProductId)
+                        </p>
+                        @Html.DropDownListFor(a => a.FromProductId, new SelectList(Model.ProductList, "Value", "Text", Model.FromProductId), "-- Select --", new { id = "cbo_product", @required = "true", @class = "selectpicker show-tick " })
+                        <p class="contact">
+                            @Html.LabelFor(a => a.GradeCode)
+                        </p>
+                        @Html.DropDownListFor(a => a.GradeCode, new SelectList(Model.GradeCodeList, "Value", "Text", Model.GradeCode), "-- Select --", new { id = "cbo_grade", @required = "true", @class = "selectpicker show-tick " })
+
+                        <p class="contact">
+                            @Html.LabelFor(a => a.CurrentStock)
+                        </p>
+                        @Html.TextBoxFor(a => a.CurrentStock, new { id = "cbo_stock", autocomplete = "off", @readonly = "true" })
+
+                        <p class="contact">
+                            @Html.LabelFor(a => a.ToProductId)
+                        </p>
+                        @Html.DropDownListFor(a => a.ToProductId, new SelectList(Model.ProductBrandList, "Value", "Text", Model.ToProductId), "-- Select --", new { id = "cbo_to_product", @required = "true", @class = "selectpicker show-tick " })
+
+                        <p class="contact">
+                            <label>No. Of Sheet</label>
+                        </p>
+                        @Html.TextBoxFor(a => a.NumberOfSheet, new { @id = "NumberOfSheet", @required = "true", autocomplete = "off" })
+
+                        <p class="contact">
+                            <label>&nbsp;</label>
+                        </p>
+                        <input id="Submit1" type="submit" value="Save" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>

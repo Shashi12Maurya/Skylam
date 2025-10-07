@@ -1,0 +1,84 @@
+﻿@using ERP.Domain.Entities;
+@using Microsoft.AspNetCore.Http;
+@model IEnumerable<ViewPackingMaster>
+@{ 
+    int rowNumber = 1;
+    string ReportServiceUrl = @Context.Session.GetString("crurl");
+}
+<table id="WTDataTable" class="table table-striped table-bordered dt-responsive nowrap" width="100%" cellspacing="0">
+    <thead>
+        <tr>
+            <th>S.No.</th>
+            <th>Edit</th>
+            <th>Packing</th>
+            <th>Slip</th>
+            <th>Excel</th>
+            <th>Packing No</th>
+            <th>Date</th>
+            <th>Buyer</th>
+            <th>Total Carton</th>
+            <th>Total Packing Qty</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var onerow in Model)
+        {
+            var slipprint = @ReportServiceUrl + "Packing/Packing/PackingSlipPrint/" + onerow.PackingID;
+            var packingprint = @ReportServiceUrl + "Packing/Packing/ProductionPackingPrint/" + onerow.PackingID;
+            <tr>
+                <td>@(rowNumber++)</td>
+                <td><a href="@Url.Action("EditPacking", "Packing", new { id = onerow.PackingID })"> <img src="@Url.Content("~/images/edit.png") " title='Edit Packing'></a></td>
+                <td class="edit_del_width"><a href="@packingprint" target="_blank"> <img src="@Url.Content("~/images/print.png") " title='Production Packing Print'></a></td>
+                <td class="edit_del_width"><a href="@slipprint" target="_blank"> <img src="@Url.Content("~/images/print.png") " title='Packing Slip'></a></td>
+               @* <td><a href="@Url.Action("ProductionPackingPrint", "Packing", new { id = onerow.PackingID })"> <img src="@Url.Content("~/images/print.png")" title='Production Packing Print'></a></td>*@
+                <td><a href="@Url.Action("PackingListForExcel", "Packing", new { id = onerow.PackingID })" target="_blank"> <img src="@Url.Content("~/images/excel.png")" title='Open Page For Excel'></a></td>
+                <td> @onerow.PackingNo</td>
+                <td>@onerow.PackingDate.ToString("dd/MMM/yyyy")</td>
+                <td> @onerow.BuyerName</td>
+                <td class="rightalign"> @onerow.TotalCarton</td>
+                <td class="rightalign"> @onerow.TotalPackingQty</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<div id="dialog-confirm" title="Delete Confirmation" style="display:none;">
+    <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;  "></span>This items will be permanently deleted and cannot be recovered. Are you sure?</p>
+</div>
+
+<div id="dialog-confirm-cancel" title="Cancel Confirmation" style="display:none;">
+    <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;"></span>WorkPlan will be Cancel. Are you sure?</p>
+</div>
+
+<script type="text/javascript">
+    function showJqueryDialog(id) {
+        $("#dialog-confirm").dialog({
+            resizable: false,
+            height: "auto",
+            width: 400,
+            modal: true,
+            buttons: {
+                "Yes": function () {
+
+                    $.ajax({
+                        cache: false,
+                        url: '@Url.Action("DeletePacking")',
+                        type: "GET",
+                        data: { packingid: id },
+                        dataType: 'JSON',
+                        success: function (data) {
+                        },
+                    });
+
+                    $(this).dialog("close");
+                    //ShowSuccess("Delete Sucessfully.");
+                    window.location.href = '@Url.Action("PackingList", "Packing")';
+                },
+                Cancel: function () {
+                    $(this).dialog("close");
+                }
+            }
+        });
+    }
+</script>
+

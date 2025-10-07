@@ -1,0 +1,69 @@
+﻿@using ERP.Domain.Entities;
+@model IEnumerable<ViewRMPriceSheet>
+@{
+    long ritemid = 0; //Model.FirstOrDefault().RItem_Id;
+    int count = 0;
+    string color = "";
+}
+
+@if (Model != null)
+{
+    <table class="table maintable">
+        <thead>
+            <tr class="tableheading">
+                <td>S.No</td>
+                <td>Category</td>
+                <td>SubCategory</td>
+                <td class="noExl">Photo</td>
+                <td>Code</td>
+                <td>Name</td>
+                @*<td>Discription</td>*@
+                <td>Supplier</td>
+                <td>Price</td>
+                <td>Supplier Unit</td>
+                <td>Purchase Unit</td>
+            </tr>
+        </thead>
+
+        @foreach (ViewRMPriceSheet _oViewRMPS in Model)
+        {
+
+            @if (Convert.ToInt16(@_oViewRMPS.RItem_Id) != ritemid)
+            {
+                ritemid = @_oViewRMPS.RItem_Id;
+                count++;
+                if (count % 2 == 0) { color = "even"; } else { color = "odd"; }
+                <tr class="@color">
+                    <td>@(count)</td>
+                    <td>@_oViewRMPS.CategoryName</td>
+                    <td>@_oViewRMPS.SubCategoryName</td>
+                    <td class="noExl"><a href='@Url.Content("~/" + _oViewRMPS.Title)' target='_blank'><img src='@Url.Content("~/" + _oViewRMPS.Title)'width='20' height='20'></a></td>
+                    <td>@_oViewRMPS.Code</td>
+                    <td>@_oViewRMPS.Name</td>
+                    @*<td>@_oViewRMPS.Description</td>*@
+                    <td class="td-nowrap">@_oViewRMPS.SupplierName</td>
+                    <td class="rightalign">@_oViewRMPS.Price.ToString("0.00")</td>
+                    <td class="">@_oViewRMPS.SuppUnitSName</td>
+                    <td class="">@_oViewRMPS.PUnitSName</td>
+                </tr>
+            }
+            else
+            {
+                <tr class="@color">
+                    <td>&nbsp;</td>
+                    <td>&nbsp;</td>
+                    <td>&nbsp;</td>
+                    <td>&nbsp;</td>
+                    <td class="noExl">&nbsp;</td>
+                    <td>&nbsp;</td>
+                    @*<td>&nbsp;</td>*@
+
+                    <td class="td-nowrap">@_oViewRMPS.SupplierName</td>
+                    <td class="rightalign">@_oViewRMPS.Price.ToString("0.00")</td>
+                    <td class="">@_oViewRMPS.SuppUnitSName</td>
+                    <td class="">@_oViewRMPS.PUnitSName</td>
+                </tr>
+            }
+        }
+    </table>
+}

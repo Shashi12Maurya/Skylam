@@ -1,0 +1,124 @@
+﻿@using ERP.Domain.Entities;
+@using Microsoft.AspNetCore.Http;
+@model IEnumerable<ViewPOPrint>
+
+@{
+    string ReportServiceUrl = @Context.Session.GetString("crurl");
+    int rowNumber = 1;
+}
+@* 
+<a href=""><img src="~/images/excel.png" value="Excel" class="" id="excel1" /></a> *@
+
+<div id="podetails">
+   
+    <div class="mt-3 text-center">
+        <button type="button" class="btn btn-success"
+                    onclick="showJqueryDialogForApproved(@Model.FirstOrDefault().Poid)">
+                <i class="fa fa-check"></i> Approved
+            </button>
+
+
+        <button type="button" class="btn btn-danger" onclick="showJqueryDialogForReject(@Model.FirstOrDefault().Poid)">
+            <i class="fa fa-times"></i> Reject
+        </button>
+
+        <a href="@Url.Action("EditPo", "PO", new { id = Model.FirstOrDefault().Poid })"
+           target="_blank" title="Edit PO">
+            <img src="@Url.Content("~/images/edit.png")" alt="Edit" style="width:33px; height:29px;" />
+        </a>
+
+    </div>
+
+</div>
+<div id="dialog-confirm" title="Confirmation" style="display:none;">
+    <p>Are you sure you want to approve this PO?</p>
+</div>
+<div id="dialog-reject" title="Confirmation" style="display:none;">
+    <p style="color:red" >
+      Are you sure you want to reject this PO?<br />
+        Once rejected, you will not be able to take any further action on this PO.
+    </p>
+</div>
+
+<script src="~/js/table2excel.js" type="text/javascript"></script>
+<script type="text/javascript">
+    $(function () {
+        $("#excel1").click(function () {
+            //alert("excel");
+            $("#WTDataTable1").table2excel({
+                filename: "ERPExcel"
+            });
+        });
+    });
+
+
+        function showJqueryDialogForReject(poid) {
+        $("#dialog-reject").dialog({
+            resizable: false,
+            height: "auto",
+            width: 450,
+            modal: true,
+            buttons: {
+                "Yes": function () {
+                    $(this).dialog("close");
+
+                    $.ajax({
+                        cache: false,
+                        url: '@Url.Action("PutRejectStatus")', // 🔔 Isko apne controller action se match karna
+                        type: "GET",
+                        data: { poid: poid },
+                        dataType: 'JSON',
+                        success: function (data) {
+                            alert("PO has been rejected successfully. No further actions can be performed.");
+                            window.location.reload();
+                        },
+                        error: function () {
+                            alert("Something went wrong while rejecting the PO.");
+                        }
+                    });
+                },
+                "Cancel": function () {
+                    $(this).dialog("close");
+                }
+            }
+        });
+    }
+
+
+    function showJqueryDialogForApproved(poid) {
+      //  alert(poid);
+        $("#dialog-confirm").dialog({
+            resizable: false,
+            height: "auto",
+            width: 400,
+            modal: true,
+            buttons: {
+                "Yes": function () {
+                    $(this).dialog("close");
+
+
+                    $.ajax({
+                        cache: false,
+                        url: '@Url.Action("PutApprovedStatus")',
+                        type: "GET",
+                        data: { poid: poid },
+                        dataType: 'JSON',
+                        success: function (data) {
+                           alert("PO has been Approved successfully.");
+
+                            window.location.reload();
+                        },
+                        error: function () {
+                            alert("Something went wrong while approving the GRN.");
+                        }
+                    });
+                },
+                "No": function () {
+                    $(this).dialog("close");
+                }
+            }
+        });
+    }
+
+</script>
+

@@ -1,0 +1,158 @@
+﻿@model ERP.Web.Areas.ProductionScrap.Models.ProductionScrapModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Production Scrap ";
+}
+
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+
+<div id="message-area"></div>
+
+@section Scripts {
+    <script type="text/javascript">
+        $(document).on('keydown', '#qty,#entryqty', function (e) { -1 !== $.inArray(e.keyCode, [46, 8, 9, 27, 13, 110, 190]) || (/65|67|86|88/.test(e.keyCode) && (e.ctrlKey === true || e.metaKey === true)) && (!0 === e.ctrlKey || !0 === e.metaKey) || 35 <= e.keyCode && 40 >= e.keyCode || (e.shiftKey || 48 > e.keyCode || 57 < e.keyCode) && (96 > e.keyCode || 105 < e.keyCode) && e.preventDefault() });
+
+        prevententertosubmit();
+    </script>
+}
+
+<script type="text/javascript">
+
+
+
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+        $("#qty").val("");
+
+    });
+
+    $(function () {
+        $('#Submit').click(function () {
+            var Weight = 0;
+            Weight = parseInt($('#weight').val());
+            if (Weight <= 0) {
+                alert("Please check weight");
+                $('#weight').focus().select();
+                return;
+            }
+            
+            var rm = $("#cbo_rm :selected").val();
+            if (rm <= 0) {
+                alert("Please select Raw Material");
+                return;
+            }
+
+            var Shift = $("#cbo_shift :selected").val();
+            if (Shift <= 0) {
+                alert("Please select Shift");
+                return;
+            }
+            var PressMasterId = parseInt($("#cbo_press :selected").val());
+
+            if (isNaN(PressMasterId)) {
+                alert("Please select Press");
+                $('#cbo_press').focus().select();
+                return;
+            }
+            var Item = {
+                RItem_ID: parseInt($("#cbo_rm :selected").val()),
+                ProductionScrapId: parseInt($("#ProductionScrapId").val()),
+                EditMode: parseInt($("#EditMode").val()),
+                ShiftId: parseInt($("#cbo_shift :selected").val()),
+                ProductionScrapDate: $("#ProductionScrapDate").val(),
+                Weight: parseInt($("#weight").val()),
+                Remark: $("#Remark").val(),
+                    PressMasterId: parseInt($('#cbo_press').val()),
+            }
+
+
+            console.log(Item);
+
+            $(this).val('Please wait...');
+            // return;
+            $.ajax({
+                type: 'POST',
+                url: '@Url.Action("Save")',
+                data: JSON.stringify(Item),
+                dataType: "json",
+                contentType: 'application/json; charset=utf-8',
+                success: function (result) {
+               
+               if (result == "Records Saved Successfully") {
+                                alert('Successfully saved');
+                                window.location.href = '@Url.Action("CreateProductionScrap", "ProductionScrap")';
+                            } else if (result == "Record Updated") {
+                                alert('Successfully Updated');
+
+                                window.location.href = '@Url.Action("ProductionScrapList", "ProductionScrap")';
+                            } else {
+                                alert('Error');
+                            }
+                    $('#submit').val('Save');
+                },
+            });
+
+        });
+    });
+
+</script>
+
+ @Html.ValidationSummary(true)
+
+    <div class="clear"></div>
+    <div class="container containerheight">
+        <div class="row clearleft-custom flow-offset-1">
+            <div class="col-xs-12 col-sm-6 col-lg-4">
+                <div class="thumbnail thumbnail-mod-1" style="max-width: 477px;">
+                    <div class="form">
+
+                    @Html.HiddenFor(a => a.ProductionScrapId, new { id = "ProductionScrapId" })
+                    @Html.HiddenFor(a => a.EditMode)
+                        <div>
+                        <h2>Production Scrap</h2>
+                        </div>
+                        <p class="contact">
+                            @Html.LabelFor(a => a.ProductionScrapDate)
+                        </p>
+                    @Html.TextBoxFor(a => a.ProductionScrapDate, "{0:yyyy-MM-dd}", new { @type = "date" })
+
+                        <p class="contact">
+                            @Html.LabelFor(a => a.ShiftId)
+                        </p>
+                    @Html.DropDownListFor(a => a.ShiftId, new SelectList(Model.ShiftList, "Value", "Text", Model.ShiftId), "-- Select --", new { id = "cbo_shift", @required = "true", @class = "selectpicker show-tick " })
+
+
+                    <p class="contact">
+                        @Html.LabelFor(a => a.RItem_ID)
+                    </p>
+                    @Html.DropDownListFor(a => a.RItem_ID, new SelectList(Model.RMList, "Value", "Text", Model.RItem_ID), "-- Select --", new { id = "cbo_rm", @required = "true", @class = "selectpicker show-tick " })
+
+
+                        <p class="contact">
+                            @Html.LabelFor(a => a.Weight)
+                        </p>
+                    @Html.TextBoxFor(a => a.Weight, new { id = "weight", autocomplete = "off" })
+                    <p class="contact">
+                        @Html.LabelFor(a => a.PressMasterId)
+                    </p>
+                    @Html.DropDownListFor(a => a.PressMasterId, new SelectList(Model.PressList, "Value", "Text", Model.PressMasterId), "-- Select --", new { id = "cbo_press", @class = "selectpicker show-tick" })
+
+                    <p class="contact">
+                        <label>Remark</label>
+                    </p>
+                    @Html.TextAreaFor(a => a.Remark, new { @required = "true", autocomplete = "off", row = "3" })
+
+                        <p class="contact">
+                            <label>&nbsp;</label>
+                        </p>
+                        <input id="Submit" type="submit" value="Save" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+

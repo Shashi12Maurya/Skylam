@@ -1,0 +1,103 @@
+﻿@using ERP.Domain.Entities;
+@model IEnumerable<ViewRMDeadStock>
+@{ int rowNumber = 1; }
+
+<table id="WTDataTable" class="table table-striped table-bordered dt-responsive nowrap" width="100%" cellspacing="0">
+    <thead>
+        <tr>
+            <th class="edit_del_width">SNo.</th>
+            <th>RM Category</th>
+            <th>RM SubCategory</th>
+            <th>Code</th>
+            <th>RM</th>
+            <th class="noExl">Photo</t>
+            <th>Stock</th>
+            <th>Unit</th>
+            <th>Rate(INR)</th>
+            <th>Amount(INR)</th>
+            <th class="">Last Use On</th>
+            <th>Days</th>
+         @*   <th class="">Last Use In</th>*@
+        </tr>
+    </thead>
+    <tbody>
+
+        @foreach (ViewRMDeadStock onerow in Model)
+        {
+            <tr>
+                
+                <td >@(rowNumber++)</td>
+                <td class=""> @onerow.CategoryName</td>
+                <td class=""> @onerow.SubCategoryName</td>
+                 <td class="td-nowrap rm"> @onerow.Code</td>
+                <td class=""> @onerow.Name</td>
+                <td class="noExl"><a href='@Url.Content("~/" + onerow.Title)' target='_blank'><img src="@Url.Content("~/" + onerow.Title)" width='30' class="zoom" ></a></td>
+                <td class="rightalign"> @onerow.Stock.ToString("0.000")</td>
+                <td class="Unit"> @onerow.USName</td>
+                <td class="rightalign"> @onerow.Rate.ToString("0.000")</td>
+                <td class="rightalign"> @Convert.ToDouble(@onerow.Stock * @onerow.Rate).ToString("0.000")</td>
+                <td class="td-nowrap"> @onerow.RecordDate.ToString("dd/MMM/yyyy")</td>
+                  <td class="td-nowrap"> @onerow.Days</td>
+                <td class="noExl"><a href='javascript:void(0);' onclick=showJqueryDialog(@onerow.RitemId);>Details</a></td>
+            @*   <td class="td-nowrap rm"> @onerow.RecordName</td>*@
+               
+            </tr>
+           
+        }
+    </tbody>
+</table>
+
+<div id="Details"></div>
+<script type="text/javascript">
+      $(document).ready(function () {
+        $("#total").html('No of RM Found : @Model.Count() </br> Total Rs.: @Model.Sum(x=> x.Stock * x.Rate).ToString("0.000")');
+    });
+
+    function showJqueryDialog(ritemid) {
+        var url = '@Url.Action("DeadStockDetails_Partial", "RMStock", new { @Area = "RMStock" })';
+        $("#Details").dialog({
+            title: 'Dead Stock Details',
+            autoOpen: false,
+            resizable: false,
+            height: 550,
+            width: 1250,
+            show: { effect: 'drop', direction: "up" },
+            modal: true,
+            draggable: true,
+            open: function (event, ui) {
+                $(this).load(url, { ritemid: ritemid });
+            },
+            close: function (event, ui) {
+                $(this).dialog('close');
+            }
+        });
+        $("#Details").dialog('open');
+        return false;
+    }
+</script>
+@*@(Html
+    .Grid(Model)
+    .Build(columns =>
+    {
+        columns.Add(model => 0).Titled("SNo.").Encoded(false).RenderedAs(model => rowNumber++).Encoded(false);
+        columns.Add(model => model.RecordDate).Titled("Date").Formatted("{0:dd/MMM/yyyy}").Css("");
+        columns.Add(model => model.RecordName).Titled("Transaction Type").Css("rm");
+        columns.Add(model => model.RecordNo).Titled("Transaction No.");
+        columns.Add(model => 0).RenderedAs(x => x.INQty > 0 ? x.INQty.ToString("0.00") : "-").Titled("IN-Qty").Css("rightalign redtext");
+        columns.Add(model => 0).RenderedAs(x => x.OUTQty > 0 ? x.OUTQty.ToString("0.00") : "-").Titled("OUT-Qty").Css("rightalign purpletext");
+        columns.Add(model => model.Stock).Formatted("{0:0.00}").Titled("Stock").Css("rightalign");
+        columns.Add(model => model.USName).Css("Unit");
+    })
+    .Sortable()
+    .RowCss(model => (model.OperationType == 99) ? "odd" : "cancelred")
+)*@
+
+@*@{
+    var a = @Model.Sum(x => x.INQty);
+    var b = @Model.Sum(x => x.OUTQty);
+    var bal = a - b;    
+}
+<h1>Total In: @Model.Sum(x => x.INQty)</h1> 
+<h1>Total Out: @Model.Sum(x => x.OUTQty)</h1> 
+<h1>Balance: @bal</h1>*@ 
+

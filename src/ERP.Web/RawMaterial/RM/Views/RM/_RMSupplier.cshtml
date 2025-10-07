@@ -1,0 +1,129 @@
+﻿@model ERP.Web.Areas.RM.Models.RawMaterialModel
+
+<div class="Container" style="box-shadow: 0px 1px 3px 0px #a39a9a;">
+    <div class="row">
+        <div class="col-lg-12 col-md-12 col-sm-12">
+            <div class="RightWrapper">
+                <ul class="nav nav-tabs" style="background: #ededed;">
+                    <li class="active"><a data-toggle="tab" href="#tab1">Mapped RM</a></li>
+                    <li><a data-toggle="tab" href="#tab2">New Mapped RM</a></li>
+                </ul>
+                <div class="tab-content" style="padding:2rem">
+                    <div id="tab1" class="tab-pane active">
+                        <table id="elementorderdetailsItems" class="table table-striped table-bordered dt-responsive nowrap" width="100%" cellspacing="0" >
+                            <thead>
+                                <tr>
+                                    <td class="ratewidth tableheading">S.No</td>
+                                    <th class="ratewidth">Category</th>
+                                    <th class="ratewidth">Sub Category</th>
+                                    <th class="ratewidth tableheading">Photo</th>
+                                    <td class="selectwidth tableheading">Raw Material</td>
+                                    <td class="ratewidth tableheading">Code</td>
+                                    <th class="ratewidth">Name</th>
+                                    <th class="ratewidth">Size</th>
+                                    <th class="ratewidth">Unit</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model.RItemSuppModel != null)
+                                {
+                                    @for (int i = 0; i < Model.RItemSuppModel.Count; i++)
+                                    {
+
+                                        <tr>
+                                            @Html.HiddenFor(m => m.RItemSuppModel[i].RItem_Id, new { @class = "rmid" })
+                                            @Html.HiddenFor(m => m.RItemSuppModel[i].SupplierId, new { @class = "supplierid" })
+                                            @Html.HiddenFor(m => m.RItemSuppModel[i].RItemSuppID, new { @class = "ritemsuppid" })
+                                            <td>@(i + 1)</td>
+                                            <td>@Html.DisplayFor(m => m.RItemSuppModel[i].RMCategory)</td>
+                                            <td>@Html.DisplayFor(m => m.RItemSuppModel[i].RMSubCategory)</td>
+                                            <td>
+                                                <a href='@Url.Content("~/" + Model.RItemSuppModel[i].PhotoPath)' target='_blank'><img src='@Url.Content("~/" + Model.RItemSuppModel[i].PhotoPath)' width='20' height='20' class="zoom"></a>
+                                            </td>
+                                            <td>@Html.DisplayFor(m => m.RItemSuppModel[i].Full_Name)</td>
+                                            <td class="td-nowrap">@Html.DisplayFor(m => m.RItemSuppModel[i].Code)</td>
+                                            <td>@Html.DisplayFor(m => m.RItemSuppModel[i].Name)</td>
+                                            <td>@Html.DisplayFor(m => m.RItemSuppModel[i].SizeName)</td>
+                                            <td>@Html.DisplayFor(m => m.RItemSuppModel[i].PUnitSName)</td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="tab2" class="tab-pane">
+                        <div class="" style="padding:2rem;display:flex">
+                            @Html.DropDownListFor(a => a.Cat_Id, new SelectList(Model.RMCategoryList, "Value", "Text", Model.Cat_Id), "-- Category --", new { @class = "selectpicker show-tick "})
+                            <p>&nbsp;</p>
+                            @Html.DropDownListFor(a => a.Subcat_Id, new SelectList(Model.RMSubCategoryList, "Value", "Text", Model.Subcat_Id), "-- Sub Category --", new { @class = "selectpicker show-tick " })
+
+                        </div>
+                        <div class="tab-content">
+                            <div id="tab1" class="tab-pane active">
+                                <div class="form">
+                                    <div id="RMData"></div>
+                                    <div id="table-button" class="text-right">
+                                        <input id="save" type="submit" value="Save" class="">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+<script>
+    $(function () {
+        $("#Cat_Id").change(function () {
+            var catid = $("#Cat_Id :selected").val();
+            //alert(catid);
+
+            $.ajax({
+                cache: false,
+                url: '@Url.Action("GetSubCategory")',
+                type: "GET",
+                data: { id: catid },
+                dataType: 'JSON',
+                success: function (data) {
+                    var data = JSON.parse(data);
+                    var items = [];
+                    items.push("<option value=''>" + "-- Select --" + "</option>");
+                    for (var i = 0; i < data.length; i++) {
+                        items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                    }
+                    $("#Subcat_Id").html(items.join(' '));
+                    $("#Subcat_Id").selectpicker('refresh');
+                    $("#Cat_Id").selectpicker('refresh');
+
+                },
+            });
+        });
+    });
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+    });
+    $(function () {
+        $('#Subcat_Id').change(function () {
+            var catid = $("#Cat_Id :selected").val();
+            var scatid = $("#Subcat_Id :selected").val();
+            let supplierid = $("#cbo_supplier :selected").val();
+            if (catid == "" && scatid == "" && supplierid=="") {
+                alert("Please select Any of the Options");
+                return;
+            }
+            $("#loading").show();
+            var url = '@Url.Action("RMData_Partial", "RM")';
+            $('#RMData').load(url, { rmcatid: catid, rmscatid: scatid, supid: supplierid }, function () {
+                $("#loading").hide();
+            });
+        });
+    });
+</script>

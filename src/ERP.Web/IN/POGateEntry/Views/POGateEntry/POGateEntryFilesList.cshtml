@@ -1,0 +1,73 @@
+﻿@using ERP.Domain.Entities;
+@model IEnumerable<POGateEntryFile>
+
+@{
+    // List of non-image files
+    var nonImageFiles = new List<dynamic>();
+    int @FileSNo = 1;
+}
+<style>
+    .file-container {
+        margin: 10px;
+        text-align: center;
+        border: 2px solid black;
+        padding: 10px;
+        width: 270px;
+    }
+
+    .file-container img {
+        width: 250px;
+        height: 250px;
+    }
+
+    .file-footer {
+        margin-top: 5px;
+        font-size: 14px;
+        color: #333;
+    }
+
+    .non-image-files-container {
+        flex-wrap: wrap;
+        padding: 10px;
+    }
+
+    .non-image-files {
+        margin-left: 10px;
+        display: flex;
+        flex-direction: column;
+    }
+</style>
+
+<div class="row clearleft-custom flow-offset-1" style="display:flex; flex-wrap: wrap;">
+    @foreach (var onerow in Model)
+    {
+        var fileUrl = onerow.FileLocation;
+        var fileExt = System.IO.Path.GetExtension(fileUrl).ToLower();
+        var url = @Url.Content("~/" + @onerow.FileLocation + "?v=" + DateTime.Now);
+
+        if (fileExt == ".jpg" || fileExt == ".jpeg" || fileExt == ".png")
+        {
+            <div class="file-container">
+                <a href="@url" target='_blank'>
+                    <img src="@url" alt="@onerow.FileName">
+                </a>
+                <div class="file-footer">
+                    <span>@onerow.FileName</span>
+                </div>
+            </div>
+        }
+        else
+        {
+            nonImageFiles.Add(new { FileName = onerow.FileName, Url = url});
+        }
+    }
+    @* Render non-image files in a single div at the end *@
+    <div class="non-image-files-container">
+        @foreach (var file in nonImageFiles)
+        {
+            <div class="non-image-files">
+                <a href="@file.Url" target='_blank'> @(FileSNo++):  @file.FileName</a>
+            </div>
+        }
+    </div>
+</div>

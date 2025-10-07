@@ -1,0 +1,32 @@
+﻿@model ERP.Domain.Entities.CostingElementDetails
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Costing Element List";
+}
+<p>
+    @Html.ActionLink("Create New Costing Element", "CreateCostingElement", "CostingElement", "", new { @class = "btn btn-info" })
+</p> 
+
+<div id="WTList"> </div>
+
+@section Scripts {
+    <script type="text/javascript">
+
+        $(document).ready(function () {
+            var url = '@Url.Action("CostingElementList_Partial")';
+            $('#WTList').load(url, function () {
+                $("#WTDataTable").DataTable({
+                    aLengthMenu: [
+                        [10, 25, 50, 100, 500, 1000, 2500, 5000, 10000],
+                        [10, 25, 50, 100, 500, 1000, 2500, 5000, 10000]
+                    ],
+                });
+            });
+        });
+
+    </script>
+}
+
+<link href="~/datatables/css/dataTables.bootstrap4.min.css" rel="stylesheet" />
+<script src="~/datatables/js/jquery.dataTables.min.js"></script>
+<script src="~/datatables/js/dataTables.bootstrap4.min.js"></script>

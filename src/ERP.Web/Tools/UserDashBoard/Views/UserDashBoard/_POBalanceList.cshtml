@@ -1,0 +1,49 @@
+﻿@using ERP.Domain.Entities;
+@model List<ViewPOBalance>
+@{
+    int rowNumber = 1;
+}
+
+<table class="table table-bordered dt-responsive nowrap" width="100%" cellspacing="0">
+    <thead>
+        <tr>
+            <th>S No.</th>
+            <th>PONO</th>
+            <th>PO Date</th>
+            <th>DL Date</th>
+            <th>Supplier</th>
+            <th>Raw Material</th>
+            <th class="purpletext">PO (SUnit)</th>
+            <th class="redtext">GRN (SUnit)</th>
+            <th class="pobalancered">Bal. (SUnit)</th>
+            <th>Unit</th>
+            <th class="purpletext">PO (FUnit)</th>
+            <th class="redtext">GRN (FUnit)</th>
+            <th class="pobalancered">Bal. (FUnit)</th>
+            <th>Unit</th>
+            <th>User</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var onerow in @Model)
+        {
+            <tr>
+                <td>@(rowNumber++)</td>
+                <td>@onerow.Pono</td>
+                <td>@onerow.Podate.ToString("dd/MMM/yyyy")</td>
+                <td>@onerow.Dldate.ToString("dd/MMM/yyyy")</td>
+                <td>@onerow.SupplierName</td>
+                <td>@onerow.Name</td>
+                <td>@onerow.Qty</td>
+                <td>@onerow.GRNQtySuppUnit</td>
+                <td>@onerow.Qty - @onerow.GRNQtySuppUnit</td>
+                <td>@onerow.Unit</td>
+                <td>@onerow.FactoryQty</td>
+                <td>@onerow.GRNQtyFUnit</td>
+                <td>@onerow.FactoryQty - @onerow.GRNQtyFUnit</td>
+                <td>@onerow.FactoryUnit</td>
+                <td>@onerow.UserName</td>
+            </tr>
+        }
+    </tbody>
+</table>

@@ -1,0 +1,332 @@
+﻿@using Microsoft.AspNetCore.Http
+@model ERP.Web.DryerDailyEntryModel;
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Dryer Daily Entry List";
+    string ReportServiceUrl = @Context.Session.GetString("crurl");
+}
+
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+
+<div id="loading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+    <p style="position: absolute; top: 30%; left: 45%; color: White;">
+        Loading, please wait...<img src="../../images/ajax-loading.gif" />
+    </p>
+</div>
+@section Scripts {
+    <script type="text/javascript">
+        var chkdatefrom = 0;
+        $('input[name="ChkDryerDailyEnteryDateFrom"]').on('click', function () {
+            if ($(this).is(':checked')) {
+                $('input[name="DryerDailyEnteryDateFrom"]').prop('disabled', false)
+                $('input[name="ChkDryerDailyEnteryDateTo"]').prop('disabled', false)
+
+                chkdatefrom = 1;
+                $("#ChkDryerDailyEnteryDateFrom").val(chkgrndatefrom);
+
+            }
+            else {
+                $('input[name="DryerDailyEnteryDateFrom"]').prop('disabled', true)
+                $('input[name="DryerDailyEnteryDateTo"]').prop('disabled', true)
+                $('input[name="ChkDryerDailyEnteryDateTo"]').prop('checked', false)
+                $('input[name="ChkDryerDailyEnteryDateTo"]').prop('disabled', true)
+                chkdatefrom = 0;
+            }
+        });
+
+        var chkdateto = 0;
+        $('input[name="ChkDryerDailyEnteryDateTo"]').on('click', function () {
+            if ($(this).is(':checked')) {
+                $('input[name="DryerDailyEnteryDateTo"]').prop('disabled', false)
+                chkdateto = 1;
+            }
+            else {
+                $('input[name="DryerDailyEnteryDateTo"]').prop('disabled', true)
+                chkdateto = 0;
+            }
+        });
+
+        $(function () {
+            $('#search').click(function () {
+
+               $("#DryerEntryDetails").html('');
+                $("#WTDataTable").DataTable().draw();
+            });
+        });
+        $(document).ready(function () {
+
+            $("#WTDataTable").DataTable({
+                aLengthMenu: [
+                    [10, 25, 50, 100, 500, 1000, 2500, 5000, 10000],
+                    [10, 25, 50, 100, 500, 1000, 2500, 5000, 10000]
+                ],
+                "processing": true, // for show progress bar
+                "serverSide": true, // for process server side
+                "filter": true, // this is for disable filter (search box)
+                "orderMulti": false, // for disable multiple column at once
+                "searching": false,
+                "ajax": {
+                    "url": "@Url.Action("LoadData")",
+                    "type": "POST",
+                    "datatype": "json",
+                    "data": function (d) {
+                        return $.extend({}, d, {
+                            "DryerPlanNo": $("#DryerPlanNo").val(),
+                            "DryerEnteryNo": $("#DryerEnteryNo").val(),
+                            "ShiftId": parseInt($("#cbo_shift :selected").val()),
+                            "DryerTypeId": parseInt($("#cbo_dryertype :selected").val()),
+                            "MasterCode": $("#cbo_itemcode :selected").text(),
+                            "ChkDryerDailyEnteryDateFromInt": chkdatefrom,
+                            "DryerDailyEnteryDateFrom": $('#DryerDailyEnteryDateFrom').val(),
+                            "ChkDryerDailyEnteryDateToInt": chkdateto,
+                            "DryerDailyEnteryDateTo": $('#DryerDailyEnteryDateTo').val(),
+                        });
+                    }
+                },
+                "columns": [
+                    {
+                        "className": "noExl",
+                        "data": "DryerDailyEnteryMasterId",
+                        "autoWidth": true,
+                        "render": function (data, type, row, meta) {
+                            if (@Context.Session.GetInt32("usertypeid") == 1) {
+                                return '<a href="#" onclick="showJqueryDialog(' + row.dryerDailyEnteryMasterId + ');"><img src="' + "@Url.Content("~/images/delete.png")" + '" alt="Delete"></a>';
+                            } else {
+                                return '';
+                            }
+                        }
+                    },
+                    { "data": "dryerPlanNo", "name": "DryerPlanNo", "autoWidth": true },
+                       {
+
+                        "data": null,
+                        "orderable": false,
+                        "className": "td-nowrap",
+                        "render": function (data, type, row, meta) {
+                            return '<a href = "#" onclick="DryerEntryDetails(' + row.dryerDailyEnteryMasterId + ', this);" > ' + data.dryerEnteryNo + ' </a>';
+                        }
+                    },
+                    {
+                        "data": "dryerDailyEnteryDate",
+                        "name": "DryerDailyEnteryDate",
+                        "autoWidth": true,
+                        "render": function (data) {
+                            return moment(data).format('DD/MMM/YYYY hh:mm A');
+                        }
+                    },
+                    { "data": "shiftName", "name": "ShiftName", "autoWidth": true },
+                    { "data": "dryerType", "name": "DryerType", "autoWidth": true },
+       
+
+                    { "data": "totalNoOfSheets", "name": "TotalNoOfSheets", "autoWidth": true, "className": "rightalign" },
+                    { "data": "remark", "name": "Remark", "autoWidth": true },
+                 
+                    { "data": "dryerDailyEnteryMasterId", "name": "DryerDailyEnteryMasterId", "autoWidth": true, "className": "dryerDailyEnteryMasterId hidden", },
+
+                ],
+                    "footerCallback": function (row, data, start, end, display) {
+                    var api = this.api();
+                    var quantity = 0;
+                    data.forEach(element => {
+                        quantity += parseFloat(element.totalNoOfSheets);
+
+                    });
+                    $(api.column(6).footer()).html(quantity);
+                },
+                "drawCallback": function (settings) {
+                    if ($('#WTDataTable tbody tr').length === 1) {
+                        $('#WTDataTable tfoot tr').hide();
+                        $('#WTDataTable tfoot th').hide();
+                    } else {
+                        $('#WTDataTable tfoot tr').show();
+                        $('#WTDataTable tfoot th').show();
+                    }
+                }
+            });
+        });
+    </script>
+}
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+        if ($('#WTDataTable tbody tr').length === 0) {
+            $('#WTDataTable tfoot tr').hide();
+            $('#WTDataTable tfoot th').hide();
+        } else {
+            $('#WTDataTable tfoot tr').show();
+            $('#WTDataTable tfoot th').show();
+        }
+    });
+
+    function DryerEntryDetails(dryerDailyEnteryMasterId, el) {
+        var $row = $(el).closest('tr');
+        $row.closest('tbody').find('tr').css({ 'background-color': 'white', 'color': 'black' });
+       $row.css({ 'background-color': '#80bedc', 'color': 'white' });
+        $("#DryerEntryDetails").html('');
+        $('#loading').show();
+        var url = '@Url.Action("DryerEntryDetailsList_Partial", "DryerWorking")';
+        $('#DryerEntryDetails').load(url, { dryerDailyEnteryMasterId: dryerDailyEnteryMasterId }, function () {
+            $('#loading').hide();
+        });
+    }
+
+</script>
+
+<div class="row clearleft-custom flow-offset-1">
+    <div class="col-xs-12 col-sm-6 col-lg-3">
+        <div class="thumbnail thumbnail-mod-1 bordernone">
+            <div class="form">
+              
+                <p class="contact">
+                    @Html.LabelFor(a => a.ShiftId)
+                </p>
+                @Html.DropDownListFor(a => a.ShiftId, new SelectList(Model.ShiftList, "Value", "Text", Model.ShiftId), "-- Select --", new { id = "cbo_shift", @required = "true", @class = "selectpicker show-tick" })
+@* 
+                <p class="contact">
+                    @Html.LabelFor(a => a.MasterCode)
+                </p>
+                @Html.DropDownListFor(a => a.MasterCode, new SelectList(Model.ItemCodeList, "Value", "Text", Model.MasterCode), "-- Select --", new { id = "cbo_itemcode", @required = "true", @class = "selectpicker show-tick " })
+ *@
+                <p class="contact">@Html.LabelFor(a => a.DryerTypeId)</p>
+                @Html.DropDownListFor(a => a.DryerTypeId, new SelectList(Model.DryerTypeList, "Value", "Text", Model.DryerTypeId), "-- Select --", new { id = "cbo_dryertype", @class = "selectpicker show-tick" })
+            </div>
+        </div>
+    </div>
+    <div class="col-xs-12 col-sm-6 col-lg-3">
+        <div class="thumbnail thumbnail-mod-1 bordernone">
+            <div class="form">
+                <p class="contact">@Html.LabelFor(x => x.DryerPlanNo)</p>
+                @Html.TextBoxFor(a => a.DryerPlanNo, new { @placeholder = "Dryer Plan No. Like" })
+                <p class="contact">@Html.LabelFor(x => x.DryerEnteryNo)</p>
+                @Html.TextBoxFor(a => a.DryerEnteryNo, new { @placeholder = "Dryer Entry No. Like" })
+            </div>
+        </div>
+    </div>
+    <div class="col-xs-12 col-sm-6 col-lg-3">
+        <div class="thumbnail thumbnail-mod-1 bordernone">
+            <div class="form">
+                <p class="contact">@Html.LabelFor(a => a.DryerDailyEnteryDateFrom) </p>
+                @Html.CheckBoxFor(x => x.ChkDryerDailyEnteryDateFrom, new { @class = "chksearch" })
+                @Html.TextBoxFor(a => a.DryerDailyEnteryDateFrom, "{0:yyyy-MM-dd}", new { @class = "datesearch", @type = "date", @disabled = "true" })
+                <p class="contact">@Html.LabelFor(a => a.DryerDailyEnteryDateTo) </p>
+                @Html.CheckBoxFor(x => x.ChkDryerDailyEnteryDateTo, new { @class = "chksearch", @disabled = "true" })
+                @Html.TextBoxFor(a => a.DryerDailyEnteryDateTo, "{0:yyyy-MM-dd}", new { @class = "datesearch", @type = "date", @disabled = "true" })
+
+            </div>
+        </div>
+    </div>
+    <div class="col-xs-12 col-sm-6 col-lg-3">
+        <div class="thumbnail thumbnail-mod-1 bordernone">
+            <div class="form">
+                <p class="contact">&nbsp;</p>               
+                <input type="submit" value="Search" class="" id="search" style="width:30%;" />
+                <input type="submit" value="Excel" class="" id="excel" style="width:29%;" />
+            </div>
+        </div>
+    </div>
+</div>
+<div>
+    <div id="POGateEntryFilesdiv"></div>
+</div>
+
+<div class="row">
+    <div class="col-sm-7">
+<table id="WTDataTable" class="table table-striped table-bordered dt-responsive nowrap" width="100%" cellspacing="0">
+    <thead>
+        <tr>
+            <th class="noExl">Del</th>
+            <th>Dryer Plan No</th>
+            <th>Dryer Entry No.</th>
+            <th>Dryer  Entry Date</th>
+            <th>Shift</th>
+            <th>Dryer</th>
+            <th>No Of Sheets</th>
+            <th>Remark</th>            
+            <th class="hidden"></th>
+        </tr>
+    </thead>
+    <tbody></tbody>
+    <tfoot>
+        <tr>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th class="rightalign">Total:</th>
+            <th></th>                    
+            <th></th>                    
+        </tr>
+    </tfoot>   
+</table>
+</div>
+    <div id="DryerEntryDetails" class="col-sm-5" style="margin-top: 48px;"></div>
+</div>
+
+<link href="~/datatables/css/dataTables.bootstrap4.min.css" rel="stylesheet" />
+<script src="~/datatables/js/jquery.dataTables.min.js"></script>
+<script src="~/datatables/js/dataTables.bootstrap4.min.js"></script>
+<script src="~/js/table2excel.js" type="text/javascript"></script>
+<script type="text/javascript">
+    $(function () {
+        $("#excel").click(function () {
+            //alert("excel");
+            $(".table").table2excel({
+                filename: "ERPExcel"
+            });
+        });
+    });
+</script>
+<!--jQuery Modal Div-->
+<div id="dialog-confirm" title="Delete Confirmation" style="display:none;">
+    <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;"></span>This items will be permanently deleted and cannot be recovered. Are you sure?</p>
+</div>
+
+
+<div id="dataConfirmModal" class="modal" role="dialog" aria-labelledby="dataConfirmLabel" aria-hidden="true">
+    <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+        <h3 id="dataConfirmLabel">Please Confirm</h3>
+    </div><div class="modal-body"></div><div class="modal-footer"><button class="btn" data-dismiss="modal" aria-hidden="true">Cancel</button><a class="btn btn-primary" id="dataConfirmOK">OK</a></div>
+</div>
+
+<script type="text/javascript">
+    function showJqueryDialog(id) {
+        $("#dialog-confirm").dialog({
+            resizable: false,
+            height: "auto",
+            width: 400,
+            modal: true,
+            buttons: {
+                "Yes": function () {
+                    $.ajax({
+                        cache: false,
+                        url: '@Url.Action("DeleteDryer")',
+                        type: "GET",
+                        data: { id: id },
+                        dataType: 'JSON',
+                        success: function (data) {
+                            alert(data);
+                            $("#search").click();
+                        },
+                    });
+
+                    $(this).dialog("close");
+                    ShowSuccess("Delete Sucessfully.");
+                    window.location.href = "../../Dryer/DryerWorking/DryerDailyEntryList";
+                },
+                Cancel: function () {
+                    $(this).dialog("close");
+                }
+            }
+        });
+    }
+
+</script>

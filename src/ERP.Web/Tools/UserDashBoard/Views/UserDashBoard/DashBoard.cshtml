@@ -1,0 +1,755 @@
+﻿@model ERP.Web.Areas.UserDashBoard.Models.UserDashBoardModel
+@using Microsoft.AspNetCore.Http;
+@{
+    ViewData["Title"] = "Home Page";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    string value = "";
+    string ids = "";
+}
+<style>
+    #chartdiv {
+        display: flex;
+        flex-direction: column;
+        min-height: 600px;
+    }
+
+        #chartdiv iframe {
+            flex: 1;
+        }
+
+    a.dashboard-link {
+        display: block; /* Forces each link to take a full line */
+        padding: 4px 8px;
+        margin: 5px 0;
+        color: #ffffff;
+        background-color: #3194BF;
+        text-decoration: none;
+        border-radius: 5px;
+        font-weight: bold;
+        transition: background-color 0.3s ease, transform 0.2s ease;
+    }
+
+        a.dashboard-link:hover {
+            background-color: #0056b3;
+            transform: scale(1.05);
+            text-decoration: underline;
+        }
+
+    /* Styling for the header cells */
+    .header-cell {
+        background-color: #3e5c7e; /* Header background color */
+        color: #ffffff; /* Header text color */
+        font-size: 12px; /* Header font size */
+        font-weight: bold; /* Header font weight */
+        text-align: center; /* Center header text */
+    }
+
+    /* Styling for the regular table cells */
+    .table-cell {
+        padding: 8px; /* Padding for table cells */
+        text-align: left; /* Left align text */
+        border-bottom: 1px solid #ddd; /* Bottom border for cells */
+    }
+
+        /* Hover effect for rows */
+        .table-cell:hover {
+            background-color: #e0f7fa; /* Light blue background on hover */
+        }
+
+</style>
+<script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+<script type="text/javascript">
+    google.charts.load('current', {
+        packages: ['corechart', 'bar', 'table']
+    });
+    google.charts.load('current', { 'packages': ['corechart'] });
+
+    google.charts.setOnLoadCallback(initialize);
+
+    function initialize() {
+        // You can initialize other things or leave this empty if it's just for loading purposes.
+    }
+
+    function numberToWords(num) {
+        var a = [
+            '', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'
+        ];
+        var b = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+
+        var numberWords = function (n) {
+            if (n < 20) return a[n];
+            if (n < 100) return b[Math.floor(n / 10)] + (n % 10 !== 0 ? '-' + a[n % 10] : '');
+            if (n < 1000) return a[Math.floor(n / 100)] + ' hundred' + (n % 100 !== 0 ? ' and ' + numberWords(n % 100) : '');
+            return '';
+        };
+
+        if (num === 0) return 'zero';
+
+        let crore = Math.floor(num / 10000000);
+        num %= 10000000;
+        let lac = Math.floor(num / 100000);
+        num %= 100000;
+        let thousand = Math.floor(num / 1000);
+        num %= 1000;
+        let hundred = Math.floor(num / 100);
+        num %= 100;
+
+        let result = '';
+        if (crore > 0) result += numberWords(crore) + ' crore ';
+        if (lac > 0) result += numberWords(lac) + ' lac ';
+        if (thousand > 0) result += numberWords(thousand) + ' thousand ';
+        if (hundred > 0) result += numberWords(hundred) + ' hundred ';
+        if (num > 0) result += 'and ' + numberWords(num);
+
+        return result.trim();
+    }
+
+    function RMData() {
+        $.ajax({
+
+            url: '@Url.Action("GetDashBoardRMMinLevel", "UserDashboard", new { Area = "UserDashboard" })',
+            dataType: "json",
+            type: "GET",
+            success: function (data) {
+                RMChart(data);
+                return false;
+            }
+        });
+        return false;
+    }
+
+    function RMChart(data) {
+        var dataArray = [
+            ['Code', 'Min_Stock', 'CurrentStock']
+        ];
+        $.each(data, function (i, item) {
+            dataArray.push([item.code, item.min_Stock, item.currentStock]);
+        });
+        console.log(dataArray);
+        var data = google.visualization.arrayToDataTable(dataArray);
+        var view = new google.visualization.DataView(data);
+
+        var options = {
+            // title: 'Top 10 Min Level RM List',
+            chartArea: {
+            },
+            colors: ['green', 'red'],
+            hAxis: {
+                //title: 'RM',
+                minValue: 0,
+                //slantedText: true, slantedTextAngle: 90
+            },
+            vAxis: {
+                title: 'Stock',
+                minValue: 0
+            },
+            legend: {
+                position: 'top'
+            }
+        };
+        var chart = new google.visualization.ColumnChart(document.getElementById('chartdiv'));
+        chart.draw(data, options);
+        return false;
+    }
+
+    function DispatchData() {
+        console.log("Dispatch Data");
+        $.ajax({
+            url: '@Url.Action("GetDashBoardTodayDispatchSummary", "UserDashboard", new { Area = "UserDashboard" })',
+            dataType: "json",
+            type: "GET",
+            success: function (data) {
+                DispatchChart(data);
+                return false;
+            }
+        });
+        return false;
+    }
+
+    function DispatchChart(data) {
+        var dataArray = [
+            ['ProductCategoryName', 'DispatchedProductCount']
+        ];
+        $.each(data, function (i, item) {
+            dataArray.push([item.productCategoryName, item.dispatchedProductCount]);
+        });
+        console.log("Dispatch Data");
+        console.log(dataArray);
+        var data = google.visualization.arrayToDataTable(dataArray);
+        var view = new google.visualization.DataView(data);
+
+        var options = {
+            //title: 'Top 10 Min Level RM List',
+            title: 'Today Dispatch',
+            // pieHole: 0.4,
+            is3D: true,
+            chartArea: {
+            },
+            colors: ['green', 'red'],
+            hAxis: {
+                //title: 'RM',
+                minValue: 0,
+                //slantedText: true, slantedTextAngle: 90
+            },
+            vAxis: {
+                title: 'Dispatch Qty',
+                minValue: 0
+            },
+            legend: {
+                position: 'top'
+            }
+        };
+        var chart = new google.visualization.PieChart(document.getElementById('chartdiv'));
+
+
+        chart.draw(data, options);
+        return false;
+    }
+
+    function ThicknessData() {
+        console.log("thicknessData");
+        $.ajax({
+
+            url: '@Url.Action("GetViewProductStockThicknessWise", "UserDashboard", new { Area = "UserDashboard" })',
+            dataType: "json",
+            type: "GET",
+            success: function (data) {
+                ThicknessChart(data);
+                return false;
+            }
+        });
+        return false;
+    }
+
+    function ThicknessChart(data) {
+        var dataArray = [
+            ['Thickness', 'CurrentStock']
+        ];
+        var total = 0;
+        data.sort(function (a, b) {
+            return b.currentStock - a.currentStock;
+        });
+
+        $.each(data, function (i, item) {
+            dataArray.push([item.thickness, item.currentStock]);
+            total += item.currentStock;  // Calculate total dispatch count
+        });
+        console.log("thicknessData");
+        console.log(dataArray);
+        var data = google.visualization.arrayToDataTable(dataArray);
+        var view = new google.visualization.DataView(data);
+
+        // Convert total into words
+        var totalInWords = numberToWords(total).toUpperCase();
+
+        var options = {
+            title: 'Total: ' + total + ' , ' + totalInWords,  // Add total in words to the title
+            is3D: false,
+            pieHole: 0.4,
+            legend: {
+                position: 'labeled',  // Add labels to each slice with thickness
+                alignment: 'center',  // Align legend items
+                textStyle: {
+                    fontSize: 16
+                }
+            },
+            pieSliceText: 'value', // Display the value (current stock) directly on the pie slices
+            tooltip: {
+                trigger: 'selection'  // Display tooltip only on selection
+            }
+        };
+        var chart = new google.visualization.PieChart(document.getElementById('chartdiv'));
+        chart.draw(data, options);
+        return false;
+    }
+
+    function MasterFinishData() {
+        console.log("MasterFinishData");
+        $.ajax({
+
+            url: '@Url.Action("GetViewProductStockMasterFinishWise", "UserDashboard", new { Area = "UserDashboard" })',
+            dataType: "json",
+            type: "GET",
+            success: function (data) {
+                MasterFinishChart(data);
+                return false;
+            }
+        });
+        return false;
+    }
+
+    function MasterFinishChart(data) {
+        var dataArray = [
+            ['MasterFinish', 'CurrentStock']
+        ];
+        var total = 0;
+        data.sort(function (a, b) {
+            return b.currentStock - a.currentStock;
+        });
+
+        $.each(data, function (i, item) {
+            dataArray.push([item.masterFinish + ' (' + item.currentStock + ')', item.currentStock]);
+            total += item.currentStock;  // Calculate total dispatch count
+        });
+        console.log("MasterFinishData");
+        console.log(dataArray);
+        var data = google.visualization.arrayToDataTable(dataArray);
+        var view = new google.visualization.DataView(data);
+        // Convert total into words
+        var totalInWords = numberToWords(total).toUpperCase();
+
+        var options = {
+            title: 'Total: ' + total + ' ' + totalInWords,  // Add total in words to the title
+            chartArea: { width: '60%' },  // Increase width for better visibility
+            hAxis: {
+                title: 'Stock',
+                minValue: 0
+            },
+            vAxis: {
+                title: 'Finish'
+            },
+            legend: { position: 'none' },
+        };
+
+        var chart = new google.visualization.BarChart(document.getElementById('chartdiv'));
+        chart.draw(data, options);
+        return false;
+    }
+
+    function CatData() {
+        console.log("CatData");
+        $.ajax({
+
+            url: '@Url.Action("GetViewProductStockCatWise", "UserDashboard", new { Area = "UserDashboard" })',
+            dataType: "json",
+            type: "GET",
+            success: function (data) {
+                CatChart(data);
+                return false;
+            }
+        });
+        return false;
+    }
+
+    function CatChart(data) {
+        console.log(data);
+        var dataArray = [['Sub Category', 'Current Stock']];
+        var total = 0;
+
+        var total = 0;
+        data.sort(function (a, b) {
+            return b.currentStock - a.currentStock;
+        });
+
+        $.each(data, function (i, item) {
+            dataArray.push([item.productSubCategoryName + ' (' + item.currentStock + ')', item.currentStock]);
+            total += item.currentStock;  // Calculate total dispatch count
+        });
+        console.log("CatData", dataArray);
+        var dataTable = google.visualization.arrayToDataTable(dataArray);
+        var totalInWords = numberToWords(total).toUpperCase();
+        // Set chart options
+        var options = {
+            title: 'Total: ' + total + ' ' + totalInWords,  // Add total in words to the title
+            hAxis: {
+                title: 'Stock',
+                minValue: 0
+            },
+            vAxis: {
+                title: 'Product Sub-Categories'
+            },
+            legend: { position: 'none' },
+            isStacked: true  // Stack bars for clearer comparison
+        };
+        // Create and draw the chart
+        var chart = new google.visualization.BarChart(document.getElementById('chartdiv'));
+        chart.draw(dataTable, options);
+
+        var options2 = {
+            title: 'Total: ' + total + ' , ' + totalInWords,  // Add total in words to the title
+            is3D: false,
+            pieHole: 0.4,
+            legend: {
+                position: 'labeled',  // Add labels to each slice with thickness
+                alignment: 'center',  // Align legend items
+                textStyle: {
+                    fontSize: 16
+                }
+            },
+            pieSliceText: 'value', // Display the value (current stock) directly on the pie slices
+            tooltip: {
+                trigger: 'selection'  // Display tooltip only on selection
+            }
+        };
+        var chart2 = new google.visualization.PieChart(document.getElementById('chartdiv2'));
+        chart2.draw(dataTable, options2);
+    }
+
+    function ScanTrendData() {
+        console.log("CatData");
+        $.ajax({
+
+            url: '@Url.Action("GetViewScanTrend", "UserDashboard", new { Area = "UserDashboard" })',
+            dataType: "json",
+            type: "GET",
+            success: function (data) {
+                ScanTrendChart(data);
+                return false;
+            }
+        });
+        return false;
+    }
+
+    function ScanTrendChart(data) {
+        console.log(data);
+        var dataArray = [['ScanDate', 'NoOfScan', { role: 'annotation' }]];
+
+        $.each(data, function (i, item) {
+            var dateOnly = new Date(item.scanDate);
+            dataArray.push([dateOnly, item.noOfScan, item.noOfScan.toString()]); // Add value as annotation
+        });
+        console.log("ScanTrendData", dataArray);
+        var dataTable = google.visualization.arrayToDataTable(dataArray);
+
+        var options = {
+            title: '',  // Add total in words to the title
+            chartArea: { width: '60%' },  // Increase width for better visibility
+            hAxis: {
+                title: 'Date',
+                format: 'ddMMM',  // Display date without time
+                gridlines: { count: data.length },  // Show a gridline for each date
+                ticks: dataArray.slice(1).map(row => row[0]),  // Use each date as a tick
+                // showTextEvery: 1  // Force display of every tick label
+            },
+            vAxis: {
+                title: 'Scan Qty'
+            },
+            legend: { position: 'none' },
+            annotations: {
+                alwaysOutside: true,  // Positions labels outside the line points for visibility
+                textStyle: {
+                    fontSize: 12,
+                    color: '#000',
+                    auraColor: 'none'
+                }
+            },
+            pointSize: 5  // Increase point size for better visibility of values
+        };
+        // Create and draw the chart
+        var chart = new google.visualization.LineChart(document.getElementById('chartdiv'));
+        chart.draw(dataTable, options);
+    }
+
+    function OngoingPackingData() {
+        console.log("CatData");
+        $.ajax({
+
+            url: '@Url.Action("GetViewOngoingPacking", "UserDashboard", new { Area = "UserDashboard" })',
+            dataType: "json",
+            type: "GET",
+            success: function (data) {
+                OngoingPackingChart(data);
+                return false;
+            }
+        });
+        return false;
+    }
+
+    function OngoingPackingChart(data) {
+        console.log(data);
+        var dataArray = [['S.No', 'Buyer Name', 'Scan Quantity', 'Dispatch Start Date', 'Dispatch No.']];
+        var totalScanQuantity = 0;  // Variable to hold the total scan quantity
+
+        $.each(data, function (i, item) {
+            totalScanQuantity += item.scanQuantity;  // Accumulate total
+            var dateOnly = new Date(item.dispatchStartDate);
+            dataArray.push([i + 1, item.buyerName, item.scanQuantity, dateOnly, item.dispatchNo]);
+        });
+
+        console.log("OngoingPackingData", dataArray);
+        var dataTable = google.visualization.arrayToDataTable(dataArray);
+
+
+        // Format the DispatchStartDate column to display as 'ddMMM'
+        var dateFormatter = new google.visualization.DateFormat({ pattern: 'dd/MMM/yyyy' });
+        dateFormatter.format(dataTable, 2); // Apply formatting to the 3rd column (index 2)
+
+        // Set chart options
+        var options = {
+            title: 'Ongoing Packing Overview - Total Scan Quantity: ' + totalScanQuantity,
+            titleTextStyle: {
+                color: '#3e5c7e',  // Title color
+                fontSize: 18,      // Title font size
+                bold: true,        // Title bold
+                italic: false      // Title italic
+            },
+            backgroundColor: '#f5f5f5',  // Background color
+            height: 'auto',
+            width: '100%',
+            legend: { position: 'none' },
+            alternatingRowStyle: {
+                backgroundColor: '#ffffff',  // White for odd rows
+                color: '#333333'              // Dark text color
+            },
+            cssClassNames: {
+                headerCell: 'header-cell',    // Custom header cell class
+                tableCell: 'table-cell',       // Custom table cell class
+            },
+        };
+        // Create and draw the chart
+        var chart = new google.visualization.Table(document.getElementById('chartdiv'));
+        chart.draw(dataTable, options);
+    }
+    function SaleMonthWiseData() {
+        //alert("lkgop");
+        console.log("CatData");
+        $.ajax({
+
+            url: '@Url.Action("GetViewSaleMonthWise", "UserDashboard", new { Area = "UserDashboard" })',
+            dataType: "json",
+            type: "GET",
+            success: function (data) {
+                SaleMonthWiseChart(data);
+                return false;
+            }
+        });
+        return false;
+    }
+    function SaleMonthWiseChart(data) {
+        console.log(data);
+        var dataArray = [['SaleMonth', 'NoOfSheets', { role: 'annotation' }]];
+        $.each(data, function (i, item) {
+            console.log('Processing item:', item);
+            if (item.saleMonth) {
+                var dateOnly = item.saleMonth;
+                var monthName = item.saleMonthName;
+                if (item.saleMonth && item.saleYear) {
+                    var dateOnly = new Date(item.saleYear, item.saleMonth - 1, 1);
+                    var month = dateOnly.toLocaleString('default', { month: 'short' });
+                    var monthYear = month + ' ' + item.saleYear;
+                    dataArray.push([monthYear, item.noOfScan, item.noOfScan.toString()]);// Displays the short month name
+                } else {
+                    console.error('saleMonth or saleYear is missing for item:', item);
+                }
+            } else {
+                console.error('saleMonthName is missing for item:', item);
+            }
+        });
+        dataArray.sort(function (a, b) {
+            return a[3] - b[3];
+        });
+        var sortedDataArray = dataArray.map(function (item) {
+            return [item[0], item[1], item[2]];  // Only keep the month-year, NoOfScan, and annotation
+        });
+        console.log(dataArray);
+        var dataTable = google.visualization.arrayToDataTable(dataArray);
+
+        var options = {
+            title: '',
+            chartArea: { width: '60%' },
+            hAxis: {
+                title: 'Month-Year',  // Title for the X-Axis (Month and Year)
+                format: 'MMM-yyyy',
+                gridlines: { count: sortedDataArray.length },
+                ticks: sortedDataArray.slice(1).map(row => row[0]),  // Use month-year as ticks
+            },
+            vAxis: {
+                title: 'Scan Qty'
+            },
+
+            legend: { position: 'none' },
+            annotations: {
+                alwaysOutside: true,
+                textStyle: {
+                    fontSize: 12,
+                    color: '#000',
+                    auraColor: 'none'
+                }
+            },
+            pointSize: 5
+        };
+        var chart = new google.visualization.LineChart(document.getElementById('chartdiv'));
+        chart.draw(dataTable, options);
+    }
+
+
+    function SaleTrendData() {
+        console.log("CatData");
+        $.ajax({
+
+            url: '@Url.Action("GetViewSaleTrend", "UserDashboard", new { Area = "UserDashboard" })',
+            dataType: "json",
+            type: "GET",
+            success: function (data) {
+                SaleTrendChart(data);
+                return false;
+            }
+        });
+        return false;
+    }
+    function SaleTrendChart(data) {
+        // alert(data);
+        var dataArray = [['DispatchCompleteDate', 'NoOfSheets', { role: 'annotation' }]];
+
+        $.each(data, function (i, item) {
+            var dateOnly = new Date(item.dispatchCompleteDate);
+            dataArray.push([dateOnly, item.noOfScan, item.noOfScan.toString()]); // Add value as annotation
+        });
+        console.log("SaleTrendData", dataArray);
+        var dataTable = google.visualization.arrayToDataTable(dataArray);
+
+        var options = {
+            title: '',  // Add total in words to the title
+            chartArea: { width: '60%' },  // Increase width for better visibility
+            hAxis: {
+                title: 'Date',
+                format: 'ddMMM',  // Display date without time
+                gridlines: { count: data.length },  // Show a gridline for each date
+                ticks: dataArray.slice(1).map(row => row[0]),  // Use each date as a tick
+                // showTextEvery: 1  // Force display of every tick label
+            },
+            vAxis: {
+                title: 'Scan Qty'
+            },
+            legend: { position: 'none' },
+            annotations: {
+                alwaysOutside: true,  // Positions labels outside the line points for visibility
+                textStyle: {
+                    fontSize: 12,
+                    color: '#000',
+                    auraColor: 'none'
+                }
+            },
+            pointSize: 5  // Increase point size for better visibility of values
+        };
+        // Create and draw the chart
+        var chart = new google.visualization.LineChart(document.getElementById('chartdiv'));
+        chart.draw(dataTable, options);
+    }
+    function handleDashBoardClick(pointsid, pointsname) {
+        // alert(pointsname);
+        $("#chartheader").html(pointsname); // Set the chart header
+        $("#chartdiv").empty();
+        $("#chartdiv2").empty();
+
+        switch (pointsid) {
+            case 1:
+                google.charts.setOnLoadCallback(RMData);
+                break;
+            case 4:
+                var url = '@Url.Action("RMLedger", "RMStock", new { Area = "RMStock" })';
+                //alert(url);
+                $('#chartdiv').load(url, {}, function () {
+                    // $("#loading").hide();
+                });
+            // $("#chartdiv").html(`<iframe src="http://103.205.66.8:81/skydecorcr/PO/PO/POPrintNew/?poid=198&isphotoprint=0" width="100%" height="100%" frameborder="0"></iframe>`); break;
+            case 5:
+                google.charts.setOnLoadCallback(DispatchData);
+                break;
+            case 7:
+                google.charts.setOnLoadCallback(ThicknessData);
+                break;
+            case 8:
+                google.charts.setOnLoadCallback(MasterFinishData);
+                break;
+            case 9:
+                google.charts.setOnLoadCallback(CatData);
+                break;
+            case 10:
+                google.charts.setOnLoadCallback(ScanTrendData);
+                break;
+            case 11:
+                google.charts.setOnLoadCallback(OngoingPackingData);
+                break;
+            case 12:
+                google.charts.setOnLoadCallback(SaleTrendData);
+                break;
+            case 13:
+                google.charts.setOnLoadCallback(SaleMonthWiseData);
+                break;
+            case 14:
+                var url = '@Url.Action("NonMovingProductReport", "NonMovingProduct", new { Area = "NonMovingProduct" })';
+                $('#chartdiv').load(url, {}, function () {
+                });
+                break;
+            case 15:
+                var url = '@Url.Action("SaleOrderSummary", "SaleOrder", new { Area = "SaleOrder" })';
+                $('#chartdiv').load(url, {}, function () {
+                });
+                break;
+            case 16:
+                var url = '@Url.Action("DispatchSummaryDateWise", "Dispatch", new { Area = "Dispatch" })';
+                $('#chartdiv').load(url, {}, function () {
+                });
+                break;
+            case 17:
+                var url = '@Url.Action("SaleMonthCategoryWiseList", "SaleMonthCategoryWise", new { Area = "SaleMonthCategoryWise" })';
+                $('#chartdiv').load(url, {}, function () {
+                });
+                break;
+            case 18:
+                var url = '@Url.Action("SaleReportArticleWise", "SaleArticleWise", new { Area = "SaleArticleWise" })';
+                $('#chartdiv').load(url, {}, function () {
+                });
+                break;
+            // Add more cases for other `pointsid` values
+            default:
+                console.log("No matching function for PointsId:", pointsid);
+        }
+    }
+</script>
+
+<div class="clear"></div>
+@if (Model.ViewUserDashBoard.Count > 0)
+{
+    <div class="container containerheight">
+        <div class="row clearleft-custom flow-offset-1">
+            <div class="col-xs-12 col-sm-6 col-lg-2">
+                <div class="thumbnail thumbnail-mod-1">
+                    <div class="form">
+                        @foreach (var group in Model.ViewUserDashBoard.OrderBy(x => x.DashBoardPointCat).GroupBy(x => x.DashBoardPointCat))
+                        {
+                            <!-- Group Heading -->
+                            <h5>@group.Key</h5>
+
+                            <!-- Links for the current group -->
+                            @foreach (var onerow in group)
+                            {
+                                <a href="javascript:void(0);"
+                                   onclick="handleDashBoardClick(@onerow.DashBoardPointId, '@onerow.DashBoardPoint')"
+                                   class="dashboard-link">
+                                    @onerow.DashBoardPoint
+                                </a>
+                            }
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xs-12 col-sm-6 col-lg-10">
+                <div class="thumbnail">
+                    <div class="form">
+                        <h1 class="cnteralign" id="chartheader"></h1>
+                        <div id="chartdiv" style="min-height:600px; ">
+                        </div>
+                        <div id="chartdiv2" style="min-height:600px;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div style="text-align:center;">
+        <img src="~/images/dashboard.jpg" />
+    </div>
+}
+<div id="loading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+    <p style="position: absolute; top: 30%; left: 45%; color: White;">
+        Loading, please wait...<img src="../../images/ajax-loading.gif" />
+    </p>
+</div>

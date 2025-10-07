@@ -1,0 +1,22 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "PO Transit Tag List";
+}
+<p>
+    @Html.ActionLink("Create New PO Transit Tag", "CreatePOTransitTag", "POTransitTag","", new { @class = "btn btn-info" })
+</p>
+
+<div id="WTList"> </div>
+
+@section Scripts {
+    <script type="text/javascript">
+        $(document).ready(function () {
+            var url = '@Url.Action("POTransitTagList_Partial", "POTransitTag")';
+            $('#WTList').load(url, function () {
+                $("#WTDataTable").DataTable({
+                });
+            });
+        });
+    </script>
+}
+   

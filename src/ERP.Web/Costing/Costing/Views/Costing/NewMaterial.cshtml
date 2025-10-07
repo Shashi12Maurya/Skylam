@@ -1,0 +1,560 @@
+﻿@model ERP.Web.Areas.Costing.Models.CostingModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Material Analysis";
+}
+
+<div id="loading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+    <p style="position: absolute; top: 30%; left: 45%; color: White;">
+        Loading, please wait...<img src="../../images/ajax-loading.gif" />
+    </p>
+</div>
+
+<script src="~/js/1.7.1/jquery.min.js"></script>
+<script src="~/js/1.9.1/jquery-ui.min.js"></script>
+<script src="~/js/jquery-2.2.4.min.js"></script>
+
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+
+@section Scripts {
+    <script type="text/javascript">
+
+        $(document).on('keydown', '.qty,.compqty', function (e) { -1 !== $.inArray(e.keyCode, [46, 8, 9, 27, 13, 110, 190]) || (/65|67|86|88/.test(e.keyCode) && (e.ctrlKey === true || e.metaKey === true)) && (!0 === e.ctrlKey || !0 === e.metaKey) || 35 <= e.keyCode && 40 >= e.keyCode || (e.shiftKey || 48 > e.keyCode || 57 < e.keyCode) && (96 > e.keyCode || 105 < e.keyCode) && e.preventDefault() });
+
+        $(document).on('blur', '.qty,.compqty', function () {
+            if ($(this).val().length === 0) {
+                $(this).val('0');
+            }
+        });
+
+        //$(function () {
+        //    $("#productcategoryid").change(function () {
+        //        var value = $("#productcategoryid :selected").val();
+        //        //alert(value);
+        //        $.ajax({
+        //            cache: false,
+        //            url: '@Url.Action("GetProSubCategory")',
+        //            type: "GET",
+        //            data: { id: value },
+        //            dataType: 'JSON',
+        //            success: function (data) {
+        //                var data = JSON.parse(data);
+        //                var items = [];
+        //                items.push("<option value=''>" + "-- Select --" + "</option>");
+        //                for (var i = 0; i < data.length; i++) {
+        //                    items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+        //                }
+        //                $("#productsubcategoryid").html(items.join(' '));
+
+        //                $("#productsubcategoryid").selectpicker('refresh');
+        //            },
+        //        });
+        //    });
+        //});
+
+        //$(function () {
+        //    $("#productsubcategoryid").change(function () {
+        //        var belongto = $("#productsubcategoryid :selected").val();
+        //        $.ajax({
+        //            cache: false,
+        //            url: '@Url.Action("GetProductList")',
+        //            type: "GET",
+        //            data: { belongto: belongto },
+        //            dataType: 'JSON',
+        //            success: function (data) {
+        //                var data = JSON.parse(data);
+        //                var items = [];
+        //                items.push("<option value=''>" + "-- Select --" + "</option>");
+        //                for (var i = 0; i < data.length; i++) {
+        //                    items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+        //                }
+        //                $("#fitemid").html(items.join(' '));
+
+        //                $("#fitemid").selectpicker('refresh');
+        //            },
+        //        });
+        //    });
+        //});
+
+        $(function () {
+            $("#fitemid").change(function () {
+                var fitemid = parseInt($("#fitemid :selected").val());
+                $("#loading").show();
+                //alert(value);
+                $("#codedetails").html('');
+                $.ajax({
+                    cache: false,
+                    url: '@Url.Action("GetProductDetails")',
+                    type: "GET",
+                    data: { fitemid: fitemid },
+                    dataType: 'JSON',
+                    success: function (data) {
+                        var result = JSON.parse(data);
+                        if (result != null) {
+                            $("#productcolor").val(result.color);
+                            $("#productsize").val(result.sizeId);
+                            $("#PhotoPath").val(result.photoPath);
+                            var src = '@Url.Content("~/")' + result.photoPath;
+                            $("#image_preview").attr("src", src);
+                            var url = '@Url.Action("EditNewMaterial")';
+                            $('#materialpartial').load(url, { FitemId: fitemid, sizeid: result.sizeId, FormType: 1, colorid: result.color }, function () {
+                                $("#loading").hide();
+                            });
+                        }
+
+                    },
+                });
+            });
+        });
+
+    </script>
+}
+
+@*size related script*@
+<script type="text/javascript">
+
+    $(document).on('change', '.rmcategory', function () {
+        var tr = $(this).parents('tr');
+        var value = tr.find(".rmcategory :selected").val();
+        //alert("CompGroupId: " + value);
+
+        $.ajax({
+            cache: false,
+            url: '@Url.Action("GetSubCategory")',
+            type: "GET",
+            data: { id: value },
+            dataType: 'JSON',
+            success: function (data) {
+                var data = JSON.parse(data);
+                var items = [];
+                items.push("<option value=''>" + "-- SubCat --" + "</option>");
+                for (var i = 0; i < data.length; i++) {
+                    items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                }
+                tr.find(".rmsubcategory").html(items.join(' '));
+            },
+        });
+    });
+
+    $(document).on('change', '.rmsubcategory', function () {
+        var tr = $(this).parents('tr');
+        var value = tr.find(".rmsubcategory :selected").val();
+        //alert("CompGroupId: " + value);
+
+        $.ajax({
+            cache: false,
+            url: '@Url.Action("GetRMList")',
+            type: "GET",
+            data: { subcatId: value },
+            dataType: 'JSON',
+            success: function (data) {
+                var data = JSON.parse(data);
+                var items = [];
+                items.push("<option value=''>" + "-- RM --" + "</option>");
+                for (var i = 0; i < data.length; i++) {
+                    items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                }
+                tr.find(".rm").html(items.join(' '));
+                //tr.find(".rm").addClass("selectpicker show-tick");
+                //tr.find(".rm").attr('data-live-search', 'true');
+                //tr.find(".rm").selectpicker('refresh');
+            },
+        });
+    });
+
+    $(document).on('change', '.rm', function () {
+        var tr = $(this).parents('tr');
+        var ritemid = tr.find(".rm :selected").val();
+        tr.find(".rmid").val(ritemid);
+
+        $.ajax({
+            cache: false,
+            url: '@Url.Action("GetRMDetails")',
+            type: "GET",
+            data: { ritemid: ritemid },
+            dataType: 'JSON',
+            success: function (data) {
+                //alert('success');
+                //alert(data);
+                var result = JSON.parse(data);
+                tr.find(".unit").val(result.costUnitSName);
+                tr.find(".rate").val(result.costPrice);
+                //tr.find(".cwas").val(result.was);
+                //tr.find(".bomwas").val(result.boM_WAS_Percent);
+                if (result.was == null) {
+                    tr.find(".cwas").val('0.00');
+                }
+                else {
+                    tr.find(".cwas").val(result.was);
+                }
+
+                if (result.was == null) {
+                    tr.find(".bomwas").val('0.00');
+                }
+                else {
+                    tr.find(".bomwas").val(result.boM_WAS_Percent);
+                }
+            },
+        });
+
+        $.ajax({
+            cache: false,
+            url: '@Url.Action("GetSupplier")',
+            type: "GET",
+            data: { ritemid: ritemid },
+            dataType: 'JSON',
+            success: function (data) {
+                var data = JSON.parse(data);
+                var items = [];
+                items.push("<option value=''>" + "-- Supplier --" + "</option>");
+                for (var i = 0; i < data.length; i++) {
+                    items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                }
+                tr.find(".supp").html(items.join(' '));
+            },
+        });
+    });
+
+    $(document).on('change', '.supp', function () {
+        var tr = $(this).parents('tr');
+        var suppid = tr.find(".supp :selected").val();
+        tr.find(".suppid").val(suppid);
+    });
+
+    $(document).on('change', '.compgroup', function () {
+        var tr = $(this).parents('tr');
+        var value = tr.find(".compgroup :selected").val();
+        //alert("CompGroupId: " + value);
+        tr.find(".compgroupid").val(value);
+
+        $.ajax({
+            cache: false,
+            url: '@Url.Action("GetComponentList")',
+            type: "GET",
+            data: { id: value },
+            dataType: 'JSON',
+            success: function (data) {
+                var data = JSON.parse(data);
+                var items = [];
+                items.push("<option value=''>" + "-- Component --" + "</option>");
+                for (var i = 0; i < data.length; i++) {
+                    items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                }
+                tr.find(".comp").html(items.join(' '));
+            },
+        });
+    });
+
+    $(document).on('change', '.comp', function () {
+        var tr = $(this).parents('tr');
+        var compid = tr.find(".comp :selected").val();
+        tr.find(".compid").val(compid);
+    });
+
+    $(document).on('change', '.process', function () {
+        var tr = $(this).parents('tr');
+        var processid = tr.find(".process :selected").val();
+        tr.find(".processid").val(processid);
+    });
+
+    $(document).on('click', '#newsize', function () {
+        var $newRow = $('tr.rowforcopy').clone();
+        $($newRow).addClass('mycontainer').removeClass('rowforcopy');
+        //$('.rm', $newRow).addClass("selectpicker show-tick");
+        //$('.rm', $newRow).attr('data-live-search', 'true');
+        //$('.rm', $newRow).selectpicker('refresh');
+        $(this).parents('table').prepend($newRow);
+        //Replace add button with remove button
+        $(this).addClass('removerow').val('X').removeClass('btn-success').addClass('btn-danger');
+    });
+
+    $(document).on('click', '#newrm', function () {
+
+        //Check duplicate RM
+        var rmid = $(this).parents('tr').find(".rmid").val();
+        //alert(rmid);
+        if (isNaN(rmid) || rmid == 0) {
+            alert("Please Select Raw Material !");
+            return;
+        }
+
+        var rmqty = $(this).parents('tr').find(".qty ").val();
+        if (rmqty <= 0) {
+            alert("RM Qty should be greater than 0 !");
+            return;
+        }
+
+        var compid = $(this).parents('tr').find(".compid").val();
+        console.log("selected rmid - " + rmid);
+        console.log("selected compid - " + compid);
+
+        var sno = 0;
+        var duplicatermfound = false;
+        $('#orderdetailsItems tr.mycontainer').each(function (index, ele) {
+            if (sno > 0) { // to avoid first row
+                var RitemId = parseInt($('.rmid', this).val());
+                var CompID = parseInt($('.compid', this).val());
+
+                if (RitemId > 0 && CompID > 0) {
+                    console.log("table RitemId - " + RitemId);
+                    console.log("table CompID - " + CompID);
+                    if (RitemId == rmid && CompID == compid) {
+                        duplicatermfound = true;
+                    }
+                }
+            }
+            sno = sno + 1;
+        })
+        if (duplicatermfound) {
+            alert("RM allready exist for this component in Row - " + sno);
+            return;
+        }
+        //Check duplicate RM  Close
+
+        var $newRow = $('tr.hidden_tr').clone();
+        $($newRow).addClass('mycontainer').removeClass('hidden_tr');
+        //$('.rm', $newRow).addClass("selectpicker show-tick");
+        //$('.rm', $newRow).attr('data-live-search', 'true');
+        //$('.rm', $newRow).selectpicker('refresh');
+
+        $(this).parents('table').prepend($newRow);
+
+
+        //alert("newrm");
+        //Replace add button with remove button
+        $(this).addClass('removerow').val('X').removeClass('btn-success').addClass('btn-danger').removeAttr("id");
+    });
+
+    //remove button click event
+    $(document).on('click', '.removerow', function () {
+        var old = $(this);
+        $("#dialog-confirm").dialog({
+            resizable: false,
+            height: "auto",
+            width: 400,
+            modal: true,
+            buttons: {
+                "Yes": function () {
+                    $(this).dialog("close");
+                    old.parents('tr').remove();
+                },
+                Cancel: function () {
+                    $(this).dialog("close");
+                }
+            }
+        });
+    });
+</script>
+
+<script type="text/javascript">
+
+    $(function () {
+        $('#submit').click(function () {
+            var grid = $('#orderdetailsItems tr.mycontainer').html();
+            //alert("grid :" + grid);
+            if (grid === undefined) {
+                alert("Please Add Raw Material before Save.");
+                return;
+            }
+            //return;
+            var isAllValid = true;
+            var list = [];
+            var CostingRMlist = [];
+            var elementlist = [];
+            var CostingCurrencylist = [];
+            var sizermlist = [];
+            $("#loading").show();
+            $('#orderdetailsItems tr.mycontainer').each(function (index, ele) {
+                var RitemId = $('.rmid', this).val();
+                if (RitemId > 0) {
+                    var orderItem = {
+                        RitemId: parseInt($('.rmid', this).val()),
+                        RMQty: parseFloat($('.qty', this).val()),
+                        RMPrice: parseFloat($('.rate', this).val()),
+                        CWAS: parseFloat($('.cwas', this).val()),
+                        BOMWAS: parseFloat($('.bomwas', this).val()),
+                        IsComponent: 0,
+                        Remark: $('.remark', this).val(),
+                        Photo: '-',
+                    }
+                    list.push(orderItem);
+                }
+            })
+            if (isAllValid) {
+                var masterdata = {
+                    EditMode: parseInt($('#EditMode').val()),
+                    FormType: 1,
+                    CostingID: parseInt($('#costid').val()),
+                    FitemId: parseInt($("#fitemid :selected").val()),
+                    SizeId: parseInt($("#productsize").val()),
+                    ColorId: parseInt($("#productcolor").val()),
+                    CostingRMComponentModel: list,
+                    CostingRMModel: CostingRMlist,
+                    CostingElModel: elementlist,
+                    CostingCurrencyModel: CostingCurrencylist,
+                    CostingSizeRMModel: sizermlist
+                }
+                $.ajax({
+                    type: 'POST',
+                    url: '@Url.Action("SaveNewMaterial")',
+                    data: JSON.stringify(masterdata),
+                    contentType: 'application/json',
+                    success: function (data) {
+                        if (data == "Record Save") {
+                            alert('Successfully saved');
+                            window.location.href = '@Url.Action("NewMaterial", "Costing")';
+                        }
+                        else if (data == "Record Updated") {
+                            alert('Successfully Updated');
+                            window.location.href = '@Url.Action("NewMaterial", "Costing")';
+                            //window.location.href = '@Url.Action("MaterialList", "Costing")';
+                        }
+                        else { alert('Error'); }
+                        $('#submit').val('Save');
+                    },
+                    error: function (error) {
+                        console.log(error);
+                        $('#submit').val('Save');
+
+                        $("#loading").hide();
+                    }
+                });
+            }
+        });
+    });
+
+    //$(function () {
+    //    $("#cbo_party").change(function () {
+    //        var Partyid = $("#cbo_party :selected").val();
+
+    //    $.ajax({
+    //        cache: false,
+    //        url: '@Url.Action("GetPartyFItemList")',
+    //        type: "GET",
+    //        data: { Partyid: Partyid },
+    //        dataType: 'JSON',
+    //        success: function (data) {
+    //            var data = JSON.parse(data);
+    //            var items = [];
+    //            items.push("<option value=''>" + "-- Select --" + "</option>");
+    //            for (var i = 0; i < data.length; i++) {
+    //                items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+    //            }
+    //            $("#fitemid").html(items.join(' '));
+    //            $("#fitemid").selectpicker('refresh');
+    //        },
+    //    });
+
+    //    });
+    //});
+
+
+
+</script>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+    });
+</script>
+
+@*<p>
+        @Html.ActionLink("Material List", "MaterialList", "Costing", "", new { @class = "btn btn-info" })
+    </p>*@
+
+<div class="clear"></div>
+<div class="containerheight">
+
+    <div class="row clearleft-custom flow-offset-1">
+        <div class="col-xs-12 col-sm-6 col-lg-4">
+            <div class="thumbnail thumbnail-mod-1">
+                <div class="form">
+                    <div id="hiddenfeilds">
+                        @Html.HiddenFor(a=>a.ColorId,new{id="productcolor"})
+                        @Html.HiddenFor(a=>a.SizeId,new{id="productsize"})
+                        @Html.HiddenFor(a => a.PhotoPath)
+                    </div>
+                    <p class="contact">
+                        @Html.LabelFor(a => a.FitemId)
+                    </p>
+                    @Html.DropDownListFor(a => a.FitemId, new SelectList(Model.ProductCodeList, "Value", "Text", Model.FitemId), "-- Select --", new { id = "fitemid", @class = "selectpicker show-tick " })
+                    <p class="contact">
+                        <label>Product Image</label>
+                    </p>
+                    <div style="height:125px; overflow:auto">
+                        <img id="image_preview" src="@Url.Content("~/uploads/productphotos/productphoto.jpg")" alt="" width="210" height="120" />
+                    </div>
+                    @*  <p class="contact">
+                    @Html.LabelFor(a => a.ColorId)
+                    </p>
+                    @Html.DropDownListFor(a => a.ColorId, new SelectList(Model.ColorList, "Value", "Text", Model.ColorId), "-- Select --", new { id = "colorid", @class = "selectpicker show-tick " })
+
+
+                    <p class="contact">
+                    @Html.LabelFor(a => a.SizeId)
+                    </p>
+                    @Html.DropDownListFor(a => a.SizeId, new SelectList(Model.SizeList, "Value", "Text", Model.SizeId), "-- Select --", new { id = "sizeid", @class = "selectpicker show-tick " })*@
+
+
+                </div>
+            </div>
+        </div>
+
+
+
+        <div class="col-xs-12 col-sm-6 col-lg-4">
+            <div class="thumbnail thumbnail-mod-1">
+                <div class="form">
+                    <p class="contact">
+                        <label>&nbsp;</label>
+                    </p>
+                    <p class="contact">
+                        <label>&nbsp;</label>
+                    </p>
+                    <p class="contact">
+                        <label>&nbsp;</label>
+                    </p>
+                    <p class="contact">
+                        <label>&nbsp;</label>
+                    </p>
+                    <p class="contact">
+                        <label>&nbsp;</label>
+                    </p>
+
+                    <p class="contact">
+                        <label>&nbsp;</label>
+                    </p>
+                    <input id="submit" type="submit" value="Save Analysis" class="button" />
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="clear"></div>
+
+<div class="container">
+    <ul class="nav nav-tabs">
+        <li class="active"><a data-toggle="tab" href="#tab1">RM Details</a></li>
+        @*        <li><a data-toggle="tab" href="#tab2">Size Related RM </a></li>*@
+    </ul>
+    <div class="tab-content">
+        <div id="tab1" class="tab-pane active">
+            <div id="materialpartial"></div>
+        </div>
+        <div id="tab2" class="tab-pane">
+            <div id="materialpartial1"></div>
+        </div>
+    </div>
+</div>
+
+
+<div id="dialog-confirm" title="Remove Confirmation" style="display:none;">
+    <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;"></span>This Row will be Remove. Are you sure?</p>
+</div>

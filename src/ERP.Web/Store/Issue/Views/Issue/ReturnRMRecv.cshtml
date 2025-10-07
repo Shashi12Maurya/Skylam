@@ -1,0 +1,395 @@
+﻿@model ERP.Web.Areas.Issue.Models.IssueModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Return RM Receive";
+}
+
+<script src="~/js/1.7.1/jquery.min.js"></script>
+<script src="~/js/1.9.1/jquery-ui.min.js"></script>
+
+@section Scripts {
+    <script type="text/javascript">
+        $(function () {
+            $('#ReqQty').on('keydown', function (e) { -1 !== $.inArray(e.keyCode, [46, 8, 9, 27, 13, 110, 190]) || (/65|67|86|88/.test(e.keyCode) && (e.ctrlKey === true || e.metaKey === true)) && (!0 === e.ctrlKey || !0 === e.metaKey) || 35 <= e.keyCode && 40 >= e.keyCode || (e.shiftKey || 48 > e.keyCode || 57 < e.keyCode) && (96 > e.keyCode || 105 < e.keyCode) && e.preventDefault() });
+        })
+
+        $(function () {
+            $("#ReturnRMID").change(function () {
+                var ReturnRMID = $("#ReturnRMID :selected").val();
+                //alert(ReqRMID);
+
+                $.ajax({
+                    cache: false,
+                    url: '@Url.Action("GetReturnRMRecord")',
+                    type: "GET",
+                    data: { RetRMId: ReturnRMID },
+                    dataType: 'JSON',
+                    success: function (data) {
+                        //var data = JSON.stringify(data);
+                        //alert("data:" + data);
+
+                        //$("#Department").val(data[0].departmentCode);
+                        $("#Department").val(data[0].departmentName);
+                        $("#DepartmentId").val(data[0].departmentId);
+                    },
+                });
+
+                $('#WTDataTable').html('');
+                var url = '@Url.Action("GetViewRetRMList", "Issue")';
+                $('#WTDataTable').load(url, { ReturnRMID: ReturnRMID });
+            });
+        });
+    </script>
+}
+
+<script type="text/javascript">
+    $(function () {
+        $(document).on('click', '.issue', function () {
+            //alert("issue");
+            $(this).parents('tr').css("background", "yellow");
+            var rm = $(this).parents('tr').find('.rm').text();
+            var rqty = parseFloat($(this).parents('tr').find('.rqty').text());
+            var cunit = $(this).parents('tr').find('.cunit').text();
+            var ritemid = parseInt($(this).parents('tr').find(".ritemid").text());
+            //alert(ritemid);
+            $('#RawMaterial').val(rm);
+            $('#ReqQty').val(rqty);
+            $('#CostUnitSName').val(cunit);
+            $('#txt_issueqty').text("Qty [" + cunit + "]");
+            $('#RitemId').val(ritemid);
+            $.ajax({
+                cache: false,
+                url: '@Url.Action("GetSupplierListFromRM")',
+                type: "GET",
+                data: { rmid: ritemid },
+                dataType: 'JSON',
+                success: function (data) {
+                    var data = JSON.parse(data);
+                    var items = [];
+                    items.push("<option value=''>" + "-- Select --" + "</option>");
+                    for (var i = 0; i < data.length; i++) {
+                        items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                    }
+                    $("#cbo_supplier").html(items.join(' '));
+                },
+            });
+
+            $('#cbo_rackno, #cbo_lotno').val('');
+            $('#CurrentStock').val('0');
+            $('#IssueQty').val('0');
+        });
+    });
+
+    $(function () {
+        $("#cbo_supplier").change(function () {
+            var supplierid = $("#cbo_supplier :selected").val();
+            var ritemid = $('#RitemId').val();
+            //alert("supp:" + supplierid + ", ritemid:" + ritemid);
+
+            $.ajax({
+                cache: false,
+                url: '@Url.Action("GetRackListFromRitemNSupplierid")',
+                type: "GET",
+                data: { ritemid: ritemid, supplierid: supplierid },
+                dataType: 'JSON',
+                success: function (data) {
+                    var data = JSON.parse(data);
+                    var items = [];
+                    items.push("<option value=''>" + "-- Select --" + "</option>");
+                    for (var i = 0; i < data.length; i++) {
+                        items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                    }
+                    $("#cbo_rackno").html(items.join(' '));
+                },
+            });
+
+            $('#cbo_lotno').val('');
+            $('#CurrentStock').val('0');
+
+        });
+    });
+
+    $(function () {
+        $("#cbo_rackno").change(function () {
+            var ritemid = $('#RitemId').val();
+            var supplierid = $('#cbo_supplier :selected').val();
+            var rackid = $('#cbo_rackno :selected').val();
+            $.ajax({
+                cache: false,
+                url: '@Url.Action("GetBatch_LotNoFromRM_Supp_Rack")',
+                type: "GET",
+                data: { ritemid: ritemid, suppid: supplierid, rackid: rackid },
+                dataType: 'JSON',
+                success: function (data) {
+                    var data = JSON.parse(data);
+                    var items = [];
+                    items.push("<option value=''>" + "-- Select --" + "</option>");
+                    for (var i = 0; i < data.length; i++) {
+                        items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                    }
+                    $("#cbo_lotno").html(items.join(' '));
+                },
+            });
+
+            $('#CurrentStock').val('0');
+
+        });
+    });
+
+    $(function () {
+        $("#cbo_lotno").change(function () {
+            var ritemid = $('#RitemId').val();
+            var supplierid = $('#cbo_supplier :selected').val();
+            var rackid = $('#cbo_rackno :selected').val();
+            var lotno = $('#cbo_lotno :selected').text();
+               // $('#LotNo').val(lotno);
+
+                $.ajax({
+                cache: false,
+                url: '@Url.Action("GetRMRackStock")',
+                type: "GET",
+                data: { ritemid: ritemid, suppid: supplierid, rackid: rackid, lotno: lotno },
+                dataType: 'JSON',
+                success: function (data) {
+                    var stock = parseFloat(data);
+                    $("#CurrentStock").val(stock.toFixed(4));
+                },
+            });
+            //var ritemid = $('#RitemId').val();
+            //var supplierid = $('#cbo_supplier :selected').val();
+            //var lotno = $('#cbo_lotno :selected').text();
+            $.ajax({
+                cache: false,
+                url: '@Url.Action("GetLotRMRate")',
+                type: "GET",
+                data: { rmid: ritemid, suppid: supplierid, lotno: lotno },
+                dataType: 'JSON',
+                success: function (data) {
+                    var stock = parseFloat(data);
+                    $("#Rate").val(stock.toFixed(4));
+                },
+            });
+        });
+    });
+
+    $(function () {
+        $(document).on('click', '#add', function () {
+            //alert("in");
+            var rm = $('#RawMaterial').val();
+            var ritemid = $('#RitemId').val();
+            var issueqty = parseFloat($('#IssueQty').val());
+            var issueside = 0;
+            var costunitsname = $('#CostUnitSName').val();
+            var supplierid = $('#cbo_supplier :selected').val();
+            var supplier = $('#cbo_supplier :selected').text();
+            var rack = $('#cbo_rackno :selected').text();
+            var lotno = $('#cbo_lotno :selected').text();
+            //alert("lotno:"+lotno);
+            var rackid = $('#cbo_rackno :selected').val();
+            var currentstock = $('#CurrentStock').val();
+
+            if (ritemid == 0) {
+                alert("Please select RM");
+                return;
+            }
+
+            if (issueqty > currentstock) {
+                alert("Issue qty cannot be greater than current stock");
+                return;
+            }
+            var tableritemid = 0;
+            var tablesupplierid = 0;
+            var tablerackid = 0;
+            var ritem_status = 0;
+
+            $('#orderdetailsItems tr').each(function () {
+                tableritemid = parseInt($('.ritemid', this).text());
+                tablesupplierid = parseInt($('.supplierid', this).text());
+                tablerackid = parseInt($('.rackid', this).text());
+                if (ritemid == tableritemid ) {
+                    ritem_status = 1;
+                }
+            });
+            if (ritem_status == 1) {
+                alert("RM already add on list.");
+                return;
+            }
+            $('#orderdetailsItems').append('<tr class="mycontainer"><td class="">' + rm + '</td><td>' + supplier + '</td><td>' + rack + '</td><td class="lotno">' + lotno + '</td><td class="qty">' + issueqty.toFixed(3) + '</td><td class="hidden side">' + issueside.toFixed(3) + '</td><td class="unit">' + costunitsname + '</td><td class="ritemid hidden">' + ritemid + '</td><td class="supplierid hidden">' + supplierid + '</td><td class="rackid hidden">' + rackid + '</td><td><button type="button" class="btn remove btn-danger"><span class="glyphicon glyphicon-trash"></span> </button></td></tr>')
+        });
+    });
+
+    $(function () {
+        //remove button click event
+        $('#orderdetailsItems').on('click', '.remove', function () {
+            //$(this).parents('tr').remove();
+            //CalTotal();
+            var old = $(this);
+            $("#dialog-confirm").dialog({
+                resizable: false,
+                height: "auto",
+                width: 400,
+                modal: true,
+                buttons: {
+                    "Yes": function () {
+                        $(this).dialog("close");
+                        old.parents('tr').remove();
+                        //CalTotal();
+                    },
+                    Cancel: function () {
+                        $(this).dialog("close");
+                    }
+                }
+            });
+        });
+    });
+
+    $(function () {
+        $('#submit').click(function () {
+            //alert("save");
+            var isAllValid = true;
+
+            var norow = $('#orderdetailsItems .mycontainer').html();
+            //alert(norow);
+            if (norow === undefined) {
+                alert("Please Add Record");
+                return;
+            }
+
+            var list = [];
+            $('#orderdetailsItems tr').each(function (index, ele) {
+                var childata = {
+                    RitemId: parseInt($('.ritemid', this).text()),
+                    IssueQty: parseFloat($('.qty', this).text()),
+                    IssueSide: parseFloat($('.side', this).text()),
+                    SupplierId: parseInt($('.supplierid', this).text()),
+                    RackId: parseInt($('.rackid', this).text()),
+                    LotNo: $('.lotno', this).text(),
+                    Unit: $('.unit', this).text(),
+                    RMRemark: $('.rmremark', this).text(),
+                }
+                list.push(childata);
+                //alert(childata);
+                //var re = JSON.stringify(childata);
+                //alert(re);
+            })
+
+            if (isAllValid) {
+                var masterdata = {
+                    IssueDate: $('#IssueDate').val(),
+                    ReturnRMID: parseInt($('#ReturnRMID :selected').val()),
+                    DepartmentId: parseInt($('#DepartmentId').val()),
+                    IssueChildModel: list
+                }
+                $(this).val('Please wait...');
+                //var re = JSON.stringify(masterdata);
+                //alert(re);
+                //return;
+
+                $.ajax({
+                    type: 'POST',
+                    url: '@Url.Action("PostReturnRMRecv")',
+                    data: JSON.stringify(masterdata),
+                    contentType: 'application/json',
+                    success: function (data) {
+                        if (data == "Record Save") {
+                            alert('Successfully saved');
+                            window.location.href = '@Url.Action("ReturnRMRecv", "Issue")';
+                        }
+                        else {
+                            alert(data);
+                        }
+                        $('#submit').val('Return Receive');
+                    },
+                    error: function (error) {
+                        alert(data);
+                        console.log(error);
+                        $('#submit').val('Error');
+                    }
+                });
+            }
+        });
+    });
+
+</script>
+@*<div class="">
+        <div class="col-xs-12 col-sm-6 col-lg-4">
+            <div class="thumbnail thumbnail-mod-1">
+                <div class="form">
+                    <p class="contact">@Html.LabelFor(a => a.ReqRMNo)</p>
+                    @Html.TextBoxFor(a => a.ReqRMNo, new { @class = "", @disabled = "true" })
+                    <p class="contact">@Html.LabelFor(a => a.ReqRMDate)</p>
+                    @Html.TextBoxFor(a => a.ReqRMDate, "{0:yyyy-MM-dd}", new { @type = "date", @class = "", @disabled = "true" })
+                    <p class="contact">@Html.LabelFor(a => a.ReqRMID)</p>
+                    @Html.DropDownListFor(a => a.ReqRMID, new SelectList(Model.ReqRMNoList, "Value", "Text", Model.ReqRMID), "-- Select --")
+
+                </div>
+            </div>
+        </div>
+    </div>*@
+<div class="form">
+    @Html.DropDownListFor(a => a.ReturnRMID, new SelectList(Model.RetRMNoList, "Value", "Text", Model.ReturnRMID), "-- Select --")
+    @Html.TextBoxFor(a => a.RetRMRcvNo, new { @class = "", @disabled = "true" })
+    @Html.TextBoxFor(a => a.IssueDate, "{0:yyyy-MM-dd}", new { @type = "date", @disabled = "true" })
+    @Html.TextBoxFor(a => a.Department, new { @disabled = "true" })
+    @Html.HiddenFor(a => a.DepartmentId)
+</div>
+
+<div id="WTDataTable" style="min-height:100px"></div>
+
+
+<div class="">
+    <div class="">
+        <div class="col-xs-12 col-sm-6 col-lg-4">
+            <div class="thumbnail thumbnail-mod-1">
+                <div class="form">
+                    <p class="contact">
+                        @Html.LabelFor(a => a.SupplierId)
+                    </p>
+                    @Html.DropDownListFor(a => a.SupplierId, new SelectList(Model.SupplierList, "Value", "Text", Model.SupplierId), "-- Select --", new { id = "cbo_supplier", @required = "true", })
+
+                    <p class="contact">
+                        @Html.LabelFor(a => a.RackId)
+                    </p>
+                    @Html.DropDownListFor(a => a.RackId, new SelectList(Model.RackList, "Value", "Text", Model.RackId), "-- Select --", new { id = "cbo_rackno", @required = "true", })
+
+                    <p class="contact">
+                        @Html.LabelFor(a => a.LotNo)
+                    </p>
+                    @Html.DropDownListFor(a => a.LotNo, new SelectList(Model.LotNoList, "Value", "Text", Model.LotNo), "-- Select --", new { id = "cbo_lotno", @required = "true", })
+                     
+                    <p class="contact">
+                        @Html.LabelFor(a => a.CurrentStock)
+                    </p>
+                    @Html.TextBoxFor(x => x.CurrentStock, new { @readonly = "true", @class="rightalign" })
+
+                    <p class="contact">
+                        @Html.LabelFor(a => a.IssueQty, new { id = "txt_issueqty" })
+                    </p>
+                    @Html.TextBoxFor(x => x.IssueQty, new { @required = "true", @style = "width:100px" })
+                    <input id="add" type="button" value="Add" class="button" style="width:100px!important;"/>
+
+                    @Html.HiddenFor(x => x.RawMaterial)
+                    @Html.HiddenFor(x => x.ReqQty)
+                    @Html.HiddenFor(x => x.CostUnitSName)
+                    @Html.HiddenFor(x => x.RitemId, new { id = "RitemId" })
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div>
+    <div id="orderItems" style="min-height:100px;">
+        <table class="table table-responsive" id="orderdetailsItems" style="border:groove">
+            <tbody></tbody>
+        </table>
+    </div>
+</div>
+
+<div class="container">
+    <input id="submit" type="button" value="Return Receive" class="button" />
+</div>
+
+<div id="dialog-confirm" title="Remove Confirmation" style="display:none;">
+    <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;"></span>This Row will be Remove. Are you sure?</p>
+</div>

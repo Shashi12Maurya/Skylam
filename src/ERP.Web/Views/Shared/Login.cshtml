@@ -1,0 +1,54 @@
+﻿@model ERP.Domain.Entities.UserDetails
+@{
+    Layout = null;
+}
+
+<link href="~/lib/bootstrap/dist/css/bootstrap.css" rel="stylesheet" type="text/css">
+<link href="~/css/style-home.css" rel="stylesheet" type="text/css">
+<link rel="stylesheet" type="text/css" href="~/css/form.css" />
+<title>ERP Login</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=0">
+<body>
+    <div class="body">
+        <div id="flex">
+            <div id="a"><img src="@Url.Content("~/images/img-home.jpg")"></div>
+            <div id="b">
+                <div class="login-content">
+                    <img src="@Url.Content("~/images/logo-home.png")" alt="Log">
+                    <p>Sign in</p>
+                    @using (Html.BeginForm("Login", "Login", FormMethod.Post, new { enctype = "multipart/form-data" }))
+                    {
+                        <div class="margin-15">
+                            <div class="form-group">
+                                @Html.TextBoxFor(a => a.LoginName, new { autocomplete = "off", @required = "true", @placeholder = "LoginName", @class = "form-control input-lg" })
+                            </div>
+                            <div class="form-group">
+                                @Html.PasswordFor(a => a.Password, new { autocomplete = "off", @required = "true", @placeholder = "Passward", @class = "form-control input-lg" })
+                            </div>
+
+                            @{
+                                var errorMessage = Context.Request.Cookies["ErrorMessage"];
+                                if (!string.IsNullOrEmpty(errorMessage))
+                                {
+                                    <div class="alert alert-danger">
+                                        @errorMessage
+                                    </div>
+                                    Context.Response.Cookies.Delete("ErrorMessage");
+                                }
+                            }
+
+                            <p class="contact loginfail">@ViewData["error"]</p>
+                            <div class="form-group">
+                                <input id="submit" name="submit" type="submit" class="btn btn-primary btnlogin" value="Login">
+                            </div>
+                        </div>
+                    }
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+</body>
+

@@ -1,0 +1,186 @@
+﻿@using ERP.Domain.Entities;
+@using Microsoft.AspNetCore.Http;
+@model IEnumerable<ViewPOPrint>
+@{
+    string ReportServiceUrl = @Context.Session.GetString("crurl");
+    int rowNumber = 1;
+}
+<style>
+    #purchase_order {
+        font-size: larger;
+        font-weight: 400;
+    }
+
+    #one {
+        font-weight: 400;
+    }
+
+    #approval_pending {
+        background-color: red;
+        text-align: center;
+        font-weight: 900;
+    }
+
+    #approved {
+        background-color: #8DECB4;
+        text-align: center;
+        font-weight: 900;
+    }
+
+    #pono {
+        display: block;
+        border: 2px solid black;
+    }
+</style>
+
+<a href=""><img src="~/images/excel.png" value="Excel" class="" id="excel1" /></a>
+
+<div>
+    <table id="WTDataTable2" class="table table-bordered dt-responsive" style="width:1200px !important;" cellspacing="0" border="1">
+        <tbody>
+
+            <tr>
+                <td colspan="4" style="border:none !important" ">
+                    <b style="border:none !important">@Model.FirstOrDefault().CName</b><br /><p style="border:none !important">@Model.FirstOrDefault().BranchAddress</p>
+                    <b style="border:none !important">ShipTo</b><br/>
+                    <b style="border:none !important">@Model.FirstOrDefault().ShipTo</b><br /><p style="border:none !important">@Model.FirstOrDefault().ShipToAddress</p>
+                </td>
+                <td colspan="3" class="rightalign" style="border:none !important" id="purchase_order">PURCHASE ORDER</td>
+            </tr>
+            <tr>
+                <td colspan="5" style="border:none !important"></td>
+                <td colspan="2" style="border:none !important"><b>PO No.</b></td>
+                <td colspan="3" id="pono" class="thleftalign td-nowrap">@Model.FirstOrDefault().Pono</td>
+            </tr>
+            <tr>
+                <td colspan="5" style="border:none !important"></td>
+                <td colspan="2" style="border:none !important"><b>PO Date</b></td>
+                <td style="border:none !important" colspan="1" class="thleftalign">@Model.FirstOrDefault().Podate.ToString("dd/MMM/yyyy")</td>
+            </tr>
+            <tr>
+                <td colspan="5" style="border:none !important"></td>
+                <td colspan="2" style="border:none !important"><b>Delivery Date</b></td>
+                <td colspan="1" style="border:none !important" class="thleftalign">@Model.FirstOrDefault().Dldate.ToString("dd/MMM/yyyy")</td>
+            </tr>
+            <tr>
+                <td colspan="5" style="border:none !important"><b>Supplier</b></td>
+                <td colspan="2" style="border:none !important"><b>Payment Terms</b></td>
+                <td colspan="3" style="border:none !important" class="thleftalign">@Model.FirstOrDefault().PaymentTerm</td>
+            </tr>
+            <tr>
+                <td colspan="5" style="border:none !important">@Model.FirstOrDefault().SupplierName</td>
+                <td colspan="2" style="border:none !important"><b>Delivery Terms</b></td>
+                <td colspan="3" style="border:none !important" class="thleftalign">@Model.FirstOrDefault().DeliveryTerm</td>
+            </tr>
+            <tr>
+                <td colspan="5" style="border:none !important">GSTN:@Model.FirstOrDefault().CompanyGSTN</td>
+                <td colspan="2" style="border:none !important"><b>Transport</b></td>
+                <td colspan="3" style="border:none !important" class="thleftalign">@Model.FirstOrDefault().Transport</td>
+            </tr>
+            <tr>
+                <td colspan="8" style="border:none !important"></td>
+            </tr>
+            @if (Model.FirstOrDefault().IsApproved == 1)
+            {
+                <tr>
+                    <td colspan="8" style="background-color:#8DECB4" id="approved">Approved</td>
+                </tr>
+            }
+            else
+            {
+                <tr>
+                    <td colspan="8" style="background-color:red" id="approval_pending">Approval Pending</td>
+                </tr>
+            }
+            <tr>
+                <th>SNo</th>
+                <th>Code/Description</th>
+                <th>HSN Code</th>
+                <th class="rightalign">QTY</th>
+                <th>UNIT</th>
+                <th class="rightalign">Price<p id="one">(RS)</p></th>
+                <th class="rightalign">Amount<p id="one">(RS)</p></th>
+                <th class="rightalign">CGST/SGST<p id="one">(RS)</p></th>
+            </tr>
+            @foreach (var onerow in Model)
+            {
+                <tr>
+                    <td style="width:10px !important;">@(rowNumber++)</td>
+                    <td>@onerow.SubCategoryName<br />@onerow.Full_Name</td>
+                    <td>@onerow.HSNCode</td>
+                    <td class="rightalign">@onerow.Qty</td>
+                    <td>@onerow.Unit</td>
+                    <td class="rightalign">@onerow.Rate.ToString("0.00")</td>
+                    <td class="rightalign">@onerow.Amount.ToString("0.00")</td>
+                    <td class="rightalign">@onerow.CGSTAmt.ToString("0.00")<br />@onerow.SGSTAmt.ToString("0.00")</td>
+                </tr>
+            }
+          @*   @for (int i = 0; i <= 4; i++)
+            {
+                <tr>
+                    <td style="height:50px" width="50px"></td>
+                    <td styyle="height:50px" width="50px"></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                </tr>
+            } *@
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="3" style="border:none !important" id="comments"><b>Other Comments or Special Instruction</b></td>
+                <td colspan="2" class="rightalign"><b>Total(Supp)</b></td>
+                <td class="rightalign td-nowrap" style="border:none !important" colspan="2"><b>Sub total(RS)</b></td>
+                <td colspan="1" style="border:none !important" class="rightalign">@Model.FirstOrDefault().RMTotal.ToString("0.00")</td>
+            </tr>
+            <tr>
+                <td colspan="3" style="border:none !important" class="border:none !important"></td>
+                <td colspan="1" class="center"><b>KGS</b></td>
+                <td colspan="1" class="rightalign">@Model.FirstOrDefault().Qty.ToString("0.00")</td>
+                <td class="rightalign" style="border:none !important" colspan="2"><b>Tax Amount</b></td>
+                <td class="rightalign" style="border:none !important" colspan="1">@Model.FirstOrDefault().TaxAmount.ToString("0.00")</td>
+            </tr>
+            <tr>
+                <td colspan="5" style="border:none !important"></td>
+                <td class="rightalign" style="border:none !important" colspan="2"><b>S & H</b></td>
+                <td class="rightalign" style="border:none !important" colspan="1">@Model.FirstOrDefault().SH.ToString("0.00")</td>
+            </tr>
+            <tr>
+                <td colspan="5" style="border:none !important"></td>
+                <td class="rightalign" style="border:none !important" colspan="2"><b>Freight & Insurance</b></td>
+                <td class="rightalign" style="border:none !important" colspan="1">@Model.FirstOrDefault().Freight.ToString("0.00")</td>
+            </tr>
+            <tr>
+                <td colspan="5" style="border:none !important"></td>
+                <td class="rightalign" style="border:none !important" colspan="2"><b>Others</b></td>
+                <td class="rightalign" style="border:none !important" colspan="1">@Model.FirstOrDefault().Other.ToString("0.00")</td>
+            </tr>
+            <tr>
+                <td colspan="5" style="border:none !important"><b>Amount In Words</b></td>
+                <td class="rightalign" style="border:none !important" colspan="2"><b>Net Amount(RS)</b></td>
+                <td class="rightalign" style="border:none !important" colspan="1">@Model.FirstOrDefault().NetAmount.ToString("0.00")</td>
+            </tr>
+            <tr>
+                <td colspan="5" style="border:none !important">@Model.FirstOrDefault().Amtwords</td>
+            </tr>
+            <tr></tr>
+
+        </tfoot>
+    </table>
+</div>
+
+<script src="~/js/table2excel.js" type="text/javascript"></script>
+<script type="text/javascript">
+    $(function () {
+        $("#excel1").click(function () {
+
+            $("#WTDataTable2").table2excel({
+                filename: "ERPExcel"
+            });
+        });
+    });
+</script>
+

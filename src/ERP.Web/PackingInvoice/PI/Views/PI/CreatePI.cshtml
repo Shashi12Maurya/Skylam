@@ -1,0 +1,719 @@
+﻿@model ERP.Web.Areas.PI.Models.PIModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "PI";
+}
+
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+
+<div id="loading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+    <p style="position: absolute; top: 30%; left: 45%; color: White;">
+        Loading, please wait...<img src="../../images/ajax-loading.gif" />
+    </p>
+</div>
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+    });
+</script>
+@section Scripts {
+    <script type="text/javascript">
+        $(document).ready(function () {
+            var edit = $('#editmode').val();
+
+            if (edit == 1) {
+                Edit();
+            }
+        });
+
+        function Edit() {
+            //alert("Edit");
+
+            var pimasterid = $('#pimasterid').val();
+            //alert(pimasterid);
+
+            var argument = "?pimasterid=" + pimasterid;
+            //alert(argument);
+
+            $('#orderlist').html('');
+            var url = '@Url.Action("EditCreatePI_Partial", "PI")' + argument;
+            $('#orderlist').load(url);
+        }
+
+        $("#cbo_buyer").change(function () {
+            var buyerid = $("#cbo_buyer :selected").val();
+            //alert(buyerid);
+
+            $.ajax({
+                cache: false,
+                url: '@Url.Action("GetBuyerDetails")',
+                type: "GET",
+                data: { buyerid: buyerid },
+                dataType: 'JSON',
+                success: function (data) {
+                    $("#cid").val(data.cid);
+                    $("#csname").val(data.csName);
+                },
+            });
+
+            $.ajax({
+                cache: false,
+                url: '@Url.Action("GetOrderNoList")',
+                type: "GET",
+                data: { buyerid: buyerid },
+                dataType: 'JSON',
+                success: function (data) {
+                    var data = JSON.parse(data);
+                    var items = [];
+                    items.push("<option value=''>" + "-- Select --" + "</option>");
+                    for (var i = 0; i < data.length; i++) {
+                        items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                    }
+                    $("#cbo_orderno").html(items.join(' '));
+                    $("#cbo_orderno").selectpicker('refresh');
+                },
+            });
+
+        });
+
+        $("#cbo_orderno").change(function () {
+            var orderid = $("#cbo_orderno :selected").val();
+            //alert(orderid);
+            $('#orderlist').html('');
+            $("#loading").show();
+            var url = '@Url.Action("CreatePI_Partial", "PI")';
+            $('#orderlist').load(url, { orderid: orderid }, function () {
+                $("#loading").hide();
+            }
+
+               );
+        });
+        $('#printclickorder').click(function () {
+            //alert("printclick");
+            var orderid = $("#cbo_orderno :selected").val();
+            if (orderid == "") {
+                alert("Please select the Order No.");
+                return;
+            }
+            var argument = "?id=" + orderid;
+            window.open('@Url.Action("SaleOrderPrint", "SaleOrder", new { @area = "SaleOrder" })' + argument);
+        });
+
+        $("#cbo_consignee").change(function () {
+            var consigneeid = $("#cbo_consignee :selected").val();
+            //alert(consigneeid);
+
+            $.ajax({
+                cache: false,
+                url: '@Url.Action("GetConsigneeRecord")',
+                type: "GET",
+                data: { consigneeid: consigneeid },
+                dataType: 'JSON',
+                success: function (data) {
+                    //alert(data);
+                    //var re = JSON.stringify(data);
+                    //alert(re);
+                    var consignee = data.consigneeName + " " + data.consigneeAddress + " PH:" + data.consigneePhone;
+                    $("#consigneeadd").val(consignee);
+                },
+            });
+        });
+
+        $(document).on('blur', '.rate', function () {
+
+            var qty = 0;
+            var rate = 0;
+            var amount = 0;
+
+            qty = parseInt($(this).parents('tr').find('.qty').val());
+            //alert(qty);
+            rate = parseFloat($(this, '.rate').val());
+            //alert(rate);
+
+            amount = (qty * rate);
+
+            $(this).parents('tr').find('.amount').val(amount.toFixed(3));
+            CalTotal();
+        });
+
+        function CalTotal() {
+
+            //var totalqty = 0;
+            var totalamount = 0.00;
+
+            //$('.qty').each(function () {
+            //    totalqty += parseInt($(this).val());
+            //});
+            //$('.totalqty').val(totalqty);
+
+            $('.amount').each(function () {
+                totalamount += parseFloat($(this).val());
+            });
+            $('.totalamount').val(totalamount.toFixed(3));
+
+            $.ajax({
+                cache: false,
+                url: '@Url.Action("GetAmtinWords")',
+                type: "GET",
+                data: { invoiceamt: totalamount.toFixed(3) },
+                dataType: 'JSON',
+                success: function (data) {
+                    //alert(data);
+                    //var re = JSON.stringify(data);
+                    //alert(re);
+
+                    var buyercurrency = $("#csname").val();
+                    $("#amtwords").val("");
+                    $("#amtwords").val(buyercurrency + " " + data + " ONLY");
+                },
+            });
+        }
+
+        $(function () {
+            $('#submit').click(function () {
+                //alert("save");
+                var isAllValid = true;
+
+                //var editmode = $('#EditMode').val();
+                //alert(editmode);
+
+                var buyerid = $("#cbo_buyer :selected").val();
+                if (buyerid == "") {
+                    alert("Please select Buyer");
+                    $("#cbo_buyer").focus();
+                    return;
+                }
+
+                var orderid = $("#cbo_orderno :selected").val();
+                if (orderid == "") {
+                    alert("Please select Order");
+                    $('#cbo_orderno').focus();
+                    return;
+                }
+                var buyerorderno = $("#buyerorderno").val();
+                if (buyerorderno == "") {
+                    alert("Please Fill Buyer Order No");
+                    $('#buyerorderno').focus();
+                    return;
+                }
+
+                var consigneeid = $("#cbo_consignee :selected").val();
+                if (consigneeid == "") {
+                    alert("Please select Consignee");
+                    $('#cbo_consignee').focus();
+                    return;
+                }
+
+                var ConsigneeAdd = $("#consigneeadd").val();
+                if (ConsigneeAdd == "") {
+                    alert("Please Fill ConsigneeAdd");
+                    $('#consigneeadd').focus();
+                    return;
+                }
+                var precarrigeby = $("#precarrigeby").val();
+                if (precarrigeby == "") {
+                    alert("Please Fill PrecarrigeBy");
+                    $('#precarrigeby').focus();
+                    return;
+                }
+
+                var awbbino = $("#awbbino").val();
+                if (awbbino == "") {
+                    alert("Please Fill Awbbino");
+                    $('#awbbino').focus();
+                    return;
+                }
+                var portofdischarge = $("#portofdischarge").val();
+                if (portofdischarge == "") {
+                    alert("Please Fill Port of Discharge");
+                    $('#portofdischarge').focus();
+                    return;
+                }
+                var placeofreceipt = $("#placeofreceipt").val();
+                if (placeofreceipt == "") {
+                    alert("Please Fill Place of Receipt");
+                    $('#placeofreceipt').focus();
+                    return;
+                }
+                var portofloading = $("#portofloading").val();
+                if (portofloading == "") {
+                    alert("Please Fill Port of loading");
+                    $('#portofloading').focus();
+                    return;
+                }
+                var finaldestination = $("#finaldestination").val();
+                if (finaldestination == "") {
+                    alert("Please Fill Final Destination");
+                    $('#finaldestination').focus();
+                    return;
+                }
+                var notify = $("#notify").val();
+                if (notify == "") {
+                    alert("Please Fill Notify");
+                    $('#notify').focus();
+                    return;
+                }
+                var countryoforigin = $("#countryoforigin").val();
+                if (countryoforigin == "") {
+                    alert("Please Fill Country of Origin");
+                    $('#countryoforigin').focus();
+                    return;
+                }
+                var countryofdestination = $("#countryofdestination").val();
+                if (countryofdestination == "") {
+                    alert("Please Fill Country of Destination");
+                    $('#countryofdestination').focus();
+                    return;
+                }
+                var portofdelivery = $("#portofdelivery").val();
+                if (portofdelivery == "") {
+                    alert("Please Fill PortofDelivery");
+                    $('#portofdelivery').focus();
+                    return;
+                }
+                var payemntterm = $("#payemntterm").val();
+                if (payemntterm == "") {
+                    alert("Please Fill Payemnt Term");
+                    $('#payemntterm').focus();
+                    return;
+                }
+
+                var fobcibId = $("#cbo_fobcif :selected").val();
+                if (fobcibId == "") {
+                    alert("Please select FOBCIF");
+                    $('#cbo_fobcif').focus();
+                    return;
+                }
+
+
+                var amtwords = $("#amtwords").val();
+                if (amtwords == "") {
+                    alert("Please cke Amount in Words");
+                    $('#amtwords').focus();
+                    return;
+                }
+
+                //var amount = 0;
+                //var status = 0;
+                //$('.amount').each(function () {
+                //    amount = parseFloat($(this).val());
+                //    if (isNaN(amount) || amount <= 0) {
+                //        status = 1;
+                //    }
+                //});
+                //if (status == 1) {
+                //    alert("Please check the Rate");
+                //    $('.amount').focus();
+                //    return;
+                //}
+
+                var norow = $('#orderdetailsItems .mycontainer').html();
+                if (norow === undefined) {
+                    alert("Please Check Order.");
+                    return;
+                }
+
+                var list = [];
+                var status1 = 0;
+                var status2 = 0;
+                var status3 = 0;
+                var status4 = 0;
+                var status5 = 0;
+                var status6 = 0;
+                //var status = 0;
+                $('#orderdetailsItems tr.mycontainer').each(function (index, ele) {
+                    var rate = parseInt($('.rate', this).val());
+                    if (isNaN(rate) || rate <= 0) {
+                        // alert(rate);
+                        status1 = 1;
+                        // alert(status);
+                    }
+                    var fitemid = parseInt($('.fitemid', this).val());
+                    if (isNaN(fitemid) || fitemid <= 0) {
+                        status2 = 2;
+                    }
+                    var qty = parseInt($('.qty', this).val());
+                    if (isNaN(qty) || qty <= 0) {
+                        status3 = 3;
+
+                    }
+                    var amount = parseInt($('.amount', this).val());
+                    if (isNaN(amount) || amount <= 0) {
+                        status4 = 4;
+
+                    }
+                    var orderchildid = parseInt($('.orderchildid', this).val());
+                    if (isNaN(orderchildid) || orderchildid <= 0) {
+                        status5 = 5;
+                    }
+                    var sizeid = parseInt($('.sizeid', this).val());
+                    if (isNaN(sizeid) || sizeid <= 0) {
+                        status6 = 6;
+                    }
+                    var childdata = {
+                        PIChildId: 0,
+                        PIMasterId: 0,
+                        FitemID: parseInt($('.fitemid', this).val()),
+                        Qty: parseInt($('.qty', this).val()),
+                        Price: parseFloat($('.rate', this).val()),
+                        Amount: parseFloat($('.amount', this).val()),
+                        OrderChildID: parseInt($('.orderchildid', this).val()),
+                        SizeId: parseInt($('.sizeid', this).val()),
+                    }
+                    list.push(childdata);
+                    //alert(childdata);
+                    //var re = JSON.stringify(childdata)
+                    //alert(re);
+
+                })
+                //alert(status);
+                if (status1 == 1) {
+                    alert("Please check the Rate");
+                    //$('.rate',this).focus().select;
+                    return;
+                }
+                if (status2 == 2) {
+                    alert("Please check the Fitemid");
+                    //$('.fitemid', this).focus();
+                    return;
+                }
+                if (status3 == 3) {
+                    alert("Please check the Qty");
+                    //$('.qty', this).focus();
+                    return;
+                }
+                if (status4 == 4) {
+                    alert("Please check the Amount");
+                    //$('.amount', this).focus();
+                    return;
+                }
+                if (status5 == 5) {
+                    alert("Please check the OrderChildId");
+                    //$('.orderchildid', this).focus();
+                    return;
+                } if (status6 == 6) {
+                    alert("Please check the SizeId");
+                    //$('.sizeid', this).focus();
+                    return;
+                }
+
+                if (isAllValid) {
+                    var masterdata = {
+                        EditMode: parseInt($('#editmode').val()),
+                        PIMasterId: parseInt($('#pimasterid').val()),
+                        PINo: $('#pino').val(),
+                        PISNo: parseInt($('#pisno').val()),
+                        PIDate: $('#pidate').val(),
+                        BuyerID: parseInt($("#cbo_buyer :selected").val()),
+                        ConsigneeId: parseInt($("#cbo_consignee :selected").val()),
+                        ConsigneeAdd: $('#consigneeadd').val(),
+                        OrderId: parseInt($("#cbo_orderno :selected").val()),
+                        CID: parseInt($('#cid').val()),
+
+                        Notify: $('#notify').val(),
+                        Precarrigeby: $('#precarrigeby').val(),
+                        AwbbINo: $('#awbbino').val(),
+                        PortofLoading: $('#portofloading').val(),
+                        BuyerOrderno: $('#buyerorderno').val(),
+                        //BuyerifOther: $('#BuyerifOther').val(),
+                        PortofDelivery: $('#portofdelivery').val(),
+                        CountryofOrigin: $('#countryoforigin').val(),
+                        PlaceofReceipt: $('#placeofreceipt').val(),
+                        PortofDischarge: $('#portofdischarge').val(),
+                        //OtherRefrence: $('#OtherRefrence').val(),
+                        PayemntTerm: $('#payemntterm').val(),
+                        CountryofDestination: $('#countryofdestination').val(),
+                        FinalDestination: $('#finaldestination').val(),
+                        //Transport: $('#Transport').val(),    //Mode of shipment
+                        FOBCIFID: parseInt($("#cbo_fobcif :selected").val()),
+
+                        TotalQty: parseInt($('#totalqty').val()),
+                        TotalAmount: parseFloat($('#totalamount').val()),
+                        PIAmount: parseFloat($('#totalamount').val()),
+                        AmtWords: $('#amtwords').val(),
+
+                        PIChildModel: list
+                    }
+                    //alert(masterdata);
+                    var re = JSON.stringify(masterdata)
+                    console.log(re);
+
+                    //return;
+
+                    $(this).val('Please wait...');
+
+                    $.ajax({
+                        type: 'POST',
+                        url: '@Url.Action("SavePI")',
+                        data: JSON.stringify(masterdata),
+                        contentType: 'application/json',
+                        success: function (data) {
+                            if (data == "Record Save") {
+                                alert('Successfully saved');
+                                //here we will clear the form
+                                //list = [];
+                                //$('#orderNo,#orderDate,#description').val('');
+                                //$('#orderdetailsItems').empty();
+                                //$('#RMTotal,#TaxAmount,#SH,#Other,#RoundOff,#NetAmount').val('0');
+
+                                window.location.href = '@Url.Action("CreatePI", "PI")';
+                            }
+                            else if (data == "Record Updated") {
+
+                                window.location.href = '@Url.Action("PIList", "PI")';
+                            }
+                            else {
+                                alert('Error');
+                            }
+                            $('#submit').val('SavePI');
+                        },
+                        error: function (error) {
+                            console.log(error);
+                            $('#submit').val('Error');
+                        }
+                    });
+                }
+            });
+        });
+
+        $(function () {
+            $("#refreshconsignee").click(function () {
+                //alert(value);
+                $.ajax({
+                    cache: false,
+                    url: '@Url.Action("RefreshConsignee")',
+                    type: "GET",
+                    data: {},
+                    dataType: 'JSON',
+                    success: function (data) {
+                        var data = JSON.parse(data);
+                        var items = [];
+                        items.push("<option value=''>" + "-- Select --" + "</option>");
+                        for (var i = 0; i < data.length; i++) {
+                            items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                        }
+                        $("#cbo_consignee").html(items.join(' '));
+                        $("#cbo_consignee").selectpicker('refresh');
+                    },
+                });
+            });
+        });
+
+        $(function () {
+            $("#refreshmode").click(function () {
+                //alert(value);
+                $.ajax({
+                    cache: false,
+                    url: '@Url.Action("refreshmode")',
+                    type: "GET",
+                    data: {},
+                    dataType: 'JSON',
+                    success: function (data) {
+                        var data = JSON.parse(data);
+                        var items = [];
+                        items.push("<option value=''>" + "-- Select --" + "</option>");
+                        for (var i = 0; i < data.length; i++) {
+                            items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                        }
+                        $("#cbo_fobcif").html(items.join(' '));
+                        $("#cbo_fobcif").selectpicker('refresh');
+                    },
+                });
+            });
+        });
+
+    </script>
+}
+
+@Html.ValidationSummary(true)
+
+<div class="clear"></div>
+<div class="container containerheight">
+    <div class="row clearleft-custom flow-offset-1">
+        <div class="col-xs-12 col-sm-6 col-lg-4">
+            <div class="thumbnail thumbnail-mod-1">
+
+                <div class="form">
+
+                    <div>
+                        @Html.HiddenFor(a => a.EditMode, new { id = "editmode" })
+                        @Html.HiddenFor(a => a.PIMasterId, new { id = "pimasterid" })
+                        @Html.HiddenFor(a => a.PISNo, new { id = "pisno" })
+                        @Html.HiddenFor(a => a.CID, new { id = "cid" })
+                    </div>
+
+                    <p class="contact">
+                        @Html.LabelFor(a => a.PINo)
+                    </p>
+                    @Html.TextBoxFor(a => a.PINo, new { @required = "true", @readonly = "true", id = "pino" })
+
+                    <p class="contact">
+                        @Html.LabelFor(a => a.PIDate)
+                    </p>
+                    @Html.TextBoxFor(a => a.PIDate, "{0:yyyy-MM-dd}", new { @required = "true", @type = "date", id = "pidate" })
+
+                    @if (Model.EditMode == 1)
+                    {
+                        <p class="contact">
+                            @Html.LabelFor(a => a.BuyerID)
+                        </p>
+                        @Html.DropDownListFor(a => a.BuyerID, new SelectList(Model.BuyerList, "Value", "Text", Model.BuyerID), "-- Select --", new { @required = "true", id = "cbo_buyer", @disabled = "disabled", @class = "selectpicker show-tick" })
+                    }
+                    else
+                    {
+                        <p class="contact">
+                            @Html.LabelFor(a => a.BuyerID)
+                        </p>
+                        @Html.DropDownListFor(a => a.BuyerID, new SelectList(Model.BuyerList, "Value", "Text", Model.BuyerID), "-- Select --", new { @required = "true", id = "cbo_buyer", @class = "selectpicker show-tick" })
+
+                    }
+
+                    <p class="contact">
+                        @Html.LabelFor(a => a.CSName)
+                    </p>
+                    @Html.TextBoxFor(a => a.CSName, new { @disabled = "true", id = "csname" })
+
+                    @if (Model.EditMode == 1)
+                    {
+                        <p class="contact">
+                            <a href='javascript:void(0);'>
+                                <strong id="printclickorder" title="Summary of Sale Order Summary">Order No.</strong>
+                            </a>
+                        </p>
+                        @Html.DropDownListFor(a => a.OrderId, new SelectList(Model.OrderNoList, "Value", "Text", Model.OrderId), "-- Select --", new { @required = "true", id = "cbo_orderno", @disabled = "disabled", @class = "selectpicker show-tick" })
+                    }
+                    else
+                    {
+                        <p class="contact">
+                            <a href='javascript:void(0);'>
+                                <strong id="printclickorder"title="Summary of Sale Order Summary">Order No.</strong>
+                            </a>
+                        </p>
+                        @Html.DropDownListFor(a => a.OrderId, new SelectList(Model.OrderNoList, "Value", "Text", Model.OrderId), "-- Select --", new { @required = "true", id = "cbo_orderno", @class = "selectpicker show-tick" })
+                    }
+
+                    <p class="contact">
+                        @Html.LabelFor(a => a.BuyerOrderno)
+                    </p>
+                    @Html.TextAreaFor(a => a.BuyerOrderno, new { @required = "true", id = "buyerorderno" })
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xs-12 col-sm-6 col-lg-4">
+            <div class="thumbnail thumbnail-mod-1">
+                <div class="form">
+                    <p class="contact">
+                        <a href="@Url.Action("CreateConsignee", "Consignee" , new { @area = "Consignee" }) " target='_blank' style="display:inline;">Consignee</a>
+                    </p>
+                    @Html.DropDownListFor(a => a.ConsigneeId, new SelectList(Model.ConsigneeList, "Value", "Text", Model.ConsigneeId), "-- Select --", new { id = "cbo_consignee", @class = "selectpicker show-tick selectwidth" })
+                    <a href="#" id="refreshconsignee" style="display:inline;"><span class="glyphicon glyphicon-refresh "></span></a>
+                  
+                      <p class="contact">
+                        @Html.LabelFor(a => a.ConsigneeAdd)
+                    </p>
+                    @Html.TextAreaFor(a => a.ConsigneeAdd, new { @required = "true", id = "consigneeadd" })
+
+                    @*<p class="contact">
+                            @Html.LabelFor(a => a.BuyerifOther)
+                        </p>
+                        @Html.TextAreaFor(a => a.BuyerifOther, new { @required = "true", @rows = "3" })*@
+
+                    <p class="contact">
+                        @Html.LabelFor(a => a.Precarrigeby)
+                    </p>
+                    @Html.TextBoxFor(a => a.Precarrigeby, new { @required = "true", id = "precarrigeby" })
+
+                    <p class="contact">
+                        @Html.LabelFor(a => a.AwbbINo)
+                    </p>
+                    @Html.TextBoxFor(a => a.AwbbINo, new { @required = "true", id = "awbbino" })
+
+                    <p class="contact">
+                        @Html.LabelFor(a => a.PortofDischarge)
+                    </p>
+                    @Html.TextBoxFor(a => a.PortofDischarge, new { @required = "true", id = "portofdischarge" })
+
+                    <p class="contact">
+                        @Html.LabelFor(a => a.PlaceofReceipt)
+                    </p>
+                    @Html.TextAreaFor(a => a.PlaceofReceipt, new { @required = "true", id = "placeofreceipt" })
+
+                    <p class="contact">
+                        @Html.LabelFor(a => a.PortofLoading)
+                    </p>
+                    @Html.TextBoxFor(a => a.PortofLoading, new { @required = "true", id = "portofloading" })
+
+                    <p class="contact">
+                        @Html.LabelFor(a => a.FinalDestination)
+                    </p>
+                    @Html.TextBoxFor(a => a.FinalDestination, new { @required = "true", id = "finaldestination" })
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xs-12 col-sm-6 col-lg-4">
+            <div class="thumbnail thumbnail-mod-1">
+                <div class="form">
+
+                    @*<p class="contact">
+                            @Html.LabelFor(a => a.OtherRefrence)
+                        </p>
+                        @Html.TextAreaFor(a => a.OtherRefrence, new { @required = "true" })*@
+
+                    <p class="contact">
+                        @Html.LabelFor(a => a.Notify)
+                    </p>
+                    @Html.TextAreaFor(a => a.Notify, new { @required = "true", @rows = "4", id = "notify" })
+
+                    <p class="contact">
+                        @Html.LabelFor(a => a.CountryofOrigin)
+                    </p>
+                    @Html.TextAreaFor(a => a.CountryofOrigin, new { @required = "true", id = "countryoforigin" })
+
+                    <p class="contact">
+                        @Html.LabelFor(a => a.CountryofDestination)
+                    </p>
+                    @Html.TextAreaFor(a => a.CountryofDestination, new { @required = "true", id = "countryofdestination" })
+
+                    <p class="contact">
+                        @Html.LabelFor(a => a.PortofDelivery)
+                    </p>
+                    @Html.TextBoxFor(a => a.PortofDelivery, new { @required = "true", id = "portofdelivery" })
+
+                    <p class="contact">
+                        @Html.LabelFor(a => a.PayemntTerm)
+                    </p>
+                    @Html.TextBoxFor(a => a.PayemntTerm, new { @required = "true", id = "payemntterm" })
+
+                    @*<p class="contact">
+                            @Html.LabelFor(a => a.Transport)
+                        </p>
+                        @Html.TextBoxFor(a => a.Transport, new { @required = "true" })*@
+                    <p class="contact">
+                        <a href="@Url.Action("CreateModeOfShipment", "ModeOfShipment" , new { @area = "ModeOfShipment" }) " target='_blank' style="display:inline;">Mode Of Shipment</a>
+
+                    </p>
+                    @Html.DropDownListFor(a => a.FOBCIFID, new SelectList(Model.FOBCIFList, "Value", "Text", Model.FOBCIFID), "-- Select --", new { @required = "true", id = "cbo_fobcif", @class = "selectpicker show-tick selectwidth" })
+                    <a href="#" id="refreshmode" style="display:inline;"><span class="glyphicon glyphicon-refresh "></span></a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<div id="orderlist"></div>
+
+<div>
+    <input id="submit" type="button" value="Save PI" class="button" />
+</div>
+

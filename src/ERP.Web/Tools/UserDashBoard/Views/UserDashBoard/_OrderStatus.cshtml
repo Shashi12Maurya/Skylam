@@ -1,0 +1,66 @@
+﻿@using ERP.Web.Areas.UserDashBoard.Models;
+@model List<OrderStatusModel>
+
+@if (Model != null)
+{
+    <table class="table table-striped table-bordered dt-responsive nowrap" width="100%" cellspacing="0" >
+        <thead> 
+            <tr>
+                <th class="">S No.</th>
+                <th class="hidden noExl">OrderMasterId</th>
+                <th class="hidden noExl">FItemId</th>
+                <th class="hidden noExl">ColorId</th>
+                <th class="hidden noExl">SizeId</th>
+                <th class="">Order No.</th>
+                <th class="">Product Code</th>
+                <th class="">Product Name</th>
+                <th class="">Color</th>
+                <th class="">Size</th>
+                <th class="noExl">Photo</th>
+                <th class="">Extra Qty</th>
+                <th class="">Qty</th>
+                <th class=""> Unit</th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (int i = 0; i < Model.Count(); i++)
+            {
+                <tr>
+                    <td>@(i + 1)</td>
+                    <td class="ordermasterid hidden noExl"> @Model[i].OrderMasterId</td>
+                    <td class="fitemid hidden noExl ">@Model[i].FItemId</td>
+                    <td class="colorid hidden noExl"> @Model[i].ColorId</td>
+                    <td class="sizeid hidden noExl "> @Model[i].SizeId</td>
+                    <td class="">@Model[i].OrderNo</td>
+                    <td class="">@Model[i].ProductCode</td>
+                    <td class="">@Model[i].ProductName</td>
+                    <td class="">@Model[i].ColorName</td>
+                    <td class="">@Model[i].ProductSize</td>
+                    <td class="noExl"> <a href='@Url.Content("~/" + @Model[i].PhotoPath)' target='_blank'><img src="@Url.Content("~/" + @Model[i].PhotoPath)" width='20' height='20'></a></td>
+                    <td class="">@Model[i].ExtraQty</td>
+                    <td class="">@Model[i].Qty</td>
+                    <td class="">@Model[i].Unit</td>
+                    
+                    @foreach (OrderStatusProcessModel child in Model[i].OrderStatusProcessModel)
+                    {
+                        @if (@child !=null)
+                        {
+                            <td class="">
+                                @child.ProcessName  <br/>
+                                @child.JobworkNo <br />
+                                @child.JobworkDate.ToString("dd/MMM/yyyy") <br />
+                                @child.JobworkQty @Model[i].Unit
+                            </td>
+                        }
+                        else
+                        {
+                            <td></td>
+                        }
+
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+

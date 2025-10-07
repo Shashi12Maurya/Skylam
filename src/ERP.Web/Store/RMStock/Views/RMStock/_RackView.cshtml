@@ -1,0 +1,66 @@
+﻿@using ERP.Domain.Entities;
+@model IEnumerable<ViewRackWiseRM>
+
+<div class="container">
+    <div class="row" id="racklist" style="padding:3rem 3rem;">
+        @if (Model != null)
+        {
+            foreach (ViewRackWiseRM onerow in Model)
+            {
+                @if (onerow.NoOfRM>0){
+                    <div class="col-lg-3 pb-4" style="padding:20px">
+                        <div class="rackwrapper  text-center  text-success" style="background: #e6f3f3;border:2px solid #4D311B; border-radius: 20px;
+                         padding: 1rem;min-height:106px;cursor:pointer ;">
+                            <h4 class="racktext">@onerow.RackNo</h4>
+                            <p class="font-20">@onerow.RackLocation</p>
+                            <h3 class="m-0 rmcount">@onerow.NoOfRM &nbsp;<span style=" font-size: 14px;">RM Found</span></h3>
+                            <label class="hidden rackid">@onerow.RackId</label>
+                        </div>
+
+                    </div>
+                }else{
+                    <div class="col-lg-3 pb-4" style="padding:20px;">
+                        <div class="rackwrapper  text-center  text-success" style="background: #fff;border:2px solid #4D311B; border-radius: 20px;
+                         padding: 1rem;min-height:106px;cursor:pointer">
+                            <h4 class="racktext">@onerow.RackNo @onerow.RackLocation</h4>
+                            <h3 class="m-0 rmcount">@onerow.NoOfRM &nbsp;<span style=" font-size: 14px;">RM Found</span></h3>
+                            <label class="hidden rackid">@onerow.RackId</label>
+                        </div>
+
+                    </div>
+                }
+            
+            }
+        }
+    </div>
+</div>
+<div id="rackdialog"></div>
+<script>
+    $(function () {
+        $(".rackwrapper").click(function () {
+            let rackid = parseInt($(this).find(".rackid").text());
+            let rackno = $(this).find(".racktext").text();
+            var url = '@Url.Action("GetRackStockForView", "RMStock")';
+            var values = { RackId: rackid };
+            let rmcount = parseInt($(this).find(".rmcount").text());
+            if (rmcount > 0) {
+                $("#rackdialog").load(url, values, function () {
+                    $("#rackdialog").dialog({
+                        title: 'Rack ' + rackno,
+                        resizable: false,
+                        height: 550,
+                        width: 1500,
+                        show: { effect: 'drop', direction: "up" },
+                        modal: true,
+                        draggable: true,
+                        position: { my: "center", at: "center", of: window },
+                        close: function (event, ui) {
+                            $(this).dialog('close');
+                        }
+                    });
+                });
+            }
+        });
+    });
+
+</script>

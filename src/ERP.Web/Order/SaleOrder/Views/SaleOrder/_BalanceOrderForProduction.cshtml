@@ -1,0 +1,48 @@
+﻿@using ERP.Domain.Entities;
+@using Microsoft.AspNetCore.Http;
+@model IEnumerable<ViewBalanceOrderForProduction>
+@{
+    int rowNumber = 1;
+    string ReportServiceUrl = @Context.Session.GetString("crurl");
+}
+<table id="WTDataTable" class="table table-striped table-bordered dt-responsive nowrap" width="100%" cellspacing="0">
+    <thead>
+        <tr>
+            <th>Buyer</th>
+            <th>Order No.</th>
+            <th>Code</th>
+            @*   <th>Brand</th> *@
+            <th>Grade</th>
+            <th>Quantity</th>
+            <th>Scan Quantity</th>          
+            <th>Planned Quantity</th>
+            @*   <th>Reserve Quantity</th> *@
+            <th>Balance for Production </th>
+        </tr>
+    </thead>
+    <tbody>
+        @if(Model != null){
+        @foreach (var onerow in @Model)
+        {
+            @if (@Convert.ToInt32(@onerow.OrderQty - @onerow.PlannedQty) > 0)
+            {
+                <tr>
+                    <td class="">@onerow.BuyerName</td>
+                    <td class="">@onerow.OrderNo</td>
+                    <td class="">@onerow.Code</td>
+                    @*  <td class="">@onerow.BrandName</td> *@
+                    <td class="">@onerow.GradeCode</td>
+                    <td class="rightalign">@onerow.OrderQty</td>
+                    <td class="rightalign">@onerow.ScanQty</td>
+                    <td class="rightalign">@onerow.PlannedQty</td>
+                    <td class="rightalign">@Convert.ToInt32(@onerow.OrderQty - @onerow.PlannedQty) </td>
+                </tr>
+            }
+        }
+        }
+    </tbody>
+</table>
+
+
+
+

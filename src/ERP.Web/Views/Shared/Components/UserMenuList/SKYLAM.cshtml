@@ -1,0 +1,417 @@
+﻿ <ul class="gn-menu accordion" id="accordion">
+    <li>
+        &nbsp;
+    </li>
+    <li class="open">
+        <a id=1 class="gn-icon gn-icon-main link">Master <i class="down"></i></a>
+        <ul class="submenu">
+            <li><a asp-area="Company" asp-controller="Company" asp-action="CompanyList" class="gn-icon gn-icon-dropdown">Company Details</a></li>
+            <li><a asp-area="Branch" asp-controller="Branch" asp-action="BranchList" class="gn-icon gn-icon-dropdown">Branch List</a></li>
+            <li><a asp-area="Country" asp-controller="Country" asp-action="CountryList" class="gn-icon gn-icon-dropdown">Country List</a></li>
+            <li><a asp-area="State" asp-controller="State" asp-action="StateList" class="gn-icon gn-icon-dropdown">State List</a></li>
+            <li><a asp-area="City" asp-controller="City" asp-action="CityList" class="gn-icon gn-icon-dropdown">City List</a></li>
+            <li><a asp-area="Department" asp-controller="Department" asp-action="DepartmentList" class="gn-icon gn-icon-dropdown">Department List</a></li>
+            <li><a asp-area="Bank" asp-controller="Bank" asp-action="BankList" class="gn-icon gn-icon-dropdown">Bank List</a></li>
+            <li><a asp-area="Currency" asp-controller="Currency" asp-action="CurrencyList" class="gn-icon gn-icon-dropdown">Currency List</a></li>
+            <li><a asp-area="Tax" asp-controller="Tax" asp-action="TaxList" class="gn-icon gn-icon-dropdown">TAX List</a></li>
+            <li><a asp-area="HSN" asp-controller="HSN" asp-action="HSNList" class="gn-icon gn-icon-dropdown">HSN List</a></li>
+
+            <li><a asp-area="Unit" asp-controller="Unit" asp-action="UnitList" class="gn-icon gn-icon-dropdown">Unit List</a></li>
+            <li><a asp-area="Color" asp-controller="Color" asp-action="ColorList" class="gn-icon gn-icon-dropdown">Color List</a></li>
+
+            <li><a asp-area="Supplier" asp-controller="Supplier" asp-action="SupplierList" class="gn-icon gn-icon-dropdown">Supplier List</a></li>
+            <li><a asp-area="DocumentType" asp-controller="DocumentType" asp-action="DocumentTypeList" class="gn-icon gn-icon-dropdown">Document Type List</a></li>
+        </ul>
+    </li>
+    <li>
+        @* <a class="gn-icon gn-icon-main link">Admin Reports<i class="down"></i></a> *@
+        <a class="gn-icon gn-icon-main link">MIS Reports<i class="down"></i></a>
+        <ul class="submenu">
+            @* <li><a asp-area="SaleOrder" asp-controller="SaleOrder" asp-action="UpdatedOrderList" class="gn-icon gn-icon-dropdown">Updated Order List</a></li> *@
+            <li><a asp-area="SaleOrder" asp-controller="SaleOrder" asp-action="SaleOrderSummary" class="gn-icon gn-icon-dropdown">Sale Order Summary </a></li>
+            <li><a asp-area="Dispatch" asp-controller="Dispatch" asp-action="DispatchSummaryDateWise" class="gn-icon gn-icon-dropdown">Daily Sale Summary</a></li>
+            <li><a asp-area="SaleMonthCategoryWise" asp-controller="SaleMonthCategoryWise" asp-action="SaleMonthCategoryWiseList" class="gn-icon gn-icon-dropdown">Monthly Sale Summary</a></li>
+            <li><a asp-area="SaleArticleWise" asp-controller="SaleArticleWise" asp-action="SaleReportArticleWise" class="gn-icon gn-icon-dropdown">Article/Monthly Sale Summary</a></li>
+            <li><a asp-area="MISReports" asp-controller="ProductStockOfAllUnit" asp-action="ProductStockOfAllUnit" class="gn-icon gn-icon-dropdown">Product Stock - All Unit</a></li>
+            <li><a asp-area="MISReports" asp-controller="ProductLedger" asp-action="ProductLedger" class="gn-icon gn-icon-dropdown">Product Ledger</a></li>
+            <li><a asp-area="MISReports" asp-controller="RMWiseSales" asp-action="RMWiseSalesReport" class="gn-icon gn-icon-dropdown">RM Wise Sales Report</a></li>
+            <li><a asp-area="MISReports" asp-controller="AgingReport" asp-action="AgingList" class="gn-icon gn-icon-dropdown">Aging Report</a></li>
+            <li><a asp-area="MISReports" asp-controller="MISDispatch" asp-action="MISDispatchList" class="gn-icon gn-icon-dropdown">MIS Dispatch Report</a></li>
+            <li><a asp-area="MISReports" asp-controller="MISDispatch" asp-action="DispatchSummaryDateWise" class="gn-icon gn-icon-dropdown">Dispatch Summary Date Wise</a></li>
+            <li><a asp-area="MISReports" asp-controller="MISDispatchSummary" asp-action="MISDispatchSummaryDateBuyerWiseList" class="gn-icon gn-icon-dropdown">Dispatch Summary Date & Buyer Report</a></li>
+            <li><a asp-area="MISReports" asp-controller="SalesOrderPendingReport" asp-action="SalesOrderPendingReport" class="gn-icon gn-icon-dropdown">Sales Order Pending Report</a></li>
+        </ul>
+    </li>
+    <li>
+        <a class="gn-icon gn-icon-main link">Buyer<i class="down"></i></a>
+        <ul class="submenu">
+            <li><a asp-area="Buyer" asp-controller="Buyer" asp-action="BuyerListForUser" class="gn-icon gn-icon-dropdown">Buyer List</a></li>
+        </ul>
+    </li>
+    <li class="open">
+        <a class="gn-icon gn-icon-main link">Raw Material <i class="down"></i></a>
+        <ul class="submenu">
+            <li><a asp-area="Size" asp-controller="Size" asp-action="SizeList" class="gn-icon gn-icon-dropdown">Size List</a></li>
+            <li><a asp-area="QuickTest" asp-controller="QuickTest" asp-action="QuickTestList" class="gn-icon gn-icon-dropdown">Quick Test</a></li>
+            <li><a asp-area="GSM" asp-controller="GSM" asp-action="GSMList" class="gn-icon gn-icon-dropdown">GSM List</a></li>
+            <li><a asp-area="RMCat" asp-controller="RMCat" asp-action="RMCategoryList" class="gn-icon gn-icon-dropdown">RM Category List</a></li>
+            <li><a asp-area="RMSubCat" asp-controller="RMSubCat" asp-action="RMSubCategoryList" class="gn-icon gn-icon-dropdown">RM SubCategory List</a></li>
+            <li><a asp-area="RM" asp-controller="RM" asp-action="CreateRM" class="gn-icon gn-icon-dropdown">New Raw Material</a></li>
+            <li><a asp-area="RM" asp-controller="RM" asp-action="RMList" class="gn-icon gn-icon-dropdown">Raw Material List</a></li>
+            <li><a asp-area="RM" asp-controller="RM" asp-action="RMSupplier" class="gn-icon gn-icon-dropdown">RM Supplier</a></li>
+            <li><a asp-area="RM" asp-controller="RM" asp-action="SupplierRM" class="gn-icon gn-icon-dropdown">Supplier RM</a></li>
+            <li><a asp-area="RM" asp-controller="RM" asp-action="RMMinimumLevel" class="gn-icon gn-icon-dropdown">Below Minimum Level</a></li>
+	   <li><a asp-area="RMMinMaxLevel" asp-controller="RMMinMaxLevel" asp-action="RMMinimumLevelReport" class="gn-icon gn-icon-dropdown">RM Minimum Level</a></li>
+        </ul>
+    </li>
+    <li>
+        <a class="gn-icon gn-icon-main link">Product<i class="down"></i></a>
+        <ul class="submenu">
+            <li><a asp-area="Product" asp-controller="Product" asp-action="ProductListForUser" class="gn-icon gn-icon-dropdown">Product List</a></li>
+        </ul>
+    </li>
+    <li>
+        <a class="gn-icon gn-icon-main link">Non Moving Product<i class="down"></i></a>
+        <ul class="submenu">
+            <li><a asp-area="NonMovingProduct" asp-controller="NonMovingProduct" asp-action="NonMovingProductReport" class="gn-icon gn-icon-dropdown">Non Moving Product </a></li>
+        </ul>
+    </li>
+    <li>
+        <a class="gn-icon gn-icon-main link">Sale Order<i class="down"></i></a>
+        <ul class="submenu">
+            <li><a asp-area="SaleOrder" asp-controller="SaleOrder" asp-action="SaleOrderListForUser" class="gn-icon gn-icon-dropdown">Sale Order List</a></li>
+            <li><a asp-area="SaleOrder" asp-controller="SaleOrder" asp-action="SaleOrderMasterListForUser" class="gn-icon gn-icon-dropdown">Sale Order Master List</a></li>
+            <li><a asp-area="SaleOrder" asp-controller="SaleOrder" asp-action="BalanceOrderForProduction" class="gn-icon gn-icon-dropdown">Bal. Order For Prd.</a></li>
+            <li><a asp-area="SaleOrder" asp-controller="SaleOrder" asp-action="OrderVsStocks" class="gn-icon gn-icon-dropdown">Order Vs Stocks</a></li>
+            <li><a asp-area="SaleOrder" asp-controller="SaleOrder" asp-action="SaleOrderSummary" class="gn-icon gn-icon-dropdown">Sale Order Summary </a></li>
+            <li><a asp-area="SaleOrder" asp-controller="SaleOrder" asp-action="BalanceOrderForDispatch" class="gn-icon gn-icon-dropdown">Bal. Ord. For Dispatch</a></li>
+	        <li><a asp-area="SaleOrder" asp-controller="SaleOrder" asp-action="OrderSheetClose" class="gn-icon gn-icon-dropdown">Order Close</a></li>
+            <li><a asp-area="SaleOrder" asp-controller="SaleOrder" asp-action="OrderSheetCloseList" class="gn-icon gn-icon-dropdown">Order Close List</a></li>
+        </ul>
+    </li>
+    <li>
+        <a class="gn-icon gn-icon-main link">Sale Month Wise<i class="down"></i></a>
+        <ul class="submenu">
+            <li><a asp-area="SaleMonthCategoryWise" asp-controller="SaleMonthCategoryWise" asp-action="SaleMonthCategoryWiseList" class="gn-icon gn-icon-dropdown">Sale Month Wise List </a></li>
+        </ul>
+    </li>
+    <li>
+        <a class="gn-icon gn-icon-main link">Dispatch<i class="down"></i></a>
+        <ul class="submenu">
+            <li><a asp-area="Dispatch" asp-controller="Dispatch" asp-action="CreateDispatch" class="gn-icon gn-icon-dropdown">Create Dispatch</a></li>
+            <li><a asp-area="Dispatch" asp-controller="Dispatch" asp-action="DispatchList" class="gn-icon gn-icon-dropdown">Dispatch List</a></li>
+            <li><a asp-area="Dispatch" asp-controller="Dispatch" asp-action="DispatchReportArticleWise" class="gn-icon gn-icon-dropdown">Dispatch Article Wise</a></li>
+            @*   <li><a asp-area="Dispatch" asp-controller="Dispatch" asp-action="DispatchSummaryDateWise" class="gn-icon gn-icon-dropdown">Dispatch Summary Date Wise</a></li>
+                <li><a asp-area="SaleArticleWise" asp-controller="SaleArticleWise" asp-action="SaleReportArticleWise" class="gn-icon gn-icon-dropdown">Sale Report Article Wise</a></li> *@
+        </ul>
+    </li>
+@*     <li>
+        <a class="gn-icon gn-icon-main link">Receive From Factory<i class="down"></i></a>
+        <ul class="submenu">
+            <li><a asp-area="ReceiveOrder" asp-controller="ReceiveOrder" asp-action="ReceiveOrder" class="gn-icon gn-icon-dropdown">Receive Order</a></li>
+            <li><a asp-area="ReceiveOrder" asp-controller="ReceiveOrder" asp-action="ReceiveOrderReport" class="gn-icon gn-icon-dropdown">Receive Order List</a></li>
+        </ul>
+    </li> *@
+    <li>
+        <a class="gn-icon gn-icon-main link">Return<i class="down"></i></a>
+        <ul class="submenu">
+            <li><a asp-area="SheetsReturn" asp-controller="SheetsReturn" asp-action="ReturnEntry" class="gn-icon gn-icon-dropdown">Return Entry</a></li>
+            <li><a asp-area="SheetsReturn" asp-controller="SheetsReturn" asp-action="CreateReturnSheets" class="gn-icon gn-icon-dropdown">Return Sheets</a></li>
+            <li><a asp-area="SheetsReturn" asp-controller="SheetsReturn" asp-action="SheetsReturnList" class="gn-icon gn-icon-dropdown">Sheets Return List</a></li>
+            <li><a asp-area="ProductOpeningStock" asp-controller="ProductOpeningStock" asp-action="GenerateProductQRCode" class="gn-icon gn-icon-dropdown">Generate QR</a></li>
+        </ul>
+    </li>
+    <li>
+        <a class="gn-icon gn-icon-main link">Purchase<i class="down"></i></a>
+        <ul class="submenu">
+            <li><a asp-area="POSetting" asp-controller="POSetting" asp-action="POSetting" class="gn-icon gn-icon-dropdown">PO Setting</a></li>
+            <li><a asp-area="PaymentTerms" asp-controller="POPT" asp-action="POPTList" class="gn-icon gn-icon-dropdown">Payment Term List</a></li>
+            <li><a asp-area="DeliveryTerms" asp-controller="PODT" asp-action="PODTList" class="gn-icon gn-icon-dropdown">Delivery Term List</a></li>
+            <li><a asp-area="Transport" asp-controller="POT" asp-action="POTList" class="gn-icon gn-icon-dropdown">Transport List</a></li>
+            <li><a asp-area="PO" asp-controller="PO" asp-action="CreatePO" class="gn-icon gn-icon-dropdown">New PO</a></li>
+            <li><a asp-area="PO" asp-controller="PO" asp-action="POListForApproval" class="gn-icon gn-icon-dropdown">PO List For Approval</a></li>
+            <li><a asp-area="PO" asp-controller="PO" asp-action="POList" class="gn-icon gn-icon-dropdown">PO List</a></li>
+            <li><a asp-area="PO" asp-controller="PO" asp-action="POMasterList" class="gn-icon gn-icon-dropdown">PO Master List</a></li>
+            <li><a asp-area="PO" asp-controller="PO" asp-action="CancelPOList" class="gn-icon gn-icon-dropdown">PO Cancel List</a></li>
+            <li><a asp-area="PO" asp-controller="PO" asp-action="POBalanceList" class="gn-icon gn-icon-dropdown">PO Balance List </a></li>
+            <li><a asp-area="PO" asp-controller="PO" asp-action="SupplierAverageDelayList" class="gn-icon gn-icon-dropdown">Supplier Performance</a></li>
+            <li><a asp-area="PO" asp-controller="PO" asp-action="RunningPOList" class="gn-icon gn-icon-dropdown">Running PO List</a></li>
+            <li><a asp-area="PO" asp-controller="PO" asp-action="CompletedPOList" class="gn-icon gn-icon-dropdown">Completed PO List</a></li>
+            <li><a asp-area="PO" asp-controller="PO" asp-action="UpcomingPOList" class="gn-icon gn-icon-dropdown">Upcoming PO List</a></li>
+        </ul>
+    </li>
+
+    <li>
+        <a class="gn-icon gn-icon-main link">Trading<i class="down"></i></a>
+        <ul class="submenu">
+            <li><a asp-area="ProductPO" asp-controller="ProductPO" asp-action="CreateProductPO" class="gn-icon gn-icon-dropdown">Product PO</a></li>
+            <li><a asp-area="ProductPO" asp-controller="ProductPO" asp-action="ProductPOList" class="gn-icon gn-icon-dropdown">Product PO List</a></li>
+            <li><a asp-area="ProductGRN" asp-controller="ProductGRN" asp-action="CreateProductGRN" class="gn-icon gn-icon-dropdown">Product GRN</a></li>
+            <li><a asp-area="ProductGRN" asp-controller="ProductGRN" asp-action="ProductGRNList" class="gn-icon gn-icon-dropdown">GRN List</a></li>
+        </ul>
+    </li>
+    <li>
+        <a class="gn-icon gn-icon-main link">Folder & EdgeBand<i class="down"></i></a>
+        <ul class="submenu">
+            <li><a asp-area="FolderProduction" asp-controller="FolderProduction" asp-action="CreateFolderProduction" class="gn-icon gn-icon-dropdown">Folder Production</a></li>
+            <li><a asp-area="FolderProduction" asp-controller="FolderProduction" asp-action="FolderProductionList" class="gn-icon gn-icon-dropdown">Folder/EdgeBand PRD List </a></li>
+            <li><a asp-area="FolderProduction" asp-controller="FolderProduction" asp-action="FolderStockList" class="gn-icon gn-icon-dropdown">Folder Stock List</a></li>
+            <li><a asp-area="EdgeBandProduction" asp-controller="EdgeBandProduction" asp-action="CreateEdgeBandProduction" class="gn-icon gn-icon-dropdown">EdgeBand Production</a></li>
+        </ul>
+    </li>
+    <li>
+        <a class="gn-icon gn-icon-main link">SPLH Production<i class="down"></i></a>
+        <ul class="submenu">
+            <li><a asp-area="Worker" asp-controller="Worker" asp-action="WorkerList" class="gn-icon gn-icon-dropdown">Worker List</a></li>
+            <li><a asp-area="ScrapProcess" asp-controller="ScrapProcess" asp-action="CreateScrapProcess" class="gn-icon gn-icon-dropdown">Scrap Process</a></li>
+            <li><a asp-area="ScrapProcess" asp-controller="ScrapProcess" asp-action="ScrapProcessList" class="gn-icon gn-icon-dropdown">Scrap Process List</a></li>
+            <li><a asp-area="SPLHPRDPlan" asp-controller="SPLHPRDPlan" asp-action="CreateSPLHPRDPlan" class="gn-icon gn-icon-dropdown">SPLH PRD Plan</a></li>
+            <li><a asp-area="SPLHPRDPlan" asp-controller="SPLHPRDPlan" asp-action="PRDPlanList" class="gn-icon gn-icon-dropdown">SPLH PRD Plan List</a></li>
+            <li><a asp-area="ProductionScrap" asp-controller="ProductionScrap" asp-action="CreateProductionScrap" class="gn-icon gn-icon-dropdown">Production Scrap</a></li>
+            <li><a asp-area="ProductionScrap" asp-controller="ProductionScrap" asp-action="ProductionScrapList" class="gn-icon gn-icon-dropdown">Production Scrap List</a></li>
+        </ul>
+    </li>
+@*     <li>
+        <a class="gn-icon gn-icon-main link">Dryer<i class="down"></i></a>
+        <ul class="submenu">
+            <li><a asp-area="DryerPlan" asp-controller="DryerPlan" asp-action="DryerPlan" class="gn-icon gn-icon-dropdown">Dryer plan </a></li>
+            <li><a asp-area="DryerPlan" asp-controller="DryerPlan" asp-action="DryerPlanList" class="gn-icon gn-icon-dropdown">Dryer Plan List</a></li>
+            <li><a asp-area="Dryer" asp-controller="DryerWorking" asp-action="CreateDryerDailyEntry" class="gn-icon gn-icon-dropdown">New Dryer Daily Entry</a></li>
+            <li><a asp-area="Dryer" asp-controller="DryerWorking" asp-action="DryerDailyEntryList" class="gn-icon gn-icon-dropdown">Dryer Daily Entry List</a></li>
+            <li><a asp-area="Dryer" asp-controller="DryerWorking" asp-action="AcRoomStockList" class="gn-icon gn-icon-dropdown">Ac Room Stock List </a></li>
+
+        </ul>
+    </li> *@
+    <li>
+        <a class="gn-icon gn-icon-main link">QC<i class="down"></i></a>
+        <ul class="submenu">
+
+            <li><a asp-area="ProductOpeningStock" asp-controller="ProductOpeningStock" asp-action="GenerateProductQRCode" class="gn-icon gn-icon-dropdown">Generate QR</a></li>
+            <li><a asp-area="ProductOpeningStock" asp-controller="ProductOpeningStock" asp-action="ProductOpStockList" class="gn-icon gn-icon-dropdown">Daily QC List</a></li>
+            <li><a asp-area="ProductOpeningStock" asp-controller="ProductOpeningStock" asp-action="QcScanVerified" class="gn-icon gn-icon-dropdown">QC Scan </a></li>
+            <li><a asp-area="ProductOpeningStock" asp-controller="ProductOpeningStock" asp-action="QCVerifiedList" class="gn-icon gn-icon-dropdown">QC Scan List</a></li>
+            <li><a asp-area="ProductOpeningStock" asp-controller="ProductOpeningStock" asp-action="QRSearch" class="gn-icon gn-icon-dropdown">QR Search</a></li>
+            <li><a asp-area="QCSummary" asp-controller="QCSummary" asp-action="QCSummaryDateWise" class="gn-icon gn-icon-dropdown">QC Summary Date Wise</a></li>
+            <li><a asp-area="QCSummary" asp-controller="QCSummary" asp-action="QCSummaryDateGradeWise" class="gn-icon gn-icon-dropdown">QC Summary Grade Wise</a></li>
+            <li><a asp-area="QCSummary" asp-controller="QCSummary" asp-action="BGradeReport" class="gn-icon gn-icon-dropdown">B Grade Daily Report</a></li>
+            <li><a asp-area="QCSummary" asp-controller="QCSummary" asp-action="BGradeReport" class="gn-icon gn-icon-dropdown">B Grade Article Report</a></li>
+            <li><a asp-area="ProductOpeningStock" asp-controller="ProductOpeningStock" asp-action="ProductionReport" class="gn-icon gn-icon-dropdown">QC Details Report</a></li>
+            <li><a asp-area="ProductOpeningStock" asp-controller="ProductOpeningStock" asp-action="BalanceQRForQC" class="gn-icon gn-icon-dropdown">Balance QR For QC</a></li>
+            <li><a asp-area="ProductOpeningStock" asp-controller="ProductOpeningStock" asp-action="QCItemWiseList" class="gn-icon gn-icon-dropdown">QC Item Wise List</a></li>
+        </ul>
+    </li>
+
+    <li>
+        <a class="gn-icon gn-icon-main link">Product Store<i class="down"></i></a>
+        <ul class="submenu">
+            <li><a asp-area="ProductOpeningStock" asp-controller="ProductOpeningStock" asp-action="ProductStockList" class="gn-icon gn-icon-dropdown">Product Stock List</a></li>
+            <li><a asp-area="ProductOpeningStock" asp-controller="ProductOpeningStock" asp-action="MinimumLevelReport" class="gn-icon gn-icon-dropdown">Minimum Level Report</a></li>
+            @*<li><a asp-area="Product" asp-controller="Product" asp-action="ProductLedger" class="gn-icon gn-icon-dropdown">Product Ledger</a></li> *@
+            <li><a asp-area="ProductOpeningStock" asp-controller="ProductOpeningStock" asp-action="QRSearch" class="gn-icon gn-icon-dropdown">QR Search</a></li>
+
+            <li><a asp-area="ProductOpeningStock" asp-controller="ProductOpeningStock" asp-action="CreateProductMoveAway" class="gn-icon gn-icon-dropdown">Rack Change</a></li>
+            <li><a asp-area="ProductOpeningStock" asp-controller="ProductOpeningStock" asp-action="ProductRackChangeList" class="gn-icon gn-icon-dropdown">Rack Change List</a></li>
+
+            <li><a asp-area="ProductOpeningStock" asp-controller="ProductOpeningStock" asp-action="CreateGradeChange" class="gn-icon gn-icon-dropdown">Grade Change</a></li>
+            <li><a asp-area="ProductOpeningStock" asp-controller="ProductOpeningStock" asp-action="ProductGradeChangeList" class="gn-icon gn-icon-dropdown">Grade Change List</a></li>
+
+            <li><a asp-area="ProductOpeningStock" asp-controller="ProductOpeningStock" asp-action="DeleteProductByQR" class="gn-icon gn-icon-dropdown">Delete QR</a></li>
+            <li><a asp-area="ProductOpeningStock" asp-controller="ProductOpeningStock" asp-action="DeleteProductQRList" class="gn-icon gn-icon-dropdown">Delete QR List</a></li>
+
+            <li><a asp-area="ProductBrandChange" asp-controller="ProductBrandChange" asp-action="CreateProductBrandeChange" class="gn-icon gn-icon-dropdown">Brand Change</a></li>
+ <li><a asp-area="ProductBrandChange" asp-controller="ProductBrandChange" asp-action="CreateBrandChangeByQR" class="gn-icon gn-icon-dropdown">Brand Change By QR</a></li>
+            <li><a asp-area="ProductBrandChange" asp-controller="ProductBrandChange" asp-action="ProductBrandeChangeList" class="gn-icon gn-icon-dropdown">Brand Change List</a></li>
+
+            <li><a asp-area="ProductIssueToSample" asp-controller="ProductIssueToSample" asp-action="CreateProductIssueToSample" class="gn-icon gn-icon-dropdown">Issue To Sample</a></li>
+            <li><a asp-area="ProductIssueToSample" asp-controller="ProductIssueToSample" asp-action="ProductIssueToSampleList" class="gn-icon gn-icon-dropdown">Issue To Sample List</a></li>
+            @*  <li><a asp-area="ProductAgeing" asp-controller="ProductAgeing" asp-action="ProductAgeingList" class="gn-icon gn-icon-dropdown">Product Ageing List</a></li> *@
+ 	   <li><a asp-area="ProductMovement" asp-controller="ProductMovement" asp-action="ProductMovementList" class="gn-icon gn-icon-dropdown">Product Movement List</a></li>
+
+        </ul>
+    </li>
+    <li>
+        <a class="gn-icon gn-icon-main link">Chemical Consumption<i class="down"></i></a>
+        <ul class="submenu">
+            <li><a asp-area="SheetsPerBatchMapping" asp-controller="SheetsPerBatchMapping" asp-action="SheetsPerBatchMapping" class="gn-icon gn-icon-dropdown">Sheets Per Batch Mapping </a></li>
+            <li><a asp-area="BatchEntry" asp-controller="BatchEntry" asp-action="BatchEntry" class="gn-icon gn-icon-dropdown">Batch Entry</a></li>
+            <li><a asp-area="BatchEntry" asp-controller="BatchEntry" asp-action="BatchEntryList" class="gn-icon gn-icon-dropdown">Batch Entry List</a></li>
+            <li><a asp-area="TankDipping" asp-controller="TankDipping" asp-action="TankDipping" class="gn-icon gn-icon-dropdown">Tank Dipping </a></li>
+            <li><a asp-area="TankDipping" asp-controller="TankDipping" asp-action="TankDippingList" class="gn-icon gn-icon-dropdown">Tank Dipping List</a></li>
+            <li><a asp-area="BatchEntry" asp-controller="BatchEntry" asp-action="CHProductionReport" class="gn-icon gn-icon-dropdown">Actual Vs Consumption</a></li>
+            <li><a asp-area="BatchConsumption" asp-controller="BatchConsumption" asp-action="DailyBatchConsumption" class="gn-icon gn-icon-dropdown">Daily Batch Consumption Report</a></li>
+
+        </ul>
+    </li>
+    <li>
+        <a class="gn-icon gn-icon-main link">IN<i class="down"></i></a>
+        <ul class="submenu">
+            <li><a asp-area="GRN" asp-controller="GRN" asp-action="CreateGRN" class="gn-icon gn-icon-dropdown">PO GRN</a></li>
+            <li><a asp-area="GRN" asp-controller="GRN" asp-action="CreateJWGRN" class="gn-icon gn-icon-dropdown">JW GRN</a></li>
+            <li><a asp-area="GRN" asp-controller="GRN" asp-action="CreateGRNManual" class="gn-icon gn-icon-dropdown">Manual GRN</a></li>
+            <li><a asp-area="GRN" asp-controller="GRN" asp-action="GRNList" class="gn-icon gn-icon-dropdown">GRN List</a></li>
+            <li><a asp-area="GRN" asp-controller="GRN" asp-action="GRNMasterList" class="gn-icon gn-icon-dropdown">GRN Master List</a></li>
+            <li><a asp-area="GRN" asp-controller="GRN" asp-action="GRNApproval" class="gn-icon gn-icon-dropdown">GRN/Bill Approval</a></li>
+            <li><a asp-area="POGateEntry" asp-controller="POGateEntry" asp-action="CreatePoGateEntry" class="gn-icon gn-icon-dropdown">Po Gate Entry</a></li>
+            <li><a asp-area="POGateEntry" asp-controller="POGateEntry" asp-action="POGateEntryList" class="gn-icon gn-icon-dropdown">Po Gate Entry List</a></li>
+        </ul>
+    </li>
+    <li>
+        <a class="gn-icon gn-icon-main link">Invoice<i class="down"></i></a>
+        <ul class="submenu">
+            <li><a asp-area="Consignee" asp-controller="Consignee" asp-action="ConsigneeList" class="gn-icon gn-icon-dropdown">Consignee List</a></li>
+            <li><a asp-area="InvoiceSetting" asp-controller="InvoiceSetting" asp-action="CreateInvoiceSetting" class="gn-icon gn-icon-dropdown">Invoice Setting</a></li>
+            <li><a asp-area="Invoice" asp-controller="Invoice" asp-action="PendingInvoiceDispatchList" class="gn-icon gn-icon-dropdown">Dispatched List For Invoice</a></li>
+            <li><a asp-area="Invoice" asp-controller="Invoice" asp-action="DomesticInvoiceList" class="gn-icon gn-icon-dropdown">Invoice List</a></li>
+            <li><a asp-area="Invoice" asp-controller="Invoice" asp-action="InvoiceListForApproval" class="gn-icon gn-icon-dropdown">Invoice List For Approval</a></li>
+        </ul>
+    </li>
+@*     <li>
+        <a class="gn-icon gn-icon-main link">Gate Pass<i class="down"></i></a>
+        <ul class="submenu">
+            <li><a asp-area="GatePass" asp-controller="GatePass" asp-action="CreateGatePass" class="gn-icon gn-icon-dropdown">New Gate Pass</a></li>
+            <li><a asp-area="GatePass" asp-controller="GatePass" asp-action="GatePassReport" class="gn-icon gn-icon-dropdown">Gate Pass Report</a></li>
+        </ul>
+    </li> *@
+    <li>
+        <a class="gn-icon gn-icon-main link">RM Store<i class="down"></i></a>
+        <ul class="submenu">
+            <li><a asp-area="StoreMaster" asp-controller="StoreMaster" asp-action="StoreMasterList" class="gn-icon gn-icon-dropdown">Store Master List</a></li>
+            <li><a asp-area="Rack" asp-controller="Rack" asp-action="RackList" class="gn-icon gn-icon-dropdown">Rack List</a></li>
+
+            @*             <li> &nbsp;</li>
+                <li><a asp-area="OpeningStock" asp-controller="OpeningStock" asp-action="CreateOpStock" class="gn-icon gn-icon-dropdown">Opening Stock</a></li>
+                <li><a asp-area="OpeningStock" asp-controller="OpeningStock" asp-action="OpStockList" class="gn-icon gn-icon-dropdown">Opening Stock List</a></li> *@
+
+            <li><a asp-area="StoreKeeping" asp-controller="StoreKeeping" asp-action="CreateStoreKeeping" class="gn-icon gn-icon-dropdown">Store Keeping</a></li>
+            <li><a asp-area="StoreKeeping" asp-controller="StoreKeeping" asp-action="List" class="gn-icon gn-icon-dropdown">Store Keeping List</a></li>
+            <li><a asp-area="Issue" asp-controller="Issue" asp-action="RMIssue" class="gn-icon gn-icon-dropdown">RM Issue</a></li>
+            <li><a asp-area="Issue" asp-controller="Issue" asp-action="RequestRMIssueList" class="gn-icon gn-icon-dropdown">RM Issue List</a></li>
+                        <li><a asp-area="AdjustmentRM" asp-controller="AdjustmentRM" asp-action="Create" class="gn-icon gn-icon-dropdown">Adjustment RM</a></li>
+                <li><a asp-area="AdjustmentRM" asp-controller="AdjustmentRM" asp-action="List" class="gn-icon gn-icon-dropdown">Adjustment RM Report</a></li>
+
+            @*      <li> &nbsp;</li> *@
+            <li><a asp-area="RMStock" asp-controller="RMStock" asp-action="RMStock" class="gn-icon gn-icon-dropdown">RM Stock</a></li>
+            @*         <li><a asp-area="RMStock" asp-controller="RMStock" asp-action="RMStockByDate" class="gn-icon gn-icon-dropdown">RM Stock ON Date</a></li> *@
+            <li><a asp-area="RMStock" asp-controller="RMStock" asp-action="RMStockRackWise" class="gn-icon gn-icon-dropdown">Rack Wise Stock</a></li>
+            @*  <li><a asp-area="RMStock" asp-controller="RMStock" asp-action="RMMovement" class="gn-icon gn-icon-dropdown">RM Movement</a></li> *@
+            <li><a asp-area="RMStock" asp-controller="RMStock" asp-action="RMLedger" asp-route-id="0" class="gn-icon gn-icon-dropdown">RM Ledger</a></li>
+            @*             <li><a asp-area="Issue" asp-controller="Issue" asp-action="DailyMaterialIssueNote" class="gn-icon gn-icon-dropdown">Material Issue Note</a></li> *@
+            @*  <li><a asp-area="RMStock" asp-controller="RMStock" asp-action="RMStatus" class="gn-icon gn-icon-dropdown">RM Status</a></li>*@
+            @*             <li><a asp-area="RMStock" asp-controller="RMStock" asp-action="RMDeadStock" class="gn-icon gn-icon-dropdown">RM DeadStock</a></li>
+                <li><a asp-area="RMStock" asp-controller="RMStock" asp-action="RackView" class="gn-icon gn-icon-dropdown">Rack View</a></li> *@
+            <li><a asp-area="StoreKeeping" asp-controller="StoreKeeping" asp-action="RTSGRN" class="gn-icon gn-icon-dropdown">RTS GRN</a></li>
+            <li><a asp-area="StoreKeeping" asp-controller="StoreKeeping" asp-action="RTSGRNList" class="gn-icon gn-icon-dropdown">RTS GRN List</a></li>
+            <li><a asp-area="IssueRMForChange" asp-controller="IssueRMForChange" asp-action="Create" class="gn-icon gn-icon-dropdown">Job Work RM</a></li>
+            <li><a asp-area="IssueRMForChange" asp-controller="IssueRMForChange" asp-action="List" class="gn-icon gn-icon-dropdown">Job Work RM List</a></li>
+
+        </ul>
+    </li>
+
+    @*<li>
+                <a class="gn-icon gn-icon-main link">Stock Reports<i class="down"></i></a>
+                <ul class="submenu">
+                    <li><a asp-area="Component" asp-controller="Component" asp-action="ComponentOpeningStockList" class="gn-icon gn-icon-dropdown">Component OP Stock List</a></li>
+                    <li><a asp-area="Component" asp-controller="Component" asp-action="ComponentStockList" class="gn-icon gn-icon-dropdown">Component Stock List</a></li>
+                    <li><a asp-area="ProductionWorking" asp-controller="ProductionWorking" asp-action="CurrentRMStockOnDepartment" class="gn-icon gn-icon-dropdown">RM Stock On Department</a></li>
+                </ul>
+            </li>
+
+             <li>
+                <a class="gn-icon gn-icon-main link">Workshop<i class="down"></i></a>
+                <ul class="submenu">
+                    <li><a asp-area="ProductionWorking" asp-controller="ProductionWorking" asp-action="DailyProductionWorking" class="gn-icon gn-icon-dropdown">Daily Production Working</a></li>
+                    <li><a asp-area="ProductionWorking" asp-controller="ProductionWorking" asp-action="DailyProductionWorkinglist" class="gn-icon gn-icon-dropdown">Daily Working list</a></li>
+                    <li><a asp-area="ProductionProcess" asp-controller="ProductionProcess" asp-action="ProductionProcessList" class="gn-icon gn-icon-dropdown">Process List</a></li>
+                    <li><a asp-area="Product" asp-controller="Product" asp-action="ProductProcess" class="gn-icon gn-icon-dropdown">Process Mapping</a></li>
+                    <li><a asp-area="Product" asp-controller="Product" asp-action="ProductProcessList" class="gn-icon gn-icon-dropdown">Process Mapping List</a></li>
+                    <li><a asp-area="WorkPlan" asp-controller="WP" asp-action="CreateWorkPlan" class="gn-icon gn-icon-dropdown">Work Plan</a></li>
+                    <li><a asp-area="WorkPlan" asp-controller="WP" asp-action="WorkPlanList" class="gn-icon gn-icon-dropdown">Work Plan List</a></li>
+                    <li><a asp-area="WorkPlan" asp-controller="ProcessExecution" asp-action="ProcessExecution" class="gn-icon gn-icon-dropdown">Production Process</a></li>
+                    <li><a asp-area="WorkPlan" asp-controller="ProcessExecution" asp-action="ProcessList" class="gn-icon gn-icon-dropdown">Process Report</a></li>
+                    <li><a asp-area="ProductionSetting" asp-controller="ProductionSetting" asp-action="ProductionSetting" class="gn-icon gn-icon-dropdown">Production Setting</a></li>
+                    <li><a asp-area="OperationCost" asp-controller="OperationCost" asp-action="OperationCost" class="gn-icon gn-icon-dropdown">Operation Cost</a></li>
+                    <li><a asp-area="OperationCost" asp-controller="OperationCost" asp-action="OperationCostList" class="gn-icon gn-icon-dropdown">Operation Cost List</a></li>
+                </ul>
+            </li>
+
+            <li>
+                <a class="gn-icon gn-icon-main link">Component To Nickel<i class="down"></i></a>
+                <ul class="submenu">
+                    <li><a asp-area="IssueComponentToNickel" asp-controller="IssueComponentToNickel" asp-action="IssueComponentToNickel" class="gn-icon gn-icon-dropdown">Component To Nickel</a></li>
+                    <li><a asp-area="IssueComponentToNickel" asp-controller="IssueComponentToNickel" asp-action="IssueComponentToNickelList" class="gn-icon gn-icon-dropdown">Component To Nickel List</a></li>
+                </ul>
+            </li>
+
+        @*     <li>
+                <a class="gn-icon gn-icon-main link">OutPass<i class="down"></i></a>
+                <ul class="submenu">
+
+                    <li><a asp-area="IssueRMForChange" asp-controller="IssueRMForChange" asp-action="RTS" class="gn-icon gn-icon-dropdown">RTS Store</a></li>
+                    <li><a asp-area="IssueRMForChange" asp-controller="IssueRMForChange" asp-action="ViewRTS" class="gn-icon gn-icon-dropdown">RTS Store List</a></li>
+
+                    <li><a asp-area="StoreKeeping" asp-controller="StoreKeeping" asp-action="RTSGRN" class="gn-icon gn-icon-dropdown">RTS GRN</a></li>
+                    <li><a asp-area="StoreKeeping" asp-controller="StoreKeeping" asp-action="RTSGRNList" class="gn-icon gn-icon-dropdown">RTS GRN List</a></li>
+
+                </ul>
+            </li> *@
+
+    <li>
+        <a class="gn-icon gn-icon-main link">Tools<i class="down"></i></a>
+        <ul class="submenu">
+            <li><a asp-area="User" asp-controller="User" asp-action="UserList" class="gn-icon gn-icon-dropdown">User List</a></li>
+            <li><a asp-area="UserRight" asp-controller="UserRight" asp-action="Create" class="gn-icon gn-icon-dropdown">User Right</a></li>
+            <li><a asp-area="UserRight" asp-controller="UserRight" asp-action="MenuUserList" class="gn-icon gn-icon-dropdown">Menu User List</a></li>
+            <li><a asp-area="MenuCategory" asp-controller="MenuCategory" asp-action="MenuCategoryList" class="gn-icon gn-icon-dropdown">Menu Category List</a></li>
+            @* <li><a asp-area="UserRight" asp-controller="UserRight" asp-action="MenuUserList" class="gn-icon gn-icon-dropdown">Menu User List</a></li>
+                <li><a asp-area="Emails" asp-controller="Emails" asp-action="EmailsList" class="gn-icon gn-icon-dropdown">Email Setting</a></li>
+                <li><a asp-area="FormSetting" asp-controller="FormSetting" asp-action="FormSetting" class="gn-icon gn-icon-dropdown">Form Setting</a></li>
+
+                <li><a asp-area="" asp-controller="" asp-action="" class="gn-icon gn-icon-dropdown">&nbsp;</a></li>
+                <li><a asp-area="User" asp-controller="User" asp-action="UserLoginDetailsList" class="gn-icon gn-icon-dropdown">Login Details</a></li>
+
+                <li><a asp-area="DBBackup" asp-controller="DBBackup" asp-action="Create" class="gn-icon gn-icon-dropdown">Database Backup</a></li>
+                <li><a asp-area="Menu" asp-controller="Menu" asp-action="List" class="gn-icon gn-icon-dropdown">Menu List</a></li>
+            *@
+            @*             <li><a asp-area="UserNotification" asp-controller="UserNotification" asp-action="CreateUserNotification" class="gn-icon gn-icon-dropdown">User Notification</a></li> *@
+            <li><a asp-area="Menu" asp-controller="Menu" asp-action="List" class="gn-icon gn-icon-dropdown">Menu List</a></li>
+            <li><a asp-area="UserDashBoard" asp-controller="UserDashBoard" asp-action="CreateUserDashBoard" class="gn-icon gn-icon-dropdown">User DashBoard</a></li>
+
+        </ul>
+    </li>
+    <li>
+        <a class="gn-icon gn-icon-main link" asp-area="User" asp-controller="User" asp-action="ChangePassword">Change Password</a>
+    </li>
+    <li>
+        <a class="gn-icon gn-icon-main link">Upload Excel File<i class="down"></i></a>
+        <ul class="submenu">
+
+            <li><b><a asp-area="ImportExcel" asp-controller="ImportCountry" asp-action="UploadCountryExcel" class="gn-icon gn-icon-dropdown">Country</a></b></li>
+            <li><b><a asp-area="ImportExcel" asp-controller="ImportState" asp-action="UploadStateExcel" class="gn-icon gn-icon-dropdown">State</a></b></li>
+            <li><b><a asp-area="ImportExcel" asp-controller="ImportCity" asp-action="UploadCityExcel" class="gn-icon gn-icon-dropdown">City</a></b></li>
+            <li><b><a asp-area="ImportExcel" asp-controller="ImportCurrency" asp-action="UploadCurrencyExcel" class="gn-icon gn-icon-dropdown">Currency</a></b></li>
+            <li><b><a asp-area="ImportExcel" asp-controller="ImportBuyer" asp-action="UploadBuyerExcel" class="gn-icon gn-icon-dropdown">Buyer</a></b></li>
+            <li><b><a asp-area="ImportExcel" asp-controller="ImportSupplier" asp-action="UploadSupplierExcel" class="gn-icon gn-icon-dropdown">Supplier</a></b></li>
+            <li><b><a asp-area="ImportExcel" asp-controller="ImportTax" asp-action="UploadTaxExcel" class="gn-icon gn-icon-dropdown">Tax</a></b></li>
+            <li><b><a asp-area="ImportExcel" asp-controller="ImportHSN" asp-action="UploadHSNExcel" class="gn-icon gn-icon-dropdown">HSN </a></b></li>
+            <li><b><a asp-area="ImportExcel" asp-controller="ImportUNIT" asp-action="UploadUnitExcel" class="gn-icon gn-icon-dropdown">Unit</a></b></li>
+            <li><b><a asp-area="ImportExcel" asp-controller="ImportColor" asp-action="UploadColorExcel" class="gn-icon gn-icon-dropdown">Color</a></b></li>
+            <li><b><a asp-area="ImportExcel" asp-controller="ImportRMSize" asp-action="ImportRMSizeExcel" class="gn-icon gn-icon-dropdown">RM Size</a></b></li>
+            <li><b><a asp-area="ImportExcel" asp-controller="ImportRMCategory" asp-action="ImportRMCategoryExcel" class="gn-icon gn-icon-dropdown">RM Category</a></b></li>
+            <li><b><a asp-area="ImportExcel" asp-controller="ImportRMSubCategory" asp-action="ImportRMSubCategoryExcel" class="gn-icon gn-icon-dropdown">RM SubCategory</a></b></li>
+            <li><b><a asp-area="ImportExcel" asp-controller="ImportRawMaterial" asp-action="ImportRawMaterialExcel" class="gn-icon gn-icon-dropdown">Raw Material</a></b></li>
+
+            <li><b><a asp-area="ImportExcel" asp-controller="ImportProductCategory" asp-action="UploadCategoryExcel" class="gn-icon gn-icon-dropdown">Product Category</a></b></li>
+            <li><b><a asp-area="ImportExcel" asp-controller="ImportProductSubCategory" asp-action="UploadSubCategoryExcel" class="gn-icon gn-icon-dropdown">Product SubCategory</a></b></li>
+            <li><b><a asp-area="ImportExcel" asp-controller="ImportProductSize" asp-action="UploadSizeExcel" class="gn-icon gn-icon-dropdown">Product Size</a></b></li>
+            <li><b><a asp-area="ImportExcel" asp-controller="ImportProduct" asp-action="ImportProductExcel" class="gn-icon gn-icon-dropdown">Product</a></b></li>
+            <li><b><a asp-area="ImportExcel" asp-controller="ImportProductOPStock" asp-action="DailyQCExcel" class="gn-icon gn-icon-dropdown">Daily QC</a></b></li>
+            <li><b><a asp-area="ImportExcel" asp-controller="ImportProductOPStock" asp-action="ProductOPStockExcel" class="gn-icon gn-icon-dropdown">Product OP Stock</a></b></li>
+            <li><b><a asp-area="ImportExcel" asp-controller="ImportStoreKeeping" asp-action="UploadStoreKeeping" class="gn-icon gn-icon-dropdown">Store Keeping</a></b></li>
+
+            @*             <li><b><a asp-area="ImportExcel" asp-controller="ImportComponent" asp-action="UploadComponentExcel" class="gn-icon gn-icon-dropdown">Component</a></b></li>
+                <li><b><a asp-area="ImportExcel" asp-controller="ImportProductionProcess" asp-action="UploadProductionProcessExcel" class="gn-icon gn-icon-dropdown">Production Process</a></b></li>
+                <li><b><a asp-area="ImportExcel" asp-controller="ImportDocumentType" asp-action="UploadDocumentTypeExcel" class="gn-icon gn-icon-dropdown">Document Type</a></b></li>
+                <li><b><a asp-area="ImportExcel" asp-controller="ImportComponentStock" asp-action="UploadComponentStockExcel" class="gn-icon gn-icon-dropdown">Component OP Stock</a></b></li> *@
+        </ul>
+    </li>
+</ul>

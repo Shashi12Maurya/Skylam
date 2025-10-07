@@ -1,0 +1,182 @@
+﻿@model ERP.Web.Areas.Costing.Models.CostingModel
+@using Microsoft.AspNetCore.Http;
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = " Raw Material Requisition";
+    string ReportServiceUrl = @Context.Session.GetString("crurl");
+}
+<script src="~/lib/jquery/dist/jquery.js"></script>
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+
+<div id="loading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+    <p style="position: absolute; top: 30%; left: 45%; color: White;">
+        Loading, please wait...<img src="../../images/ajax-loading.gif" />
+    </p>
+</div>
+<script type="text/javascript">
+
+    $(function () {
+        $("#cbo_planno").change(function () {
+            var planid = $("#cbo_planno :selected").val();
+            //alert(planid);
+
+            $('#ddlrm').html('');
+            $("#loading").show();
+            var url = '@Url.Action("GetWorkPlanRMDetails", "BOM")';
+            $('#ddlrm').load(url, { planid: planid }, function () {
+                $("#loading").hide();
+            });
+        });
+    });
+    $(function () {
+        $("#refreshworkplan").click(function () {
+            //alert(value);
+            $.ajax({
+                cache: false,
+                url: '@Url.Action("RefreshWorkplan")',
+                type: "GET",
+                data: {},
+                dataType: 'JSON',
+                success: function (data) {
+                    var data = JSON.parse(data);
+                    var items = [];
+                    items.push("<option value=''>" + "-- Select --" + "</option>");
+                    for (var i = 0; i < data.length; i++) {
+                        items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                    }
+                    $("#cbo_planno").html(items.join(' '));
+                    $("#cbo_planno").selectpicker('refresh');
+                },
+            });
+        });
+    });
+
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+    });
+    $(function () {
+        $(document).on('click', '.chkall', function () {
+            //alert("checked in ");
+            if ($(this).prop("checked") == true) {
+                $('.chk').prop("checked", true);
+                $('.balanceqty').prop("disabled", false);
+            }
+            else {
+                $('.chk').prop("checked", false);
+                $('.balanceqty').prop("disabled", true);
+            }
+        });
+        $(document).on('click', '.chk', function () {
+            //alert("Checkbox is checked.");
+            if ($(this).prop("checked") == true) {
+                $(this).parents('tr').css('background-color', '#b3daf1');
+                $(this).parents('tr').find('.balanceqty').prop("disabled", false);
+            }
+            else {
+                $(this).parents('tr').find('.balanceqty').prop("disabled", true);
+                $(this).parents('tr').css('background-color', 'white');
+            }
+        });
+    });
+    $(function () {
+        $('#submit').click(function () {
+            var isAllValid = true;
+
+            var wpid = $("#cbo_planno :selected").val();
+            if (wpid == "") {
+                alert("Please select WorkPlan.");
+                return;
+            }
+
+            var norow = $('#WTDataTable').html();
+            //alert(norow);
+            if (norow === undefined || norow == null) {
+                alert("Please add some RM in plan list.");
+                return;
+            }
+
+            $("#loading").show();
+
+            var list = [];
+            $('#WTDataTable tbody tr').each(function (index, ele) {
+                if ($(this).find('.chk').prop("checked") == true) {
+                    var childata = {
+                        PlanId: parseInt($("#cbo_planno :selected").val()),
+                        PlanNo: $("#cbo_planno :selected").text(),
+                        CategoryName: $('.catname', this).text(),
+                        SubCategoryName: $('.subcatname', this).text(),
+                        RMCode: $('.rmcode', this).text(),
+                        Full_Name: $('.rm', this).text(),
+                        RequiredQty: parseFloat($('.rqty', this).text()),
+                        CostUnitSName: $('.cunit', this).text(),
+                        ReserveQty: parseFloat($('.reserveqty', this).text()),
+                        IssueQty: parseFloat($('.issueqty', this).text()),
+                        BalanceQty: parseFloat($('.balanceqty', this).text()),
+                        RMStock: parseFloat($('.rmstockqty', this).text()),
+                        Title: $('.title', this).text(),
+                        OrderNo: $('#WTDataTable thead').find('.orderno').text(),
+                        BuyerCode: $("#WTDataTable thead").find('.buyercode').text(),
+                        SNo: parseInt(index + 1),
+                    }
+                    list.push(childata);
+                }
+            })
+            //   var re = JSON.stringify(list);
+            //        console.log(re);
+            //return;
+            if (isAllValid) {
+                var masterdata = {
+
+                    OrderBOMSUM: list
+                }
+                // $(this).val('Please wait...');
+                var re = JSON.stringify(masterdata);
+                console.log(re);
+                $.ajax({
+                    type: 'POST',
+                    url: '@Url.Action("SaveRequisition")',
+                    data: JSON.stringify(masterdata),
+                    contentType: 'application/json',
+                    success: function (data) {
+                        if (data.status == 200) {
+                            $("#loading").hide();
+                            var argument = '@ReportServiceUrl' + "Costing/BOM/RequisitionPrint";
+                            window.open(argument);
+                        }
+                        else {
+                            alert('Error');
+                        }
+                        // $('#submit').val('SaveWorkPlan');
+                    },
+                    error: function (error) {
+                        console.log(error);
+                        $('#submit').val('SaveWorkPlan');
+                    }
+                });
+            }
+        });
+    });
+</script>
+<label>
+    <strong><a href="@Url.Action("CreateWorkPlan", "WP" , new { @area = "WorkPlan" }) " target='_blank' style="display:inline;">WorkPlan No</a></strong>&nbsp;&nbsp;&nbsp;
+    <a href="#" id="refreshworkplan" style="display:inline;"><span class="glyphicon glyphicon-refresh "></span></a>
+</label>
+@Html.DropDownListFor(a => a.PlanId, new SelectList(Model.PlanNoList, "Value", "Text", Model.PlanId), "-- Select --", new { id = "cbo_planno", @required = "true", @class = "selectpicker show-tick" }) @*, data_url = Url.Action("OrderBOM_Partial", "BOM")*@
+
+<div id="ddlrm"></div>
+<input type="submit" value="Make Requisition" class="button" id="submit" style="width:50%;" />
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,68 @@
+﻿@using ERP.Domain.Entities;
+@using Microsoft.AspNetCore.Http;
+@model IEnumerable<ViewBalanceOrderForProduction>
+@{
+    int RowNumber = 1;
+}
+<div class="form">
+    <table id="OrderSearchTable" class="table table-bordered font12" width="100%" cellspacing="0" style="max-height:400px;">
+        <thead>
+            <tr>
+                <th>S No.</th>
+                <th>Action</th>
+                <th>Or. No.</th>
+                <th>Code</th>
+                <th>Master Finish</th>
+                <th>Finish</th>
+                <th>Thick.</th>
+                <th>Or. Qty</th>
+                <th>Pln. Qty.</th>
+                <th class="">Bal. to plan</th>
+                @*  <th class="td-nowrap">Plate &nbsp;&nbsp;</th> *@
+                <th class="td-nowrap">Plan Qty.</th>
+                <td class="hidden">ProductId</td>
+                <td class="hidden">MasterFinishId</td>
+                <td class="hidden">ThicknessId</td>
+                <td class="hidden">OrderId</td>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null)
+            {
+                foreach (ViewBalanceOrderForProduction onerecord in @Model.Where(x => x.Planned > 0))
+                {
+                    <tr>
+                        <td>@(@RowNumber++)</td>
+                        <td class="add"><a href="#" class="select">Select</a></td>
+                        <td class="mainorderno td-nowrap">@onerecord.OrderNo</td>
+                        <td class="mainproductcode">@onerecord.Code</td>
+                        <td class="mianmasterfinish td-nowrap">@onerecord.MasterFinishName</td>
+                        <td class="mainfinish td-nowrap">@onerecord.MFName</td>
+                        <td class="mainthickness td-nowrap">@onerecord.THName</td>
+                        <td class="rightalign">@onerecord.OrderQty</td>
+                        <td class="plannedqty rightalign">@onerecord.PlannedQty</td>
+                        <td class="baltoplan rightalign">@onerecord.BalanceToPlan</td>
+                        <td class="cnteralign td-nowrap">
+                            @Html.TextBoxFor(x => onerecord.Planned, new { @class = "inputwidth mainplanqty rightalign", @Value = onerecord.Planned })
+                        </td>
+                        <td class="hidden mainproductid">@onerecord.FitemId</td>
+                        @*  <td class="hidden mainmasterfinishid">@onerecord.FinishId</td> *@
+                        <td class="hidden mainfinishid">@onerecord.FinishId</td>
+                        <td class="hidden mainmasterfinishid">@onerecord.MasterFinishId</td>
+                        <td class="hidden mainthicknessid">@onerecord.ThicknessId</td>
+                        <td class="hidden mainorderid">@onerecord.OrderMasterID</td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="4" class="text-center">No data available</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+<link href="~/datatables/css/dataTables.bootstrap4.min.css" rel="stylesheet" />
+<script src="~/datatables/js/jquery.dataTables.min.js"></script>
+<script src="~/datatables/js/dataTables.bootstrap4.min.js"></script>

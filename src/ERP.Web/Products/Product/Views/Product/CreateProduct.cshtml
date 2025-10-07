@@ -1,0 +1,793 @@
+﻿@model ERP.Web.Areas.Product.Models.ProductModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Product";
+}
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+@section Scripts {
+    <script type="text/javascript">
+        prevententertosubmit();
+        $(document).on('keydown', '#NumericItemCode,#Barcode,.sizeprice,.sizemrp,#itemweight,#mrp,#minlevel', function (e) { -1 !== $.inArray(e.keyCode, [46, 8, 9, 27, 13, 110, 190]) || (/65|67|86|88/.test(e.keyCode) && (e.ctrlKey === true || e.metaKey === true)) && (!0 === e.ctrlKey || !0 === e.metaKey) || 35 <= e.keyCode && 40 >= e.keyCode || (e.shiftKey || 48 > e.keyCode || 57 < e.keyCode) && (96 > e.keyCode || 105 < e.keyCode) && e.preventDefault() });
+        $(function () {
+            $("#cbo_fitemcat").change(function () {
+                var value = $("#cbo_fitemcat :selected").val(); //cat id
+                //var value1 = $("#cbo_fitemcat :selected").text(); //cat name
+                //alert(value);
+                //$("#FItemCategory_ID").val(value);
+
+                $.ajax({
+                    cache: false,
+                    url: '@Url.Action("GetProSubCategoryList")',
+                    type: "GET",
+                    data: { catid: value },
+                    dataType: 'JSON',
+                    success: function (data) {
+                        var data = JSON.parse(data);
+                        var items = [];
+                        items.push("<option value=''>" + "-- Select --" + "</option>");
+                        for (var i = 0; i < data.length; i++) {
+                            //style="color: red;"
+                            if (data[i].value.startsWith("-----"))
+                                items.push("<option value=" + data[i].id + " style='color:brown;'>" + data[i].value + "</option>");
+                            else if (data[i].value.startsWith("----"))
+                                items.push("<option value=" + data[i].id + " style='color:black;'>" + data[i].value + "</option>");
+                            else if (data[i].value.startsWith("---"))
+                                items.push("<option value=" + data[i].id + " style='color:green;'>" + data[i].value + "</option>");
+                            else if (data[i].value.startsWith("--"))
+                                items.push("<option value=" + data[i].id + " style='color:blue;'>" + data[i].value + "</option>");
+                            else
+                                items.push("<option value=" + data[i].id + " style='color:red;'>" + data[i].value + "</option>");
+                        }
+                        $("#cbo_fitemsubcate").html(items.join(' '));
+                        $("#cbo_fitemsubcate").selectpicker('refresh');
+                    },
+                });
+            });
+        });
+
+        //$(function () {
+        //    $("#cbo_fitemsubcate").change(function () {
+        //        var catid = $("#cbo_fitemcat :selected").val();
+        //        var scatid = $("#cbo_fitemsubcate :selected").val();
+        //        //alert(catid);
+        //        //alert(scatid);
+
+        //        $.ajax({
+        //            cache: false,
+        //            url: '@Url.Action("GetNumericItemCode")',
+        //            type: "GET",
+        //            data: { pcatid: catid, pscatid: scatid },
+        //            dataType: 'JSON',
+        //            success: function (data) {
+        //                var data = JSON.parse(data);
+        //                if (data == 0) {
+        //                    alert("error");
+        //                }
+        //                else {
+        //                    //alert(data);
+        //                    $("#NumericItemCode").val(data);
+        //                    MakeCode();
+        //                }
+        //            },
+        //        });
+
+        //        //MakeCode();
+
+        //    });
+        //});
+
+        //$(function () {
+        //    $("#cbo_party").change(function () {
+        //        var value = $("#cbo_party :selected").val(); //cat id
+
+        //        $.ajax({
+        //            cache: false,
+        //            url: '@Url.Action("GetIssuedByList")',
+        //            type: "GET",
+        //            data: { Partyid: value },
+        //            dataType: 'JSON',
+        //            success: function (data) {
+        //                var data = JSON.parse(data);
+        //                var items = [];
+        //                items.push("<option value=''>" + "-- Select --" + "</option>");
+        //                for (var i = 0; i < data.length; i++) {
+        //                    items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+        //                }
+        //                $("#cbo_issuedby").html(items.join(' '));
+        //                $("#cbo_issuedby").selectpicker('refresh');
+        //            },
+        //        });
+        //    });
+        //});
+
+
+        //$(function () {
+        //    $("#cbo_rmscat").change(function () {
+        //        var value = $("#cbo_rmscat :selected").val();
+        //        //alert(value);
+
+        //        $.ajax({
+        //            cache: false,
+        //            url: '@Url.Action("GetRMList")',
+        //            type: "GET",
+        //            data: { rmscatid: value },
+        //            dataType: 'JSON',
+        //            success: function (data) {
+        //                var data = JSON.parse(data);
+        //                var items = [];
+        //                items.push("<option value=''>" + "-- Select --" + "</option>");
+        //                for (var i = 0; i < data.length; i++) {
+        //                    items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+        //                }
+        //                $("#cbo_rm").html(items.join(' '));
+        //            },
+        //        });
+        //    });
+        //});
+
+        // $(document).ready(function () {
+        //     $("#Submit1").on("click", function (event) {
+        //         event.preventDefault();
+        //         alert("Hello");
+        //         // alert('Your Message');
+        //     });
+        // });
+
+        $(document).ready(function () {
+            $("#productForm").on("submit", function (event) {
+                // Prevent the default form submission
+                event.preventDefault();
+
+                // Gather form data
+                var formData = new FormData(this);
+
+                // Perform the AJAX request
+                $.ajax({
+                    url: $(this).attr('action'), // URL to send the request to
+                    type: 'POST',
+                    data: formData,
+                    contentType: false, // Required for file uploads
+                    processData: false, // Prevent jQuery from automatically transforming the data into a query string
+                    success: function (response) {
+                        ShowSuccess(response);
+                    },
+                    error: function (xhr, status, error) {
+                        ShowFailure("Form submission failed: " + error);
+                    }
+                });
+            });
+
+            function ShowSuccess(message) {
+                alert(message);
+                // '@Url.Action("CreateProduct", "Product")';
+                window.location.href = "../../Product/Product/CreateProduct";
+            }
+
+            function ShowFailure(message) {
+                alert(message);
+            }
+        });
+
+        function readfile(input) {
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    $('#image_preview').attr('src', e.target.result);
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        //$(document).on('blur', '#Item_Weight,#Description', function () {
+
+        //    var itemweight = $("#Item_Weight").val();
+        //    //alert("itemweight :" + itemweight);
+        //    if (itemweight == "") {
+        //        $("#Item_Weight").val(0);
+        //    }
+
+        //    var desc = $("#Description").val();
+        //    //alert("desc :" + desc);
+        //    if (desc == "") {
+        //        $("#Description").val("-");
+        //    }
+        //});
+
+        //$(document).on('blur', '#Suffix, #NumericItemCode', function () {
+        //    MakeCode();
+        //});
+
+        //function MakeCode() {
+        //    var scat = $("#cbo_fitemsubcate :selected").text();
+        //    var numericitemcode = $("#NumericItemCode").val(); //parseInt($("#NumericItemCode").val());
+        //    var suffix = $("#Suffix").val();
+
+        //    //alert(numericitemcode);
+
+        //    $("#Code").val('');
+        //    $("#Code")val(scat + " " + numericitemcode + " " + suffix);
+        //}
+
+        $(document).on('blur', '#Code', function () {
+            var value = $("#Code").val();
+            if (value == null || value == "" || value == "0") {
+                return;
+            }
+            //alert(value);
+            $.ajax({
+                cache: false,
+                url: '@Url.Action("CheckProductCode")',
+                type: "GET",
+                data: { Code: value, FitemId: 0 },
+                dataType: 'JSON',
+                success: function (data) {
+                    var data = JSON.parse(data);
+                    if (data == 0) {
+
+                    }
+                    else {
+                        alert(" Code already exists");
+                        $("#Code").val('');
+                        $("#Code").focus();
+                        return;
+                    }
+                }
+            });
+        });
+
+        $(document).on('blur', '#Barcode', function () {
+            //alert("hello");
+            var value = $("#Barcode").val();
+            if (value == null || value == "" || value == "0") {
+                return;
+            }
+            //alert(value);
+            if (value.length <= 13) {
+                $.ajax({
+                    cache: false,
+                    url: '@Url.Action("GetCheckBarcode")',
+                    type: "GET",
+                    data: { checkbarcode: value },
+                    dataType: 'JSON',
+                    success: function (data) {
+                        var data = JSON.parse(data);
+                        if (data == 0) {
+
+                        }
+                        else {
+                            alert("Barcode already exists");
+                            $("#Barcode").val('');
+                            $("#Barcode").focus();
+                            return;
+                        }
+                    }
+                });
+            }
+            else {
+                alert("Barcode length should not be greater than 13 Digits");
+                $("#Barcode").val('');
+                return;
+            }
+        });
+
+        $(function () {
+            $("#refreshsn").click(function () {
+                //alert(value);
+                $.ajax({
+                    cache: false,
+                    url: '@Url.Action("RefreshHSN")',
+                    type: "GET",
+                    data: {},
+                    dataType: 'JSON',
+                    success: function (data) {
+                        var data = JSON.parse(data);
+                        var items = [];
+                        items.push("<option value=''>" + "-- Select --" + "</option>");
+                        for (var i = 0; i < data.length; i++) {
+                            items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                        }
+                        $("#cbo_hsn").html(items.join(' '));
+                        $("#cbo_hsn").selectpicker('refresh');
+                    },
+                });
+            });
+        });
+    </script>
+}
+
+<script type="text/javascript">
+    // function ShowSuccess(data) {
+    //     //$(".container").find("input:text").val('');
+    //     //$(".container").find("textarea").val('');
+
+    //     alert(data);
+    //     window.location.href = "../../Product/Product/CreateProduct";
+
+    @*window.location.href = '@Url.Action("CreateProduct", "Product")';*@
+    @*@Url.Action("CreateProduct", "Product");*@
+        // }
+
+        function HideForm() {
+            //When the form is submitted, we hide the form
+            $("#form-area").hide();
+        }
+
+    // function ShowFailure(data) {
+    //     alert(data);
+    //     //In the case that the AJAX call fails to communicate with the server
+    //     //(e.g. the user's internet connection cuts out), we should display a message to that effect
+    //     $('#message-area').html("<div class='alert alert-danger'><strong>Error!</strong>The server could not be contacted and your message has not been sent. Please check your internet connection and try again later.</div>");
+    // }
+
+    $(function () {
+        $("#refreshcategory").click(function () {
+            //alert(value);
+            $.ajax({
+                cache: false,
+                url: '@Url.Action("RefreshProductCategory")',
+                type: "GET",
+                data: {},
+                dataType: 'JSON',
+                success: function (data) {
+                    var data = JSON.parse(data);
+                    var items = [];
+                    items.push("<option value=''>" + "-- Select --" + "</option>");
+                    for (var i = 0; i < data.length; i++) {
+                        items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                    }
+                    $("#cbo_fitemcat").html(items.join(' '));
+                    $("#cbo_fitemcat").selectpicker('refresh');
+                },
+            });
+        });
+    });
+
+    $(function () {
+        $("#refreshsubcategory").click(function () {
+            var value = $("#cbo_fitemcat :selected").val(); //cat id
+            $.ajax({
+                cache: false,
+                url: '@Url.Action("GetProSubCategoryList")',
+                type: "GET",
+                data: { catid: value },
+                dataType: 'JSON',
+                success: function (data) {
+                    var data = JSON.parse(data);
+                    var items = [];
+                    items.push("<option value=''>" + "-- Select --" + "</option>");
+                    for (var i = 0; i < data.length; i++) {
+                        //style="color: red;"
+                        if (data[i].value.startsWith("-----"))
+                            items.push("<option value=" + data[i].id + " style='color:brown;'>" + data[i].value + "</option>");
+                        else if (data[i].value.startsWith("----"))
+                            items.push("<option value=" + data[i].id + " style='color:black;'>" + data[i].value + "</option>");
+                        else if (data[i].value.startsWith("---"))
+                            items.push("<option value=" + data[i].id + " style='color:green;'>" + data[i].value + "</option>");
+                        else if (data[i].value.startsWith("--"))
+                            items.push("<option value=" + data[i].id + " style='color:blue;'>" + data[i].value + "</option>");
+                        else
+                            items.push("<option value=" + data[i].id + " style='color:red;'>" + data[i].value + "</option>");
+                    }
+                    $("#cbo_fitemsubcate").html(items.join(' '));
+                    $("#cbo_fitemsubcate").selectpicker('refresh');
+                },
+            });
+        });
+    });
+
+
+    $(function () {
+        $("#refreshunit").click(function () {
+            //alert(value);
+            $.ajax({
+                cache: false,
+                url: '@Url.Action("RefreshUnit")',
+                type: "GET",
+                data: {},
+                dataType: 'JSON',
+                success: function (data) {
+                    var data = JSON.parse(data);
+                    var items = [];
+                    items.push("<option value=''>" + "-- Select --" + "</option>");
+                    for (var i = 0; i < data.length; i++) {
+                        items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                    }
+                    $("#Uid").html(items.join(' '));
+                    $("#Uid").selectpicker('refresh');
+                },
+            });
+        });
+    });
+
+    $(function () {
+        $("#refreshfinish").click(function () {
+            //alert(value);
+            $.ajax({
+                cache: false,
+                url: '@Url.Action("RefreshFinish")',
+                type: "GET",
+                data: {},
+                dataType: 'JSON',
+                success: function (data) {
+                    var data = JSON.parse(data);
+                    var items = [];
+                    items.push("<option value=''>" + "-- Select --" + "</option>");
+                    for (var i = 0; i < data.length; i++) {
+                        items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                    }
+                    $("#FinishId").html(items.join(' '));
+                    $("#FinishId").selectpicker('refresh');
+                },
+            });
+        });
+    });
+
+    $(function () {
+        $("#refreshbrand").click(function () {
+            //alert(value);
+            $.ajax({
+                cache: false,
+                url: '@Url.Action("RefreshBrand")',
+                type: "GET",
+                data: {},
+                dataType: 'JSON',
+                success: function (data) {
+                    var data = JSON.parse(data);
+                    var items = [];
+                    items.push("<option value=''>" + "-- Select --" + "</option>");
+                    for (var i = 0; i < data.length; i++) {
+                        items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                    }
+                    $("#cbo_brand").html(items.join(' '));
+                    $("#cbo_brand").selectpicker('refresh');
+                },
+            });
+        });
+    });
+
+    $(function () {
+        $("#refreshsize").click(function () {
+            //alert("a");
+            $.ajax({
+                cache: false,
+                url: '@Url.Action("RefreshProductSize")',
+                type: "GET",
+                data: {},
+                dataType: 'JSON',
+                success: function (data) {
+                    var data = JSON.parse(data);
+                    var items = [];
+                    items.push("<option value=''>" + "-- Select --" + "</option>");
+                    for (var i = 0; i < data.length; i++) {
+                        items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                    }
+                    $("#cbo_size").html(items.join(' '));
+                    $("#cbo_size").selectpicker('refresh');
+                },
+            });
+        });
+    });
+    $(function () {
+        $("#refreshthickness").click(function () {
+            //alert(value);
+            $.ajax({
+                cache: false,
+                url: '@Url.Action("RefreshThickness")',
+                type: "GET",
+                data: {},
+                dataType: 'JSON',
+                success: function (data) {
+                    var data = JSON.parse(data);
+                    var items = [];
+                    items.push("<option value=''>" + "-- Select --" + "</option>");
+                    for (var i = 0; i < data.length; i++) {
+                        items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                    }
+                    $("#Uid").html(items.join(' '));
+                    $("#Uid").selectpicker('refresh');
+                },
+            });
+        });
+    });
+</script>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+    });
+</script>
+
+<script>
+    $(document).ready(function () {
+        $("#Submit1").click(function (e) {
+           // alert("e");
+            e.preventDefault();
+
+            // Textbox validations
+            var code = $("#Code").val();
+            if (!code || code.trim() === "") {
+                alert("Please fill Product Code.");
+                $("#Code").focus();
+                return;
+            }
+
+            var name = $("#Name").val();
+            if (!name || name.trim() === "") {
+                alert("Please fill Product Name.");
+                $("#Name").focus();
+                return;
+            }
+
+            // Dropdown validations
+            var brandId = $("#cbo_brand").val();
+            if (!brandId || brandId === "0") {
+                alert("Please select Brand.");
+                $("#cbo_brand").focus();
+                return;
+            }
+
+            var categoryId = $("#cbo_fitemcat").val();
+            if (!categoryId || categoryId === "0") {
+                alert("Please select Category.");
+                $("#cbo_fitemcat").focus();
+                return;
+            }
+            var SubcategoryId = $("#cbo_fitemsubcate").val();
+            if (!SubcategoryId || SubcategoryId === "0") {
+                alert("Please select Sub Category.");
+                $("#cbo_fitemsubcate").focus();
+                return;
+            }
+
+            var productStatusId = $("#cbo_productstatus").val();
+            if (!productStatusId || productStatusId === "0") {
+                alert("Please select Product Status.");
+                $("#cbo_productstatus").focus();
+                return;
+            }
+            
+            var Uid = $("#Uid").val();
+            if (!Uid || Uid === "0") {
+                alert("Please select Unit.");
+                $("#Uid").focus();
+                return;
+
+            }
+            var ThicknessId = $("#cbo_thickness").val();
+            if (!ThicknessId || ThicknessId === "0") {
+                alert("Please select  Thickness.");
+                $("#cbo_thickness").focus();
+                return;
+
+            }
+            var hsnId = $("#cbo_hsn").val();
+            if (!hsnId || hsnId === "0") {
+                alert("Please select HSN.");
+                $("#cbo_hsn").focus();
+                return;
+
+            }
+            var sizeid = $("#cbo_size").val();
+            if (!sizeid || sizeid === "0") {
+                alert("Please select Size.");
+                $("#cbo_size").focus();
+                return;
+
+            }
+            var FinishId = $("#FinishId").val();
+            if (!FinishId || FinishId === "0") {
+                alert("Please select Finish.");
+                $("#FinishId").focus();
+                return;
+
+            }
+            var ColorId = $("#Color").val();
+            if (!ColorId || ColorId === "0") {
+                alert("Please select Color.");
+                $("#Color").focus();
+                return;
+
+            }
+            var tissueorbarrieId = $("#cbo_tissueorbarrier").val();
+            if (!tissueorbarrieId || tissueorbarrieId === "0") {
+                alert("Please select Tissueor Barrie.");
+                $("#cbo_tissueorbarrier").focus();
+                return;
+
+            }
+            var rangeId = $("#cbo_range").val();
+            if (!rangeId || rangeId === "0") {
+                alert("Please select Range.");
+                $("#cbo_range").focus();
+                return;
+
+            }
+            var rcid = $("#cbo_rc").val();
+            if (!rcid || rcid === "0") {
+                alert("Please select RC.");
+                $("#cbo_rc").focus();
+                return;
+
+            }
+            // ✅ If all fields are valid → Submit with AJAX
+            var formData = new FormData($("#productForm")[0]);
+            $.ajax({
+                url: '@Url.Action("CreateProduct", "Product")',
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function (result) {
+                    if (result === "Record Save") {
+                        alert("Record saved successfully.");
+                        window.location.href = '@Url.Action("CreateProduct", "Product")';
+                    }
+                    else if (result === "Code already exists") {
+                        alert("Code already exists.");
+                    }
+                    else {
+                        alert(result);
+                    }
+                },
+                error: function () {
+                    alert("Something went wrong while saving.");
+                }
+            });
+        });
+
+    });
+</script>
+
+<form id="productForm" enctype="multipart/form-data" method="post">
+    <div class="container">
+        <ul class="nav nav-tabs">
+            <li class="active"><a data-toggle="tab" href="#tab1">Product Details</a></li>
+        </ul>
+
+            <div class="tab-content">
+                <div id="tab1" class="tab-pane active">
+                    <div class="row clearleft-custom flow-offset-1">
+                        <div class="col-xs-12 col-sm-6 col-lg-4">
+                            <div class="thumbnail thumbnail-mod-1">
+                                <div class="form">
+                                    @Html.HiddenFor(a => a.FItem_Id)
+                                    @*  <p class="contact">@Html.LabelFor(a => a.ProductTypeId)</p>
+                                    @Html.DropDownListFor(a => a.ProductTypeId, new SelectList(Model.ProductTypeList, "Value", "Text", Model.ProductTypeId), "-- Select --", new { id = "cbo_producttype", @required = "true" }) *@
+                                    <p class="contact">
+                                        <strong><a href="@Url.Action("CreateBrand", "Brand" , new { @area = "Brand" }) " target='_blank' style="display:inline;"> Brand </a></strong>&nbsp;&nbsp;
+                                        <a href="#" id="refreshbrand" style="display:inline;"><span class="glyphicon glyphicon-refresh "></span></a>
+                                    </p>
+                                    @Html.DropDownListFor(a => a.BrandId, new SelectList(Model.BrandList, "Value", "Text", Model.BrandId), "-- Select --", new { id = "cbo_brand", @class = "selectpicker show-tick" })
+
+                                    @*<p class="contact">@Html.LabelFor(a => a.BuyerId)</p>*@
+
+                                    @* <p class="contact">
+                                    <strong><a href="@Url.Action("CreateBuyer", "Buyer" , new { @area = "Buyer" }) " target='_blank' style="display:inline;"> Buyer </a></strong>&nbsp;&nbsp;
+                                    <a href="#" id="refreshbuyer" style="display:inline;"><span class="glyphicon glyphicon-refresh "></span></a>
+                                    </p>
+                                    @Html.DropDownListFor(a => a.BuyerId, new SelectList(Model.PartyList, "Value", "Text", Model.BuyerId), "-- Select --", new { id = "cbo_party", @required = "true", @class = "selectpicker show-tick" })*@
+
+                                    <p class="contact">
+                                        <strong><a href="@Url.Action("CreateProductCategory", "ProductCategory" , new { @area = "ProductCategory" }) " target='_blank' style="display:inline;"> Category </a></strong>&nbsp;&nbsp;
+                                        <a href="#" id="refreshcategory" style="display:inline;"><span class="glyphicon glyphicon-refresh "></span></a>
+                                    </p>
+                                    @Html.DropDownListFor(a => a.FItemCategory_ID, new SelectList(Model.FitemCategoryList, "Value", "Text", Model.FItemCategory_ID), "-- Select --", new { id = "cbo_fitemcat", @class = "selectpicker show-tick" })
+
+                                    <p class="contact">
+                                        <strong><a href="@Url.Action("Create", "ProductSubCategory" , new { @area = "ProductSubCategory" }) " target='_blank' style="display:inline;"> Sub Cat. </a></strong>&nbsp;&nbsp;&nbsp;
+                                        <a href="#" id="refreshsubcategory" style="display:inline;"><span class="glyphicon glyphicon-refresh "></span></a>
+                                    </p>
+                                    @Html.DropDownListFor(a => a.FItemSubCategory_ID, new SelectList(Model.FitemSubCategoryList, "Value", "Text", Model.FItemSubCategory_ID), "-- Select --", new { id = "cbo_fitemsubcate", @class = "selectpicker show-tick" })
+
+                                    <p class="contact">@Html.LabelFor(a => a.ProductStatusId)</p>
+                                    @Html.DropDownListFor(a => a.ProductStatusId, new SelectList(Model.ProductStatusList, "Value", "Text", Model.ProductStatusId), "-- Select --", new { id = "cbo_productstatus", @required = "true", @class = "selectpicker show-tick" })
+
+                                    <p class="contact">@Html.LabelFor(a => a.Code)</p>
+                                    @Html.TextAreaFor(a => a.Code, new { @required = "true" })
+
+                                    <p class="contact"> @Html.LabelFor(a => a.Name) </p>
+                                    @Html.TextAreaFor(a => a.Name, new { @required = "true" })
+
+                                    @*  <p class="contact">@Html.LabelFor(a => a.CodeAlias)</p>
+                                    @Html.TextBoxFor(a => a.CodeAlias, new { @required = "true" })
+                                    <p class="contact">@Html.LabelFor(a => a.PartyCode)</p>
+                                    @Html.TextBoxFor(a => a.PartyCode, new { @required = "true" })
+                                    <p class="contact">@Html.LabelFor(a => a.Barcode)</p>
+                                    @Html.TextBoxFor(a => a.Barcode, new { }) *@
+                                    <p class="contact">@Html.LabelFor(a => a.Item_Weight)</p>
+                                    @Html.TextBoxFor(a => a.Item_Weight, new { @required = "true", id = "itemweight" })
+                                    <p class="contact">
+                                        <strong><a href="@Url.Action("CreateUnit", "Unit" , new { @area = "Unit" }) " target='_blank' style="display:inline;"> Unit </a></strong>&nbsp;&nbsp;&nbsp;
+                                        <a href="#" id="refreshunit" style="display:inline;"><span class="glyphicon glyphicon-refresh "></span></a>
+                                    </p>
+                                    @*<p class="contact">@Html.LabelFor(a => a.Unit) </p>*@
+                                    @Html.DropDownListFor(a => a.Uid, new SelectList(Model.UnitList, "Value", "Text", Model.Uid), "-- Select --", new { @required = "true", @class = "selectpicker show-tick" })
+                                    <p class="contact">
+                                        <strong><a href="@Url.Action("CreateThickness", "Thickness" , new { @area = "Thickness" }) " target='_blank' style="display:inline;"> Thickness </a></strong>&nbsp;&nbsp;
+                                        <a href="#" id="refreshthickness" style="display:inline;"><span class="glyphicon glyphicon-refresh "></span></a>
+                                    </p>
+                                    @Html.DropDownListFor(a => a.ThicknessId, new SelectList(Model.ThicknessList, "Value", "Text", Model.ThicknessId), "-- Select --", new { id = "cbo_thickness", @class = "selectpicker show-tick" })
+
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xs-12 col-sm-6 col-lg-4">
+                            <div class="thumbnail thumbnail-mod-1">
+                                <div class="form">
+                                    <p class="contact"> @Html.LabelFor(a => a.MasterCode) </p>
+                                    @Html.TextBoxFor(a => a.MasterCode, new { @required = "true" })
+                                    <p class="contact"> @Html.LabelFor(a => a.ShortName) </p>
+                                    @Html.TextBoxFor(a => a.ShortName, new { @required = "true" })
+
+                                    <p class="contact"> @Html.LabelFor(a => a.NumericItemCode) </p>
+                                    @Html.TextBoxFor(a => a.NumericItemCode, new { @required = "true" })
+
+                                    <p class="contact">
+                                        @Html.LabelFor(a => a.RItem_ID)
+                                    </p>
+                                    @Html.DropDownListFor(a => a.RItem_ID, new SelectList(Model.RawMaterialList, "Value", "Text", Model.RItem_ID), "-- Select --", new { id = "cbo_rm", @class = "selectpicker show-tick" })
+
+                                    <p class="contact">@Html.LabelFor(a => a.ProductPremiumTypeId)</p>@Html.DropDownListFor(a => a.ProductPremiumTypeId, new SelectList(Model.ProductPerineumList, "Value", "Text", Model.ProductPremiumTypeId), "-- Select --", new { id = "cbo_ProductPremium", @required = "true", @class = "selectpicker show-tick" })
+
+                                    <p class="contact">
+                                        <strong><a href="@Url.Action("CreateHSN", "HSN" , new { @area = "HSN" }) " target='_blank' style="display:inline;">HSN </a></strong>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                        <a href="#" id="refreshsn" style="display:inline;"><strong> <span class="glyphicon glyphicon-refresh "></span></strong></a>
+                                    </p>
+                                    @Html.DropDownListFor(a => a.HSNId, new SelectList(Model.HSNList, "Value", "Text", Model.HSNId), "-- Select --", new { @required = "true", id = "cbo_hsn", @class = "selectpicker show-tick " })
+
+                                    <p class="contact">@Html.LabelFor(a => a.MRP)</p>
+                                    @Html.TextBoxFor(a => a.MRP, "{0:0.00}", new { id = "mrp", @required = "true", @class = "rightalign", autocomplete = "off" })
+                                    <p class="contact">@Html.LabelFor(a => a.Minlevel)</p>
+                                    @Html.TextBoxFor(a => a.Minlevel, "{0:0.00}", new { id = "minlevel", @required = "true", @class = "rightalign", autocomplete = "off" })
+
+                                    <p class="contact">@Html.LabelFor(a => a.MaxLevel)</p>
+                                    @Html.TextBoxFor(a => a.MaxLevel, "{0:0.00}", new { id = "maxlevel", @required = "true", @class = "rightalign", autocomplete = "off" })
+
+                                    <p class="contact">
+                                        <strong><a href="@Url.Action("CreateFinish", "Finish" , new { @area = "Finish" }) " target='_blank' style="display:inline;"> Finish </a></strong>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                        <a href="#" id="refreshfinish" style="display:inline;"><span class="glyphicon glyphicon-refresh "></span></a>
+                                    </p>
+                                    @Html.DropDownListFor(a => a.FinishId, new SelectList(Model.FinishsList, "Value", "Text", Model.FinishId), "-- Select --", new { @required = "true", @class = "selectpicker show-tick" })
+                                    <p class="contact">
+                                        <strong><a href="@Url.Action("CreateProductSize", "ProductSize" , new { @area = "ProductSize" }) " target='_blank' style="display:inline;"> Size </a></strong>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                        <a href="#" id="refreshsize" style="display:inline;"><span class="glyphicon glyphicon-refresh "></span></a>
+                                    </p>
+                                    @Html.DropDownListFor(a => a.Size_Id, new SelectList(Model.ProductSizeList, "Value", "Text", Model.Size_Id), "-- Select --", new { id = "cbo_size", @class = "selectpicker show-tick" })
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-xs-12 col-sm-6 col-lg-4">
+                            <div class="thumbnail thumbnail-mod-1">
+                                <div class="form">
+                                    <p class="contact">
+                                        <strong><a href="@Url.Action("CreateColor", "Color" , new { @area = "Color" }) " target='_blank' style="display:inline;"> Color </a></strong>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                        <a href="#" id="refreshcolor" style="display:inline;"><span class="glyphicon glyphicon-refresh "></span></a>
+                                    </p>
+                                    @Html.DropDownListFor(a => a.Color, new SelectList(Model.ColorList, "Value", "Text", Model.Color), "-- Select --", new { @required = "true", @class = "selectpicker show-tick" })
+
+                                    <p class="contact">@Html.LabelFor(a => a.TissueOrBarrierId)</p>@Html.DropDownListFor(a => a.TissueOrBarrierId, new SelectList(Model.TissueOrBarrierList, "Value", "Text", Model.TissueOrBarrierId), "-- Select --", new { id = "cbo_tissueorbarrier", @required = "true", @class = "selectpicker show-tick" })
+                                    <p class="contact">@Html.LabelFor(a => a.RangeId)</p>@Html.DropDownListFor(a => a.RangeId, new SelectList(Model.RangeList, "Value", "Text", Model.RangeId), "-- Select --", new { id = "cbo_range", @required = "true", @class = "selectpicker show-tick" })
+                                    <p class="contact">@Html.LabelFor(a => a.RCId)</p>@Html.DropDownListFor(a => a.RCId, new SelectList(Model.RCList, "Value", "Text", Model.RCId), "-- Select --", new { id = "cbo_rc", @required = "true", @class = "selectpicker show-tick" })
+
+                                    <p class="contact">@Html.LabelFor(a => a.PhotoPath)</p>
+                                    <div style="height:140px; overflow:auto">
+                                        <input type="file" onchange="readfile(this);" id="fileupload" name="file" multiple accept=".jpg" />
+                                        <img id="image_preview" src="@Url.Content("~/" + Model.PhotoPath)" alt="your image" width="120" height="80" />
+                                    </div>
+
+                                    <p class="contact">&nbsp;</p>
+                                    <input id="Submit1" type="submit" value="Save" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+

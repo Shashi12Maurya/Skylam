@@ -1,0 +1,143 @@
+﻿using System;
+
+namespace ERP.Domain.Entities
+{
+    public partial class ViewDomesticInvoice
+    {
+        public long DomesticInvoiceID { get; set; }
+        public long DomesticInvoiceSNo { get; set; }
+        public string DomesticInvoiceNo { get; set; }
+        public DateTime DomesticInvoiceDate { get; set; }
+        public long BuyerID { get; set; }
+        public string BuyerAddress { get; set; }
+        public long BranchId { get; set; }
+        public int CID { get; set; }
+        public string CSName { get; set; }
+        public string MultiPackingNo { get; set; }
+        public string BuyerOrderno { get; set; }
+        public string PackingMarks { get; set; }
+        public string ShippingMarks { get; set; }
+        public string CartonsDimension { get; set; }
+        public int TotalCarton { get; set; }
+        public double GrossWeight { get; set; }
+        public double NetWeight { get; set; }
+        public double TotalVol5 { get; set; }
+        public double TotalVol6 { get; set; }
+        public double TotalIGST { get; set; }
+        public double TotalCGST { get; set; }
+        public double TotalSGST { get; set; }
+        public string AmtWords { get; set; }
+        public int TotalQty { get; set; }
+        public double TotalAmount { get; set; }
+        public double TotalTaxAmount { get; set; }
+        public double TotalAmountAfterTax { get; set; }
+        public double Freight { get; set; }
+        public double SH { get; set; }
+        public double Other { get; set; }
+        public double RoundOff { get; set; }
+        public double NetAmount { get; set; }
+        public string SessionYear { get; set; }
+        public int UserID { get; set; }
+        public long DomesticInvoiceChildID { get; set; }
+        public long FitemId { get; set; }
+        public string PartyCode { get; set; }
+        public string Code { get; set; }
+        public string Description { get; set; }
+        public int ProductSizeId { get; set; }
+        public string ProductSize { get; set; }
+        public string Color { get; set; }
+        public double Amount { get; set; }
+        public int Qty { get; set; }
+        public double Rate { get; set; }
+        public string Unit { get; set; }
+        public int HSNId { get; set; }
+        public string HSNCode { get; set; }
+        public int TaxId { get; set; }
+        public string Tax { get; set; }
+        public double IGSTPer { get; set; }
+        public double IGSTAmt { get; set; }
+        public double CGSTPer { get; set; }
+        public double CGSTAmt { get; set; }
+        public double SGSTPer { get; set; }
+        public double SGSTAmt { get; set; }
+        public double TaxPer { get; set; }
+        public double AmtAfterTax { get; set; }
+        public string BranchName { get; set; }
+        public string BuyerCode { get; set; }
+
+        public string CName { get; set; }
+
+        public string AddressOffice { get; set; }
+        public string BuyerName { get; set; }
+        public int BuyerStateId { get; set; }
+        public int BranchStateId { get; set; }
+        public double AdvanceAmount { get; set; }
+        public double LessDiscount { get; set; }
+        public string Reference { get; set; }
+
+        public string BranchState { get; set; }
+        public string BranchAdd { get; set; }
+        public string BuyerState { get; set; }
+        public long ConsigneeId { get; set; }
+        public string ConsigneeAdd { get; set; }
+        public string DeliveryNoteDate { get; set; }
+        public string RefrenceNoDate { get; set; }
+        public string DeliveryTermDiscription { get; set; }
+        public string EWayBillNo { get; set; }
+        public string OtherRefrenceLUT { get; set; }
+        public string FinalDestination { get; set; }
+        public string GSTState { get; set; }
+        public string PANNO { get; set; }
+        public string DispatchDocNo { get; set; }
+        public string DispatchThrough { get; set; }
+        public string DeclarationText { get; set; }
+        public string InvoiceDeliveryTermsName { get; set; }
+        public string InvoicePaymentTermsName { get; set; }
+        public long PaymentTermId { get; set; }
+        public long DeliveryTermId { get; set; }
+        public string Email { get; set; }
+        public string Address { get; set; }
+        public string PhoneNo { get; set; }
+        public string BuyerPhoneNo { get; set; }
+        public string BuyerMobileNo { get; set; }
+        public string BuyerPANNo { get; set; }
+        public string BuyerUPTTNo { get; set; }
+        public string ConsigneeGSTNO { get; set; }
+        public string ConsigneeStateName { get; set; }
+        public string TaxAmtWords { get; set; }
+        public string MotorVehicleNo { get; set; }
+        public string BillOfLading { get; set; }
+        public string OrderNo { get; set; }
+        public long DispatchMasterId { get; set; }
+        public int UserInvoiceNo { get; set; }
+
+        public double ActualRate { get; set; }
+        public double LineDiscountPer { set; get; }
+        public double LineDiscountAmount { set; get; }
+        public double FinalRate { set; get; }
+        public string BankDetails { get; set; }
+        public long DispatchBranchId { get; set; }
+        public int IsDispatchBranchId { get; set; }
+        public string BuyerGSTIN { get; set; }
+        public string DispatchBranchName { get; set; }
+        public string DispatchBranchState { get; set; }
+        public string DispatchBranchAddress { get; set; }
+        public double NetBalance { get; set; }
+        public double PreviousBalance { get; set; }
+        public string DispatchBranchGSTIN { get; set; }
+
+        public double BuyerInvoiceAmount { get; set; }
+        public double TCSDeductAmount { get; set; }
+        public int IsScrapInvoice { get; set; }
+        public string ConsigneeStateCode { get; set; }
+        public string BranchStateCode { get; set; }
+        public string BuyerStateCode { get; set; }
+        public string Declaration1 { get; set; }
+        public string Declaration2 { get; set; }
+        public string Declaration3 { get; set; }
+        public int ApprovedBy { get; set; }
+        public int IsApproved { get; set; }
+        public long DomesticInvoiceApprovalId { get; set; }
+        public string DomesticApprovedBy { get; set; }
+    }
+}

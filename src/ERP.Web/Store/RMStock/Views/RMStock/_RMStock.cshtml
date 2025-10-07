@@ -1,0 +1,157 @@
+﻿@using ERP.Domain.Entities;
+@model IEnumerable<ViewRMStock>
+
+
+
+<table id="WTDataTable" class="table table-striped table-bordered dt-responsive nowrap" width="100%" cellspacing="0">
+    <thead>
+        <tr>
+            <th class="edit_del_width">Photo</th>
+            <th>Code</th>
+            <th>Raw Material</th>
+            <th>Stock</th>
+            <th>Unit</th>
+            <th>Rate</th>
+            <th>Amount</th>
+            <th>Branch</th>
+            <th>Store</th>
+            <th>PO Pipeline</th>
+            <th class="hidden">Details</th>
+            <th class="hidden">RItemId</th>
+            <th class="hidden">StoreId</th>
+            <th class="hidden">BranchId</th>
+        </tr>
+    </thead>
+    <tbody>
+
+        @foreach (ViewRMStock onerow in Model.Where(x=>x.CurrentStock > 0))
+        {
+            <tr>
+                <td> <a href='@Url.Content("~/" + @onerow.Title)' target='_blank'><img src="@Url.Content("~/" + @onerow.Title)" width='30' class="zoom"></a></td>
+                <td class="rm">@onerow.Code</td>
+                <td class="rm">@onerow.Full_Name</td>
+                <td class="rightalign"><a href="@Url.Action("RMLedger", "RMStock", new { id = onerow.RItem_Id })" target="_blank" title="View RMleadger">@onerow.CurrentStock.ToString("0.000")</a></td>
+                @*<td class="rightalign rmledger"><a href='javascript:void(0);'>@onerow.CurrentStock.ToString("0.000")</a></td>*@
+                <td class="unit">@onerow.CostUnitSName</td>
+                <td class="rightalign">@onerow.GRNRate.ToString("0.00")</td>
+                <td class="rightalign">@onerow.GRNAmount.ToString("0.00")</td>
+                @* <td class="rightalign"> @onerow.Amount.ToString("0.00")</td>    *@
+                <td class="rightalign">@onerow.BranchCode</td>
+                <td class="">@onerow.StoreName</td>
+                <td class="rightalign"><a href="@Url.Action("POBalanceList", "PO", new { id = onerow.RItem_Id , area = "PO"  })" target="_blank" title="PO Balance List">@onerow.POPL.ToString("0.00")</a></td>
+                @if (onerow.StoreId > 0)
+                {
+                    <td class="details noExl"><a href='javascript:void(0);'> >> </a></td>
+                }
+                else
+                {
+                    <td></td>
+                }
+
+                <td class="ritemid hidden noExl">@onerow.RItem_Id</td>
+                <td class="storeid hidden noExl">@onerow.StoreId</td>
+                <td class="branchid hidden noExl">@onerow.BranchId</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+
+@*<h3>No of RM Found : @Model.Count()</h3>*@
+
+@*@(Html
+    .Grid(Model)
+    .Build(columns =>
+    {
+        //columns.Add(model => 0).Titled("").Encoded(false).RenderedAs(model => rowNumber++).Encoded(false);
+        columns.Add(model => $"<a href='../../{model.Title}' target='_blank' ><img src=" + @Url.Content("~/" + model.Title) + " width='20' height='20' ></a>").Encoded(false).Css("noExl");
+        columns.Add(model => model.Code).Titled("Code").Css("rm");
+        columns.Add(model => model.Full_Name).Titled("Raw Material").Css("rm");
+        columns.Add(model => model.CurrentStock ).Titled("Stock").Formatted("{0:0.000}").Css("rightalign");
+        columns.Add(model => model.CostUnitSName).Titled("Unit").Css("unit");
+        columns.Add(model => model.Amount).Titled("Amount").Formatted("{0:0.00}").Css("rightalign");
+        //columns.Add(model => $" <a href = 'javascript:void(0);' onclick=showJqueryDialog(\"{model.RitemID}\"); >View</a>").Encoded(false);
+        columns.Add(model => $" <a href = 'javascript:void(0);'> >> </a>").Encoded(false).Css("details noExl");
+        columns.Add(model => model.RItem_Id).Titled("Ritemid").Css("ritemid hidden noExl");
+    })
+    .Sortable()
+    .Css("table-hover")
+)*@
+
+
+<div id="Details"></div>
+<script type="text/javascript">
+    $(document).ready(function () {
+        $("#total").html('No of RM Found : @Model.Count()  of Rs. @Model.Sum(x => x.GRNAmount).ToString("0.00")');
+    });
+
+    // $('.details').click(function () {
+
+    //     // clicked row
+    //     $(this).parents('tbody').find('tr').each(function (index, element) {
+    //         $(element).css('background-color', 'white');
+    //     });
+    //     $(this).parents('tr').css('background-color', '#b3daf1');
+    //     //
+
+    //     //alert("details");
+    //     var ritemid = $(this).parents('tr').find('.ritemid').text();
+    //     var storeid = $(this).parents('tr').find('.storeid').text();
+    //     var branchid = $(this).parents('tr').find('.branchid').text();
+    //     //alert("ritemid :" + ritemid);
+    //     var url = '@Url.Action("RMRackStock_Partial", "RMStock")';
+    //     $('#Detailsdiv').load(url, { ritemid: ritemid,storeid:storeid,branchid:branchid }, function () { });
+    // });
+
+    function showJqueryDialog(ritemid) {
+        var url = '@Url.Action("RMRackStock_Partial", "RMStock")';
+        $("#Details").dialog({
+            title: 'Stock Details',
+            autoOpen: false,
+            resizable: false,
+            height: 550,
+            width: 1250,
+            show: { effect: 'drop', direction: "up" },
+            modal: true,
+            draggable: true,
+            open: function (event, ui) {
+                $(this).load(url, { ritemid: ritemid });
+            },
+            close: function (event, ui) {
+                $(this).dialog('close');
+            }
+        });
+        $("#Details").dialog('open');
+        return false;
+    }
+
+
+    $(document).on('click', '.details', function () {
+        var ritemid = $(this).parents('tr').find('.ritemid').text();
+        var storeid = $(this).parents('tr').find('.storeid').text();
+        var branchid = $(this).parents('tr').find('.branchid').text();
+        // alert(ritemid)
+        var url = '@Url.Action("RMRackStock_Partial", "RMStock")';
+
+        $("#Details").dialog({
+            title: 'Stock Details',
+            autoOpen: false,
+            resizable: false,
+            height: 300,
+            width: 700,
+            show: { effect: 'drop', direction: "up" },
+            modal: true,
+            draggable: true,
+            open: function (event, ui) {
+                $(this).load(url, { ritemid: ritemid, storeid: storeid, branchid: branchid });
+            },
+            close: function (event, ui) {
+                $(this).dialog('close');
+            }
+        });
+
+        $("#Details").dialog('open');
+        return false;
+
+    });
+</script>

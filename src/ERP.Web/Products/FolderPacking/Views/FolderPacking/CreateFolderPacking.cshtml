@@ -1,0 +1,273 @@
+﻿@model ERP.Web.Areas.FolderPacking.Models.FolderPackingModel
+
+@{
+    ViewData["Title"] = "Create Folder Packing";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+<div class="container mt-4">
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <!-- Bordered form starts here -->
+            <form class="border rounded p-4">
+                <audio id="soundEffect" src="@Url.Content("~/images/sound.mp3")" preload="auto"></audio>
+                <!-- Carton No -->
+                <div class="form-group">
+                    <label for="txtCartonNo" class="font-weight-bold">Carton No</label>
+                    <input type="text" id="txtCartonNo" class="form-control" readonly value="@Model.CartonNo"/>
+                </div>
+
+                <!-- Scan QR Code -->
+                <div class="form-group mt-3">
+                    <label for="txtQRCode" class="font-weight-bold">Scan QR Code</label>
+                    <input type="text" id="txtQRCode" class="form-control" placeholder="Scan or Enter QR Code" />
+                </div>
+
+                <!-- QR Code List -->
+                <div class="mt-4">
+                    <h6 class="font-weight-bold">Scanned QR Codes</h6>
+                    <div class="table-responsive" style="max-width: 278px;">
+                        <table class="table table-bordered table-sm">
+                            <thead class="thead-light">
+                                <tr>
+                                    <th>QR Code</th>
+                                    <th class="hidden">ProductId</th>
+                                    <th style="width: 60px;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="qrTableBody">
+                                
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Save Button -->
+                <div class="text-left mt-4">
+                    <button type="button" class="btn btn-success">
+                        <i class="fas fa-save"></i> Save & Create New Carton
+                    </button>
+                </div>
+
+            </form>
+            <!-- Bordered form ends here -->
+        </div>
+    </div>
+</div>
+
+
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <script type="text/javascript">
+        let qrList = [];
+        let currentFItemId = null;
+        // Load next Carton No
+        function loadNextCartonNo() {
+            const url = '@Url.Action("GetNextCartonNo", "FolderPacking")';
+            $.get(url, function (data) {
+                $('#txtCartonNo').val(data);
+            });
+        }
+
+        $(document).ready(function () {
+            loadNextCartonNo();
+            $('#txtQRCode').focus();
+
+        // $('#txtQRCode').on('blur', function () {
+        //     const value = $(this).val().trim();
+        //     if (value) {
+        //         checkDuplicateAndAdd(value);
+        //     }
+        // });
+            $('#txtQRCode').change(function () {
+                const value = $(this).val().trim();
+                if (value) {
+                    checkDuplicateAndAdd(value);
+                }
+                const soundEffect = document.getElementById('soundEffect');
+                soundEffect.play();
+            });
+        function checkDuplicateAndAdd(QRCode) {
+            $.ajax({
+                cache: false,
+                url: '@Url.Action("CheckDuplicateQR")',
+                type: "GET",
+                data: { QRCode: QRCode },
+                dataType: 'json',
+                success: function (data) {
+                    if (data === -1) {
+                        alert("Invalid QR Code!");
+                        $('#txtQRCode').val('').focus();
+                        return;
+                    }
+                    if (data === -2) {
+                        alert("Duplicate QR!");
+                        $('#txtQRCode').val('').focus();
+                        return;
+                    }
+                    // Only add if not duplicate
+                    addQRCode(QRCode,data);
+                    $('#txtQRCode').val('').focus();
+                },
+                error: function () {
+                    alert("Error while checking duplicate.");
+                    $('#txtQRCode').val('').focus();
+                }
+            });
+        }
+
+            // Remove QR
+            // $('#qrTableBody').on('click', '.btnRemove', function () {
+            //     const qr = $(this).closest('tr').find('td:first').text();
+            //     qrList = qrList.filter(q => q !== qr);
+            //     $(this).closest('tr').remove();
+            // });
+          $(document).on('click', '.btnRemove', function () {
+            const row = $(this).closest('tr');
+            const qr = row.data('qr');
+            const fItemId = row.data('fitemid');
+
+            // Remove from list
+            qrList = qrList.filter(item => item !== qr);
+
+            // Remove from table
+            row.remove();
+
+            // If list becomes empty, reset FItemId
+            if (qrList.length === 0) {
+                currentFItemId = null;
+            }
+        });
+
+            // Save button click
+            $('.btn-success').click(function () {
+                const cartonNo = $('#txtCartonNo').val();
+
+                if (!cartonNo) {
+                    alert("Carton No is missing.");
+                    return;
+                }
+
+                if (qrList.length === 0) {
+                    alert("Please scan at least one QR Code.");
+                    return;
+                }
+
+                $.ajax({
+                    url: '@Url.Action("SaveFolderPacking", "FolderPacking")',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({
+                        CartonNo: cartonNo,
+                        QRList: qrList
+                    }),
+                    success: function (response) {
+                        // console.log(res);
+                        // alert(res.message);
+                        // qrList = [];
+                        // $('#qrTableBody').empty();
+                        // $('#txtQRCode').val('').focus();
+                        // loadNextCartonNo();
+                        console.log(response);
+                        var result;
+                        try {
+                            result = JSON.parse(response);
+                        } catch (e) {
+                            console.error("Error parsing JSON response:", e);
+                            $("#successmsg").html("<p id='tryagain'>No response from server. Click here to try again</p>").css({
+                                "color": "red",
+                                "display": "block",
+                                "cursor": "pointer"
+                            });
+                            $("#loading").hide();
+                            return;
+                        }
+                        alert(result.message);
+                        qrList = [];
+                        $('#qrTableBody').empty();
+                        $('#txtQRCode').val('').focus();
+                        loadNextCartonNo();
+                    },
+                    error: function (xhr) {
+                        console.log(xhr);
+                        let errMsg = "Something went wrong.";
+                        if (xhr.responseText) {
+                            try {
+                                // Try parsing if response is JSON
+                                const json = JSON.parse(xhr.responseText);
+                                errMsg = json.message || json || errMsg;
+                            } catch {
+                                // If not JSON, use plain text
+                                errMsg = xhr.responseText;
+                            }
+                        }
+                        alert("Error: " + errMsg);
+                    }
+                });
+            });
+
+            // // Reusable QR add logic
+            // function addQRCode(qr) {
+            //     if (!qr) return;
+
+            //     if (qrList.includes(qr)) {
+            //         alert("QR already exists.");
+            //     } else {
+            //         qrList.push(qr);
+            //         $('#qrTableBody').append(`
+            //             <tr>
+            //                 <td>${qr}</td>
+            //                 <td>
+            //                     <button type="button" class="btn btn-danger btn-sm btnRemove">
+            //                         <i class="fas fa-trash-alt"></i>
+            //                     </button>
+            //                 </td>
+            //             </tr>
+            //         `);
+            //     }
+            // }
+            function addQRCode(qr, fItemId) {
+            if (!qr) return;
+
+            if (qrList.includes(qr)) {
+                showAlert("⚠️ QR already added.");
+                return;
+            }
+
+            // ✅ Folder validation: allow only one FItemId
+            if (currentFItemId === null) {
+                // First QR — set FItemId
+                currentFItemId = fItemId;
+            } else if (currentFItemId !== fItemId) {
+                showAlert("❌ Only one product allowed per carton!");
+                return;
+            }
+
+            // Add QR to list and table
+            qrList.push(qr);
+
+            $('#qrTableBody').append(`
+                <tr data-qr="${qr}" data-fitemid="${fItemId}">
+                    <td>${qr}</td>
+                    <td class="hidden">${fItemId}</td>
+                    <td>
+                        <button type="button" class="btn btn-danger btn-sm btnRemove">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </td>
+                </tr>
+            `);
+        }
+        });
+                function showAlert(message) {
+            alert(message);
+        }
+    </script>
+}
+
+
+
+

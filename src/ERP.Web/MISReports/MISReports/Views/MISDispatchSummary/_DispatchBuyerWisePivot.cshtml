@@ -1,0 +1,130 @@
+﻿@using ERP.Domain.Entities
+@model List<ViewDispatchSummaryDateBuyerWise>
+@{
+    Layout = null;
+    var jsonData = Newtonsoft.Json.JsonConvert.SerializeObject(Model);
+}
+
+<!-- ✅ DataTables CSS -->
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.min.css" />
+<link rel="stylesheet" href="https://cdn.datatables.net/fixedcolumns/4.3.0/css/fixedColumns.dataTables.min.css" />
+
+<!-- ✅ Custom Styles -->
+<style>
+    .text-end {
+        text-align: right !important;
+    }
+
+    #pivotTable {
+        table-layout: auto !important;
+        width: 100% !important;
+    }
+
+        #pivotTable tfoot {
+            background-color: #f1f1f1;
+            font-weight: bold;
+            border-top: 2px solid #ccc;
+        }
+
+            #pivotTable tfoot td {
+                padding: 8px;
+                border-top: 1px solid #999;
+                color: #333;
+                font-size: 14px;
+            }
+
+                #pivotTable tfoot td:first-child {
+                    text-align: right;
+                    background-color: #e0e0e0;
+                }
+
+        /* Prevent column width jumping during sort */
+        #pivotTable th, #pivotTable td {
+            white-space: nowrap;
+        }
+</style>
+
+<!-- ✅ Table -->
+<table id="pivotTable" class="display table table-bordered">
+    <thead id="pivotHeader"></thead>
+    <tbody id="pivotBody"></tbody>
+    <tfoot id="pivotFooter"></tfoot>
+</table>
+
+<!-- ✅ Scripts -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/fixedcolumns/4.3.0/js/dataTables.fixedColumns.min.js"></script>
+
+<script>
+    function buildPivotTable(rawData) {
+        const buyerCategoryMap = {};
+        const categorySet = new Set();
+
+        rawData.forEach(row => {
+            const buyer = row.BuyerName || "Unknown Buyer";
+            const category = row.ProductCategoryName || "Uncategorized";
+            const quantity = parseInt(row.Quantity) || 0;
+
+            categorySet.add(category);
+
+            if (!buyerCategoryMap[buyer]) buyerCategoryMap[buyer] = {};
+            buyerCategoryMap[buyer][category] = (buyerCategoryMap[buyer][category] || 0) + quantity;
+        });
+
+        return { buyerCategoryMap, categories: Array.from(categorySet).sort() };
+    }
+
+    $(document).ready(function () {
+        const rawData = @Html.Raw(jsonData);
+        const result = buildPivotTable(rawData);
+
+        // 🟡 Build header (without S.No)
+        const headerRow = ['Buyer Name', ...result.categories];
+        const headerHtml = '<tr>' + headerRow.map(col => `<th>${col}</th>`).join('') + '</tr>';
+        $('#pivotHeader').html(headerHtml);
+
+        // 🟡 Build body (without S.No)
+        let bodyHtml = '';
+        for (const [buyer, catMap] of Object.entries(result.buyerCategoryMap)) {
+            const row = [`<td>${buyer}</td>`];
+            result.categories.forEach(cat => {
+                row.push(`<td class="text-end">${catMap[cat] || 0}</td>`);
+            });
+            bodyHtml += '<tr>' + row.join('') + '</tr>';
+        }
+        $('#pivotBody').html(bodyHtml);
+
+        // 🟡 Calculate totals
+        const categoryTotals = {};
+        result.categories.forEach(cat => categoryTotals[cat] = 0);
+        for (const catMap of Object.values(result.buyerCategoryMap)) {
+            result.categories.forEach(cat => {
+                categoryTotals[cat] += catMap[cat] || 0;
+            });
+        }
+
+        // 🟡 Build footer (1st column = "Total")
+        let footerRow = `<tr><td class="text-end">Total</td>`;
+        result.categories.forEach(cat => {
+            footerRow += `<td class="text-end">${categoryTotals[cat]}</td>`;
+        });
+        footerRow += `</tr>`;
+        $('#pivotFooter').html(footerRow);
+
+        // ✅ Initialize DataTable (no scrollX, better width)
+        if ($.fn.DataTable.isDataTable('#pivotTable')) {
+            $('#pivotTable').DataTable().clear().destroy();
+        }
+
+        $('#pivotTable').DataTable({
+            scrollY: '500px',
+            scrollCollapse: true,
+            paging: true,
+            autoWidth: false,            
+            fixedColumns: {
+                leftColumns: 1          
+            }
+        });
+    });
+</script>

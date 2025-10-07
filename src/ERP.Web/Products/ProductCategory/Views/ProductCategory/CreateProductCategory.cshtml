@@ -1,0 +1,156 @@
+﻿@model ERP.Web.Areas.ProductCategory.Models.ProductCategoryModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Product Category";
+}
+
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+
+<div id="message-area"></div>
+
+@section Scripts {
+    <script type="text/javascript">
+        prevententertosubmit();
+    </script>
+}
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        // Initialize the value based on the checkbox state
+        updateCheckboxValue($('#ChkIsTexture').is(':checked'));
+
+        $('#ChkIsTexture').change(function () {
+            var isChecked = this.checked;
+            updateCheckboxValue(isChecked);
+        });
+    });
+
+    function updateCheckboxValue(isChecked) {
+        // Set hidden input value based on checkbox state
+        $('#IsPromotionalItemValue').val(isChecked ? 1 : 0);
+    }
+    function ShowSuccess(data) {
+        $(".container").find("input:text").val('');
+        $(".container").find("textarea").val('');
+
+        alert(data);
+        window.location.href = "../../ProductCategory/ProductCategory/CreateProductCategory";
+    }
+    function readfile(input) {
+        if (input.files && input.files[0]) {
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                $('#image_preview').attr('src', e.target.result);
+            }
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+    function readfile1(input) {
+        if (input.files && input.files[0]) {
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                $('#image_preview1').attr('src', e.target.result);
+            }
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    function HideForm() {
+        //When the form is submitted, we hide the form
+        $("#form-area").hide();
+    }
+
+    function ShowFailure(data) {
+        //  alert(data);
+        alert("Allready Exist");
+        //In the case that the AJAX call fails to communicate with the server
+        //(e.g. the user's internet connection cuts out), we should display a message to that effect
+        //$('#message-area').html("<div class='alert alert-danger'><strong>Error!</strong>The server could not be contacted and your message has not been sent. Please check your internet connection and try again later.</div>");
+    }
+</script>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+    });
+</script>
+
+<form asp-controller="ProductCategory" asp-action="CreateProductCategory" enctype="multipart/form-data" method="post">
+    <div class="clear"></div>
+    <div class="container">
+        <div class="row clearleft-custom flow-offset-1">
+            <div class="col-xs-12 col-sm-6 col-lg-4">
+                <div class="thumbnail thumbnail-mod-1">
+                    <div class="form">
+                        <strong>@Html.ActionLink("Category List", "ProductCategoryList", "ProductCategory")</strong>
+                        @Html.HiddenFor(a => a.ProductCategoryID)
+                        <h2>Category Details</h2>
+
+                        <p class="contact"><label>Category Name </label></p>
+                        @Html.TextBoxFor(a => a.ProductCategoryName, new { @required = "true", autocomplete = "off", maxlength = "500" })
+
+                        <p class="contact"><label>Short  Code </label></p>
+                        @Html.TextBoxFor(a => a.ProductShortCode, new { @required = "true", autocomplete = "off", maxlength = "50" })
+
+                        <p class="contact"> <label>Remark</label></p>
+                        @Html.TextAreaFor(a => a.Description, new { autocomplete = "off", rows = "7", maxlength = "100" })
+                        <div style="display: flex; align-items: center; gap: 2px;">
+                            <p class="contact" style="margin:0;"><label>Is Promotional Item</label></p>
+                            <input type="checkbox" name="ChkIsTexture" id="ChkIsTexture" style="margin:1px -26px 7px -6px;" />
+                            <input type="hidden" id="IsPromotionalItemValue" name="IsPromotionalItem" value="0" />
+                        </div>
+                        @* <p class="contact">@Html.LabelFor(a => a.Position)</p>
+                        @Html.DropDownListFor(a => a.Position, new SelectList(Model.PositionList, "Value", "Text", Model.Position), "-- Select --",new { @class = "selectpicker show-tick " })
+
+                        <p class="contact">@Html.LabelFor(a => a.PDFCatelogStatus)</p>
+                        @Html.DropDownListFor(a => a.PDFCatelogStatus, new SelectList(Model.PDFCatelogStatusList, "Value", "Text", Model.PDFCatelogStatus), "-- Select --",new { @class = "selectpicker show-tick " })
+
+                        <p class="contact">@Html.LabelFor(a => a.Active)</p>
+                        @Html.DropDownListFor(a => a.Active, new SelectList(Model.ActiveList, "Value", "Text", Model.Active), "-- Select --",new { @class = "selectpicker show-tick " })
+
+                        <p class="contact">@Html.LabelFor(a => a.ShowInMenu)</p>
+                        @Html.DropDownListFor(a => a.ShowInMenu, new SelectList(Model.ShowInMeneList, "Value", "Text", Model.ShowInMenu), "-- Select --",new { @class = "selectpicker show-tick " })*@
+                    </div>
+
+                    <div class="form">
+                        <p class="contact">
+                            <label>&nbsp;</label>
+                        </p>
+                        <input id="Submit1" type="submit" value="Save Product Category" />
+                    </div>
+                </div>
+            </div>
+            @*   <div class="col-xs-12 col-sm-6 col-lg-4">
+            <div class="thumbnail thumbnail-mod-1">
+
+            <p class="contact"><label>Background<br />(1320 X 820 px)</label></p>
+            <div style="height:150px; overflow:auto">
+            <input type="file" onchange="readfile(this);" id="fileupload" name="file" multiple />
+            <img id="image_preview" src="@Url.Content("~/uploads/catbgimage/catbgimage.jpg")" alt="your image" width="200" height="100" />
+            </div>
+            <p class="contact">@Html.LabelFor(a => a.CategoryImagePath)</p>
+            <div style="height:150px; overflow:auto">
+            <input type="file" onchange="readfile1(this);" id="fileupload1" name="file1" multiple />
+            <img id="image_preview1" src="@Url.Content("~/uploads/catimage/catimage.jpg")" alt="your image" width="200" height="100" />
+            </div>
+            <p class="contact">@Html.LabelFor(a => a.PDFCatelogPath)</p>
+            <div style="height:60px; overflow:auto">
+            <input type="file" id="fileupload2" name="file2" multiple />
+            </div>
+
+
+            </div>
+
+            </div>*@
+
+        </div>
+    </div>
+
+</form>
+
+
+

@@ -1,0 +1,51 @@
+﻿@using ERP.Domain.Entities;
+@model IEnumerable<ViewWorkPlanBOMRuning>
+@{ int rowNumber = 1; }
+
+<h4 class="purpletext">Work Plan Requirement for RawMaterial : @Model.FirstOrDefault().Code  / @Model.FirstOrDefault().Full_Name</h4> 
+
+<table id="WTDataTable" class="table table-striped table-bordered dt-responsive nowrap" width="100%" cellspacing="0">
+    <thead>
+        <tr>
+            <th class="edit_del_width">SNo.</th>
+            <th>Plan No.</th>
+            <th>Required</th>
+            <th>Issue</th>
+            <th>Bal.</th>
+            
+        </tr>
+    </thead>
+    <tbody>
+
+        @foreach (ViewWorkPlanBOMRuning onerow in Model)
+        {
+            <tr>
+                <td>@(rowNumber++)</td>
+                <td class="noExl"><a href="@Url.Action("WPPrint", "WP", new { PlanId = @onerow.PlanId, area = "WorkPlan" }) + $" target=_blank>@onerow.PlanNo</a></td>
+                <td class="rightalign"> @onerow.Required.ToString("0.000")</td>
+                <td class="rightalign"> @onerow.IssueQty.ToString("0.000")</td>
+                <td class="rightalign">@Convert.ToInt32(@onerow.Required - @onerow.IssueQty).ToString("0.000")</td>
+               
+            </tr>
+        }
+    </tbody>
+</table>
+<h4>Total: @Model.Sum(x => x.Required)</h4>
+
+@*@(Html
+    .Grid(Model)
+    .Build(columns =>
+    {
+        columns.Add(model => 0).Titled("").Encoded(false).RenderedAs(model => rowNumber++).Encoded(false);
+        columns.Add(model => 0).Titled("").RenderedAs(model => $"<a href=" + @Url.Action("WPPrint", "WP", new { PlanId = model.PlanId, area = "WorkPlan" }) + $" target=_blank >"+ model.PlanNo  + "</a>").Encoded(false).Css("noExl").Titled("Plan No.");
+        //columns.Add(model => model.PlanNo).Titled("Plan No.").Css("");
+        //columns.Add(model => model.Code).Titled("Code").Css("");
+        //columns.Add(model => model.Full_Name).Titled("Raw Material").Css("");
+        columns.Add(model => model.Required).Titled("Required").Formatted("{0:0.000}").Css("rightalign");
+        columns.Add(model => model.IssueQty).Titled("Issue").Formatted("{0:0.000}").Css("rightalign");
+        columns.Add(model => model.Required - model.IssueQty).Titled("Bal.").Formatted("{0:0.000}").Css("rightalign");
+    })
+    .Sortable()
+    .Css("table-hover")
+)*@
+

@@ -1,0 +1,45 @@
+﻿@using ERP.Domain.Entities
+@model List<CategoryWiseQCSummaryForPRDDashBoard>
+
+@{
+    int rowNumber = 1;
+    decimal totalCurrentMonthQty = 0;
+    decimal totalLastMonthQty = 0;
+}
+
+@if (Model != null && Model.Any())
+{
+    <table id="PRDCatWiseDataTable" class="table table-bordered table-striped dt-responsive" width="100%" cellspacing="0">
+        <thead style="position: sticky; top: -2px; background-color: #f9f9f9;">
+            <tr>
+                <th>S No.</th>
+                <th>Category</th>
+                <th class="">Current Month Qty</th>
+                <th class="">Last Month Qty</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var row in Model)
+            {
+                totalCurrentMonthQty += row.CurrentMonthQty;
+                totalLastMonthQty += row.LastMonthQty;
+                <tr>
+                    <td>@(rowNumber++)</td>
+                    <td>@row.ProductCategoryName</td>
+                    <td class="rightalign">@row.CurrentMonthQty</td>
+                    <td class="rightalign">@row.LastMonthQty</td>
+                </tr>
+            }
+                <tr style="font-weight: bold; background-color: #f0f0f0;">
+                    <td colspan="2" class="text-right">Total</td>
+                    <td class="rightalign">@totalCurrentMonthQty</td>
+                    <td class="rightalign">@totalLastMonthQty</td>
+                </tr>
+           
+        </tbody>
+    </table>
+}
+else
+{
+    <p class="text-danger">No records found.</p>
+}

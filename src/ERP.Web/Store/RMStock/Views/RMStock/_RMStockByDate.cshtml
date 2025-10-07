@@ -1,0 +1,47 @@
+﻿@using ERP.Domain.Entities;
+@model IEnumerable<ViewRMLedger>
+@{
+    int rowNumber = 1;
+}
+
+<table id="WTDataTable" class="table table-striped table-bordered dt-responsive nowrap" width="100%" cellspacing="0">
+    <thead>
+        <tr>
+            <th class="hidden noExl">RitemId</th>
+            <th class="edit_del_width">SNo.</th>
+            <th>Branch</th>
+            <th>Store</th>
+            <th>Rack</th>
+            <th>RM Code</th>
+            <th>RM Name</th>
+            <th>Stock</th>
+            <th>Unit</th>
+            <th>Amount(INR)</th>
+
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (ViewRMLedger onerow in Model)
+        {
+            <tr>
+                <td class="hidden noExl"> @onerow.RitemId</td>
+                <td>@(rowNumber++)</td>
+                <td class=""> @onerow.BranchCode</td>
+                <td class=""> @onerow.StoreName</td>
+                <td class=""> @onerow.RackNo</td>
+                <td class=""> @onerow.Code</td>
+                <td class=""> @onerow.Full_Name</td>
+                <td class="rightalign"> @onerow.Stock.ToString("0.000")</td>
+                <td class=""> @onerow.USName</td>
+                <td class="rightalign"> @onerow.Amount.ToString("0.00")</td>
+            </tr>
+
+        }
+    </tbody>
+</table>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $("#total").html(' @Model.Count() RM Found of Rs. @Model.Sum(x=> x.Amount).ToString("0.00")');
+    });
+</script>

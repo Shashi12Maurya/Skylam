@@ -1,0 +1,682 @@
+﻿@model ERP.Web.Areas.POPDispatch.Models.POPDispatchModel;
+@using Microsoft.AspNetCore.Http;
+@{
+    Layout = "~/Views/Shared/_MobLayout.cshtml";
+    ViewData["Title"] = "POP Dispatch";
+    string ReportServiceUrl = @Context.Session.GetString("crurl");
+    int SNo = 1;
+}
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+<link rel="stylesheet" type="text/css" href="~/css/jquery.multiselect.css" />
+<script src="~/css/jquery.multiselect.js" type="text/javascript"></script>
+<div id="loading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+    <p style="position: absolute; top: 30%; left: 45%; color: White;">
+        Loading, please wait...<img src="../../images/ajax-loading.gif" />
+    </p>
+</div>
+@section Scripts {
+    <script type="text/javascript">
+        $(document).on('keydown', '#Quantity', function (e) { -1 !== $.inArray(e.keyCode, [46, 8, 9, 27, 13, 110, 190]) || (/65|67|86|88/.test(e.keyCode) && (e.ctrlKey === true || e.metaKey === true)) && (!0 === e.ctrlKey || !0 === e.metaKey) || 35 <= e.keyCode && 40 >= e.keyCode || (e.shiftKey || 48 > e.keyCode || 57 < e.keyCode) && (96 > e.keyCode || 105 < e.keyCode) && e.preventDefault() });
+    </script>
+}
+<style>
+    .badge {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 150px; /* Adjust size as needed */
+        height: 50px; /* Adjust size as needed */
+        border-radius: 50%; /* Makes the span circular */
+        background-color: #3498db; /* Background color */
+        color: white; /* Text color */
+        font-size: 24px; /* Adjust font size as needed */
+        font-weight: bold; /* Bold text */
+        text-align: center;
+        line-height: 50px; /* Centers text vertically */
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* Optional shadow for a subtle 3D effect */
+        margin: 0 10px; /* Adjust margin as needed */
+    }
+
+    #dispatchedProduct {
+        display: inline-block;
+        text-decoration: none;
+        color: inherit; /* Ensure link color does not override badge color */
+    }
+</style>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+        $("#Quantity").val("");
+        $("#dispatchdetails").hide();
+        $("#removeqr").hide();
+        // $("#divforqrcode").hide();
+        $("#divforproduct").hide();
+        // $("#dispatchmasterdetailsdiv").hide();
+        $("#removeqrdiv").hide();
+        $('input[name="ChkIsCompletePOPDispatch"]').on('click', function () {
+            if ($(this).is(':checked')) {
+                $("#QRCode").val("");
+                $("#dispatchdetails").show();
+                //$("#qrdetails").hide();
+                $("#removeqrdiv").hide();
+            }
+            else {
+                $("#QRCode").show();
+                $("#dispatchdetails").hide();
+               // $("#qrdetails").show();
+                $("#removeqrdiv").show();
+            }
+        });
+
+        $('input[name="ChkRemoveSSheets"]').on('click', function () {
+            if ($(this).is(':checked')) {
+                $("#removeqr").show();
+                $("#qrdetails").hide();
+                // $("#dispatchmasterdetailsdiv").hide();
+            }
+            else {
+                $("#removeqr").hide();
+                $("#qrdetails").show();
+                // $("#dispatchmasterdetailsdiv").show();
+            }
+        });
+        $("input[name='RdoQROrProduct']:first").attr('checked', true);
+        $('input[name="RdoQROrProduct"]').on('click', function () {
+            var value = $(this).val();
+            if ($(this).is(':checked')) {
+                if (value == 1) {
+                    $("#divforqrcode").show();
+                    $("#divforproduct").hide();
+                }
+                if (value == 2) {
+                    $("#divforqrcode").hide();
+                    $("#divforproduct").show();
+                }
+            }
+        });
+    });
+
+    $(function () {
+        $('#submit2').click(function () {
+            Save();
+            $("#Quantity").val("");
+        });
+    });
+
+    $(function () {
+        $('#QRCode').change(function () {
+            Save();
+            const soundEffect = document.getElementById('soundEffect');
+            soundEffect.play();
+        });
+    });
+
+    function Save() {
+        var rdovalue = $('input[name="RdoQROrProduct"]:checked').val();
+        var qrCodeValue = $('#QRCode').val();
+        var productid = parseInt($("#cbo_product :selected").val());
+        // var gradecode = $("#cbo_grade :selected").text();
+        var quantity = $("#Quantity").val();
+
+        var dispatchid = parseInt($("#cbo_dispatch :selected").val());
+
+        if (!isNaN(dispatchid) && dispatchid != 0) {
+            $("#POPDispatchMasterId").val(dispatchid);
+        }
+        var dispatchmasterid = parseInt($("#POPDispatchMasterId").val());
+        // Validation for QRCode scenario
+        if (rdovalue == 1) {
+            if (!qrCodeValue) {
+                alert("Please enter QR code.");
+                return;
+            }
+            productid = 0;
+            // gradecode = "-";
+            quantity = 1;
+        }
+
+        // Validation for Product scenario
+        if (rdovalue == 2) {
+            if (isNaN(productid) || productid <= 0) {
+                alert("Please select a product.");
+                return;
+            }
+            // if (!gradecode) {
+            //     alert("Please select a Grade.");
+            //     return;
+            // }
+            if (isNaN(quantity) || quantity <= 0) {
+                alert("Please enter a Quantity.");
+                return;
+            }
+            qrCodeValue = "-";
+        }
+
+        // Buyer validation
+        var buyerid = $("#cbo_buyer :selected").val();
+        if (isNaN(buyerid) || buyerid <= 0) {
+            alert("Please select a buyer.");
+            $('#QRCode').val("");
+            return;
+        }
+
+        // Prepare masterdata object for AJAX request
+        var masterdata = {
+            BuyerId: parseInt(buyerid),
+            QRCode: qrCodeValue,
+            VehicleNo: "-",
+            Driver: "-",
+            ContactNo: "-",
+            ProductId: productid,
+            // GradeCode: gradecode,
+            Quantity: parseInt(quantity),
+            POPDispatchMasterId: parseInt(dispatchmasterid),
+        };
+
+        console.log("AJAX call start: ");
+        console.log(masterdata);
+        $("#loading").show(); // Show loading indicator
+
+        // Perform AJAX request
+        $.ajax({
+            type: 'POST',
+            url: '@Url.Action("Save")', // Ensure this URL is correct
+            data: JSON.stringify(masterdata),
+            contentType: 'application/json',
+            success: function (response) {
+                console.log(response);
+                var result;
+                try {
+                    result = JSON.parse(response);
+                } catch (e) {
+                    console.error("Error parsing JSON response:", e);
+                    $("#successmsg").html("<p id='tryagain'>No response from server. Click here to try again</p>").css({
+                        "color": "red",
+                        "display": "block",
+                        "cursor": "pointer"
+                    });
+                    $("#loading").hide();
+                    return;
+                }
+
+                if (result.statusCode == 200) {
+                    $("#dispatchmasterdetailsdiv").show();
+                    $("#removeqrdiv").show();
+                    $("#NoOfScannedQR").html(result.totalScannedQR);
+                    $("#POPDispatchMasterId").val(result.dispatchMasterId);
+                    $("#POPDispatchCompleteStatus").val(result.dispatchCompleteStatus);
+                    $("#successmsg").html(result.message).css({
+                        "color": "green",
+                        "display": "block"
+                    });
+                    $("#showproductcode").html(result.productcode).css({
+                        "color": "green",
+                        "display": "block"
+                    });
+                    setTimeout(function () {
+                        $("#successmsg,#showproductcode").fadeOut();
+                    }, 2000);
+                    $("#QRCode").val('').focus(); // Clear QRCode field and focus
+                } else if (result.statusCode == 500) {
+                    $("#successmsg").html("<p id='tryagain'>API failed to get record from server. Click here to try again</p>").css({
+                        "color": "red",
+                        "display": "block",
+                        "cursor": "pointer"
+                    });
+                } else {
+                    $("#successmsg").html(result.message).css({
+                        "color": "red",
+                        "display": "block"
+                    });
+                    setTimeout(function () {
+                        $("#successmsg").fadeOut();
+                    }, 2000);
+                    $("#QRCode").val('').focus(); // Clear QRCode field and focus
+                    $("#chkcompletecheckboxdiv").show();
+                }
+                $("#loading").hide(); // Hide loading indicator
+            },
+            fail: function (jqXHR, textStatus, errorThrown) {
+                console.error("AJAX call failed: ", textStatus);
+                console.error("Error details: ", errorThrown);
+                console.error("Response text: ", jqXHR.responseText);
+
+                if (textStatus === 'timeout') {
+                    alert("The request timed out. Please try again.");
+                } else if (textStatus === 'error') {
+                    alert("No response from server: " + (errorThrown || "Unknown error"));
+                } else if (textStatus === 'abort') {
+                    alert("Request aborted.");
+                } else if (textStatus === 'parsererror') {
+                    alert("Parsing Data failed.");
+                } else {
+                    alert("Unexpected error: " + textStatus);
+                }
+
+                $("#loading").hide(); // Hide loading indicator
+            }
+        });
+    }
+
+    $(document).on('click', '#tryagain', function () {
+        //alert("hello");
+        $("#QRCode").val('').focus(); // Clear QRCode field and focus
+    });
+
+    $(function () {
+        $('#submit').click(function () {
+            var dispatchstatus = $("#POPDispatchCompleteStatus").val();
+            var vehicleno = $("#VehicleNo").val();
+            if (vehicleno === "" || vehicleno === undefined) {
+                alert("Please enter Vehicle No.");
+                return;
+            }
+
+            var contactno = $("#ContactNo").val();
+            if (contactno.length > 10 || contactno.length < 10) {
+                $("#contactnoerrormsg").html("Contact No.should be 10 digits only").css({
+                    "color": "red",
+                    "display": "block"
+                });
+                setTimeout(function () {
+                    $("#contactnoerrormsg").fadeOut();
+                }, 3000); // Hide after 1 second (2000 milliseconds)
+                return;
+            }
+            UpdateDispatchStatus(dispatchstatus);
+        });
+    });
+
+    $(function () {
+        $('#submit3').click(function () {
+            var dispatchstatus = $("#POPDispatchCompleteStatus").val();
+            // alert(dispatchstatus);
+            // return;
+            UpdateDispatchStatus(dispatchstatus);
+        });
+    });
+
+    function UpdateDispatchStatus(dispatchstatus) {
+        var isAllValid = true;
+        var buyerid = $("#cbo_buyer :selected").val();
+        if (isNaN(buyerid) || buyerid === "" || buyerid === undefined) {
+            alert("Please select a buyer.");
+            return;
+        }
+        var dispatchmasterid = $("#POPDispatchMasterId").val();
+        $("#loading").show();
+
+        var masterdata = {
+            BuyerId: parseInt($("#cbo_buyer :selected").val()),
+            VehicleNo: $("#VehicleNo").val(),
+            Driver: $("#Driver").val(),
+            ContactNo: $("#ContactNo").val(),
+            POPDispatchCompleteStatus: parseInt(dispatchstatus),
+            POPDispatchMasterId: parseInt(dispatchmasterid),
+        };
+
+        $("#loading").show();
+        var re = JSON.stringify(masterdata);
+        console.log(re);
+        $.ajax({
+            type: 'POST',
+            url: '@Url.Action("SaveCompletePOPDispatch")',  // Ensure this URL is correctly generated server-side
+            data: JSON.stringify(masterdata),
+            contentType: 'application/json',
+            success: function (data) {
+                console.log(data);
+                var result = JSON.parse(data);
+                console.log(result);
+                var dispatchstatus = result.dispatchCompleteStatus;
+                if (result.statusCode == 200) {
+                    $("#POPDispatchCompleteStatus").val(dispatchstatus);
+                    if (dispatchstatus == 1) {
+                        // $("#VehicleNo,#Driver,#ContactNo").val("");
+                        $("#submit3").removeClass('hidden');
+                        $("#submit").addClass('hidden');
+                    }
+                    else if (dispatchstatus == 2) {
+                        window.location.reload();
+                    }
+                    $("#successdispatchmsg").html("Records Saved.").css({
+                        "color": "green",
+                        "display": "block"
+                    });
+                    setTimeout(function () {
+                        $("#successdispatchmsg").fadeOut();
+                    }, 2000); // Hide after 1 second (2000 milliseconds)
+
+                } else {
+                    $("#successdispatchmsg").html("something went wrong.").css({
+                        "color": "red",
+                        "display": "block"
+                    });
+                }
+                $("#loading").hide(); // Hide loading indicator after success
+            },
+            error: function (error) {
+                console.log(error);
+                $("#loading").hide(); // Hide loading indicator after error
+            }
+        });
+    }
+
+    $(function () {
+        $('#dispatchedProduct').click(function () {
+            var dispatchmasterid = $("#POPDispatchMasterId").val();
+           // alert(dispatchmasterid);
+            // Show loading indicator
+            $("#loading").show();
+
+            // Define the URL for the AJAX request
+            var url = '@Url.Action("POPDispatchedData", "POPDispatch")';
+
+            // Perform the AJAX request to get the data
+            $.ajax({
+                url: url,
+                type: 'GET',
+                data: { dispatchmasterid: dispatchmasterid },
+                dataType: 'json',
+                success: function (data) {
+                    console.log(data);
+                    if (data.success) {
+                        var showProductCode = $('#showproductcode').text();
+                        // Reorder the data.items array
+                        data.items = moveProductCodeToTop(data.items, showProductCode);
+
+                        // Create the HTML table
+                        var tableHtml = '<table class="table table-striped table-bordered dt-responsive nowrap font12" border="1"><thead><tr><th></th><th>Code</th><th></th><th>Qty.</th><th>Del</th></tr></thead><tbody>';
+
+                        var totalQuantity = 0;
+                        var TableSNo = 1; // Starting serial number
+                        // Iterate over items and build table rows
+                        $.each(data.items, function (index, item) {
+                            tableHtml += '<tr>';
+                            tableHtml += '<td>' + TableSNo + '</td>';
+                            tableHtml += '<td>' + item.code + '</td>';
+                            tableHtml += '<td>' + item.gradeCode + '</td>';
+                            tableHtml += '<td class="rightalign">' + item.quantity + '</td>';
+                            tableHtml += '<td><a href="#"><img src="@Url.Content("~/images/delete.png")" onclick="deleteProduct(' + item.popdispatchMasterId + ', ' + item.fitemId + '); return false;" alt="Delete" /></a></td>';
+                            tableHtml += '</tr>';
+
+                            // Accumulate the total quantity
+                            totalQuantity += item.quantity;
+                            TableSNo++;
+                        });
+                        tableHtml += '</tbody></table>';
+
+                        // Update the #list element with the table HTML
+                        $('#list').html(tableHtml);
+
+                        // Set the total quantity to a control
+                        $('#NoOfScannedQR').html(totalQuantity);
+                    } else {
+                        $('#list').html('<p>No data found.</p>');
+                    }
+                },
+                error: function (xhr, status, error) {
+                    // Handle error
+                    $('#list').html('<p>An error occurred while retrieving data.</p>');
+                },
+                complete: function () {
+                    // Hide loading indicator once the request is complete
+                    $("#loading").hide();
+                }
+            });
+        });
+    });
+
+    // Function to move the matching product code to the top of the list
+    function moveProductCodeToTop(items, showProductCode) {
+        // Find the matching item
+        const matchingItemIndex = items.findIndex(item => item.code === showProductCode);
+
+        // If the item is found, move it to the top
+        if (matchingItemIndex > -1) {
+            const [matchingItem] = items.splice(matchingItemIndex, 1); // Remove the item
+            items.unshift(matchingItem); // Add it to the top
+        }
+
+        return items;
+    }
+
+    // Function to handle delete action
+    function deleteProduct(dispatchMasterId, productId) {
+        // Define the URL for the AJAX delete request
+        var url = '@Url.Action("DeletePOPDispatchedProduct", "POPDispatch")';
+        $.ajax({
+            url: url,
+            type: 'GET',
+            data: { dispatchmasterid: dispatchMasterId, fitemid: productId },
+            success: function (data) {
+                // Optionally, handle the response after deletion
+                //alert('Product deleted successfully.');
+                $('#dispatchedProduct').click(); // Refresh the list
+            },
+            error: function (xhr, status, error) {
+                // Handle error
+                alert('An error occurred while deleting the product.');
+            }
+        });
+    }
+
+    $(function () {
+        $('#removeqr').change(function () {
+            var qrCodeValue = $(this).val();
+            if (qrCodeValue === "" || qrCodeValue === undefined) {
+                alert("Please enter QR code.");
+                return;
+            }
+            var buyerid = $("#cbo_buyer :selected").val();
+            if (isNaN(buyerid) || buyerid === "" || buyerid === undefined) {
+                alert("Please select a buyer.");
+                return;
+            }
+            var dispatchmasterid = $("#POPDispatchMasterId").val();
+            $("#loading").show();
+            // Assuming you need to send the QRCode value to the server
+            var masterdata = {
+                BuyerId: parseInt($("#cbo_buyer :selected").val()),
+                QRCode: $("#removeqr").val(),
+                POPDispatchMasterId: parseInt(dispatchmasterid),
+            };
+            $("#loading").show();
+            var re = JSON.stringify(masterdata);
+            console.log(re);
+            $.ajax({
+                type: 'POST',
+                url: '@Url.Action("DeleteQR")', // Ensure this URL is correctly generated server-side
+                data: JSON.stringify(masterdata),
+                contentType: 'application/json',
+                success: function (response) {
+                    var result = JSON.parse(response);
+                    console.log(result);
+                    // Check if response is a string and try to parse it
+
+                    if (result.statusCode == 200) {
+                        $("#NoOfScannedQR").click();
+                        $('#removeqr').val("");
+                        $("#removeqrmsg").html(result.message).css({
+                            "color": "red",
+                            "display": "block"
+                        });
+                        setTimeout(function () {
+                            $("#removeqrmsg").fadeOut();
+                        }, 2000); // Hide after 1 second (2000 milliseconds)
+                    } else {
+                        $("#removeqrmsg").html(result.message).css({
+                            "color": "red",
+                            "display": "block"
+                        });
+                        setTimeout(function () {
+                            $("#removeqrmsg").fadeOut();
+                        }, 2000); // Hide after 1 second (2000 milliseconds)
+                    }
+                    $("#loading").hide(); // Hide loading indicator after success
+                },
+                error: function (error) {
+                    console.log(error);
+                    $("#loading").hide(); // Hide loading indicator after error
+                }
+            });
+        });
+    });
+
+    $(function () {
+        $("#cbo_buyer").change(function () {
+            // alert("Ok");
+            $("#POPDispatchMasterId").val(0);
+            var buyerid = $("#cbo_buyer :selected").val();
+            if (isNaN(buyerid) || buyerid == 0) {
+                alert("Please select Buyer.");
+                return;
+            }
+            var dispatchfoundstatus = 0;
+            $.ajax({
+                cache: false,
+                url: '@Url.Action("GetPOPDispatchData")',
+                type: "GET",
+                data: { buyerid: buyerid},
+                dataType: 'JSON',
+                success: function (data) {
+                    console.log(data);
+                    var result = JSON.parse(data);
+                    console.log(result);
+                    dispatchfoundstatus = result.dispatchFoundStatus;
+                    // $("#dispatchmasterdetailsdiv").hide();
+                    $("#removeqrdiv").hide();
+                    if (dispatchfoundstatus == 1) {
+                        $("#dispatchdiv").hide();
+                        console.log(result.totalQty);
+                        $("#NoOfScannedQR").html(result.totalQty);
+                        console.log(result.popDispatchMasterId);
+                        $("#POPDispatchMasterId").val(result.popDispatchMasterId);
+                        $("#dispatchmasterdetailsdiv").show();
+                        $("#removeqrdiv").show();
+                        $("#qrdetails").show();
+                    }
+                    else if (dispatchfoundstatus == 2) {
+                        $("#dispatchdiv").show();
+                        $("#dispatchdiv").removeClass('hidden');
+                        console.log(result.dispatchno);
+                        var items = [];
+                        items.push("<option value=''>" + "-- Select Running Dispatch --" + "</option>");
+                        for (var i = 0; i < result.dispatchno.length; i++) {
+                            items.push("<option value=" + result.dispatchno[i].id + ">" + result.dispatchno[i].value + "</option>");
+                        }
+                        $("#cbo_dispatch").html(items.join(' '));
+                        $("#cbo_dispatch").selectpicker('refresh');
+                        $("#NoOfScannedQR,#list").html('');
+                    }
+                    else if (dispatchfoundstatus == 3) {
+                        $("#NoOfScannedQR,#list").html('');
+                        $("#POPDispatchMasterId").val(0);
+                    }
+                },
+            });
+        });
+    });
+
+     function FuncRefresh(){
+        $("#cbo_dispatch").val(0);
+        $("#cbo_product").val(0);
+        $("#NoOfScannedQR,#list").html('');
+        $("#DispatchMasterId").val(0);
+        $("#dispatchdiv").hide();
+    }
+</script>
+
+<div class="clear"></div>
+<div class="container containerheight">
+    <div class="row clearleft-custom flow-offset-1">
+        <div class="col-xs-12 col-sm-6 col-lg-4">
+            <div class="thumbnail thumbnail-mod-1">
+                <div class="form">
+                    <audio id="soundEffect" src="@Url.Content("~/images/sound.mp3")" preload="auto"></audio>
+                    <div style="display:flex;">
+                        @Html.DropDownListFor(a => a.BuyerId, new SelectList(Model.BuyerList, "Value", "Text", Model.BuyerId), "-- Select Buyer --", new { id = "cbo_buyer", @required = "true", @class = "selectpicker show-tick largeinputwidth" })
+                    </div>
+                    <div id="dispatchdiv" class="hidden">
+                        @Html.DropDownListFor(a => a.POPDispatchMasterId, new SelectList(Model.POPDispatchNoList, "Value", "Text", Model.POPDispatchMasterId), "-- Select Running Dispatch --", new { id = "cbo_dispatch", @required = "true", @class = "selectpicker show-tick largeinputwidth" })
+                    </div>
+                    <div id="qrdetails">
+                        <div id="rdoqrorproduct" style="display:flex;">
+                            @Html.RadioButtonFor(m => m.RdoQROrProduct, "1", new { @style = "width: 20px !important;margin-top: 3px;" })<b>Folder / EdgeBand</b>
+                            @Html.RadioButtonFor(m => m.RdoQROrProduct, "2", new { @style = "width: 20px !important;margin-top: 3px; margin-left:15px;" })POP Items &nbsp;&nbsp;&nbsp; 
+                        </div>
+
+                        <div id="divforqrcode" style="display:flex;">
+                            @Html.TextBoxFor(a => a.QRCode, new { @required = "true", autocomplete = "off", @class = "largeinputwidth", @placeholder = "Scan QR" })
+                        </div>
+
+                        <div id="divforproduct">
+                            @Html.DropDownListFor(a => a.ProductId, new SelectList(Model.ProductList, "Value", "Text", Model.ProductId), "-- Select Product --", new { id = "cbo_product", @required = "true", @class = "selectpicker show-tick largeinputwidth" })
+                            @*@Html.DropDownListFor(a => a.GradeId, new SelectList(Model.GradeList, "Value", "Text", Model.GradeId), new { id = "cbo_grade", @required = "true", @class = "selectpicker show-tick largeinputwidth" }) *@
+                            @Html.TextBoxFor(a => a.Quantity, new { @required = "true", autocomplete = "off", @class = "largeinputwidth", @placeholder = "Quantity" })
+                            <input type="submit" name="" id="submit2" value="Add" class="largeinputwidth" />
+                            <div id="successmsgforproduct"></div>
+                        </div>
+                    </div>
+                    <div style="display: flex; align-items: center; justify-content: center;">
+                        <a href="javascript:void(0);" id="dispatchedProduct" style="display: inline-block; text-decoration: none;">
+                            <span id="NoOfScannedQR" class="badge"></span>
+                        </a>
+                        @Html.HiddenFor(x => x.POPDispatchMasterId)
+                        @Html.HiddenFor(x => x.POPDispatchCompleteStatus)
+                    </div>
+                    @* <div id="currstock" style="height:0px;width:100%;margin-bottom: 20px;"></div> *@
+                    <div id="showproductcode" style="height:0px;width:100%;margin-bottom: 20px;"></div>
+                    <div id="successmsg" style="height:0px;width:100%;margin-bottom: 20px;"></div>
+                    <div id="dispatchmasterdetailsdiv">
+                        <div id="chkcompletecheckboxdiv" style="display:flex; align-items: flex-start; margin-top: 35px;">
+                            @Html.CheckBoxFor(a => a.ChkIsCompletePOPDispatch, new { @style = "width: 20px !important;margin-top: 3px;" })
+                            Scan Complete, Ready For Dispatch
+                        </div>
+
+                        <div id="dispatchdetails">
+                            @Html.TextBoxFor(a => a.VehicleNo, new { @required = "true", autocomplete = "off", @class = "largeinputwidth", @placeholder = "Vehicle No." })
+                            @Html.TextBoxFor(a => a.Driver, new { @required = "true", autocomplete = "off", @class = "largeinputwidth", @placeholder = "Driver" })
+                            @Html.TextBoxFor(a => a.ContactNo, new { @required = "true", autocomplete = "off", @class = "largeinputwidth", @placeholder = "Contact No.", @maxlength = "10" })
+                            <div id="contactnoerrormsg"></div>
+                            <input type="submit" name="" id="submit" value="Dispatch" class="largeinputwidth" />
+                            <input type="submit" name="" id="submit3" value="Verify Dispatch" class="largeinputwidth hidden" style="background-color: #206e20 !important;" />
+                            <div id="successdispatchmsg"></div>
+                        </div>
+                    </div>
+                    <div id="removeqrdiv">
+                        <div style="display:flex; align-items: flex-start; margin-top:10px;">
+                            @Html.CheckBoxFor(a => a.ChkRemoveSSheets, new { @style = "width: 20px !important;margin-top:3px;" })
+                            Remove sheets
+                        </div>
+                        @Html.TextBoxFor(a => a.QRCode, new { autocomplete = "off", id = "removeqr", @placeholder = "Scan QR", @class = "largeinputwidth", })
+                        <div id="removeqrmsg"></div>
+                    </div>
+                    <div id="list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div id="orderdetails" style=""></div>
+<link href="~/datatables/css/dataTables.bootstrap4.min.css" rel="stylesheet" />
+<script src="~/datatables/js/jquery.dataTables.min.js"></script>
+<script src="~/datatables/js/dataTables.bootstrap4.min.js"></script>
+
+<!--jQuery Modal Div-->
+<div id="dialog-confirm" title="Delete Confirmation" style="display:none;">
+    <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;"></span>This items will be permanently deleted and cannot be recovered. Are you sure?</p>
+</div>
+
+<div id="dataConfirmModal" class="modal" role="dialog" aria-labelledby="dataConfirmLabel" aria-hidden="true">
+    <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+        <h3 id="dataConfirmLabel">Please Confirm</h3>
+    </div><div class="modal-body"></div><div class="modal-footer"><button class="btn" data-dismiss="modal" aria-hidden="true">Cancel</button><a class="btn btn-primary" id="dataConfirmOK">OK</a></div>
+</div>

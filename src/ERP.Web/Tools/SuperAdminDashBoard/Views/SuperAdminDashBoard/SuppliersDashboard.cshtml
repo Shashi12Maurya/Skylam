@@ -1,0 +1,267 @@
+﻿@model ERP.Domain.Entities.SaleOrderDashboardModel;
+@using Microsoft.AspNetCore.Http;
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Suppliers Dashboard";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Sales Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .card h6 {
+            font-size: 14px;
+            margin-bottom: 0;
+        }
+
+        .card small {
+            font-size: 12px;
+            color: #eee;
+        }
+
+        .chart-container {
+            min-height: 300px;
+        }
+
+        .bg-custom-teal {
+            background-color: #33b5b5;
+            color: white;
+        }
+
+        #chartTrend, #chartMonthWise {
+            border: 1px solid #ccc;
+            padding: 15px;
+            border-radius: 10px;
+            background-color: #f9f9f9;
+        }
+
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2 class="mb-4">📈 Suppliers Dashboard</h2>
+
+        <!-- Updated Order -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card mb-4">
+                    <div class="card-body" style="top:0px;">
+                        <button class="btn btn-primary ms-2" id="excel" style="width: 8%;">Excel</button>
+                        <h4 class="text-center">PO Balance List</h4>
+
+                        <div id="POBalanceListDiv" style="height: 600px; overflow-y: auto; overflow-x: hidden; top: 0px;">
+                            <table id="WTPODataTable" class="table table-striped table-bordered dt-responsive nowrap" width="100%" cellspacing="0">
+                                <thead>
+                                    <tr>
+                                        <th>PONO</th>
+                                        <th>PO Date</th>
+                                        <th>DL Date</th>
+                                        <th>Branch</th>
+                                        <th>Supplier</th>
+                                        <th>Raw Material</th>
+                                        <th class="purpletext">PO (SUnit)</th>
+                                        <th class="redtext">GRN (SUnit)</th>
+                                        <th class="pobalancered">Bal. (SUnit)</th>
+                                        <th>Unit</th>
+                                       @*  <th class="purpletext">PO (FUnit)</th>
+                                        <th class="redtext">GRN (FUnit)</th>
+                                        <th class="pobalancered">Bal. (FUnit)</th>
+                                        <th>Unit</th> *@
+                                    </tr>
+                                </thead>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="card-body" style="top:0px;">
+                        <button class="btn btn-primary ms-2" id="excel1" style="width: 8%;">Excel</button>
+                        <h4 class="text-center">Supplier Performane List</h4>
+                        <div id="SupplierPerformanceDiv" style="height: 400px; overflow-y: auto; overflow-x: hidden; top: 0px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detailed Report Links -->
+        <div class="card">
+            <div class="card-header">📋 Detailed Reports</div>
+            <div class="card-body">
+                <ul class="list-group">
+                    <li class="list-group-item"><a href="@Url.Content("~/PO/PO/POMasterList")" target="_blank">1.1 PO Master List</a></li>
+                    <li class="list-group-item"><a href="@Url.Content("~/PO/PO/POBalanceList")" target="_blank">1.2 PO Balance List</a></li>
+                    <li class="list-group-item"><a href="@Url.Content("~/PO/PO/SupplierAverageDelayList")" target="_blank">1.3 Supplier Performance</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart.js CDN -->
+    <script type="text/javascript">
+        var chkpodatefrom = 0;
+        var chkpodateto = 0;
+        var chkdeliverydatefrom = 0;
+        var chkdeliverydateto = 0;
+        var chkcreationdatefrom = 0;
+        var chkcreationdateto = 0;
+        $(function () {
+            $(document).ready(function(){
+                LoadData();
+                LoadSuppPerformanceData();
+            });
+        });
+        function LoadData() {
+            // $(document).ready(function () {
+            $("#WTPODataTable").DataTable({
+                  aLengthMenu: [
+                    [15, 25, 50, 100, 500, 1000, 2500, 5000, 10000],
+                    [15, 25, 50, 100, 500, 1000, 2500, 5000, 10000]
+                ],
+                destroy: true,
+                "processing": true, // for show progress bar
+                "serverSide": true, // for process server side
+                "filter": true, // this is for disable filter (search box)
+                "orderMulti": false, // for disable multiple column at once
+                "searching": false,
+                "ajax": {
+                    "url": "@Url.Action("LoadDataForPOBal","PO",new{@area= "PO" })",
+                    "type": "POST",
+                    "datatype": "json",
+                    "data": function (d) {
+                        return $.extend({}, d, {
+                            "BranchId":0,
+                            "SupplierId": 0,
+                            "RMSubCategoryID":0,
+                            "RMCategoryID": 0,
+                            "MonthId":0,
+                            "POBalaceTypeId":0,
+                            "Session_Year": "-- Select --",
+                        });
+                    }
+                },
+                "columns": [
+                    { "data": "pono", "name": "PONO", "autoWidth": true },
+                    {
+                        "data": "podate",
+                        "name": "Podate",
+                        "autoWidth": true,
+                        render: function (data) {
+                            return moment(data).format('DD/MMM/YYYY');
+                        }
+                    },
+                    {
+                        "data": null,
+                        "autoWidth": true,
+                        "render": function (data, type, row, meta) {
+                            return moment(data.dldate).format('DD/MMM/YYYY');
+
+                        }
+                    },
+                    { "data": "branchCode", "name": "BranchCode", "autoWidth": true },
+                    { "data": "supplierName", "name": "SupplierName", "autoWidth": true },
+                    { "data": "name", "name": "Name", "autoWidth": true, "className": "td-normal" },
+                    {
+                        "data": null,
+                        "className": "rightalign purpletext",
+                        "render": function (data) {
+                            console.log(data);
+                            return data.qty.toFixed(3);
+                        }
+                    },
+                    {
+                        "data": null,
+                        "className": "rightalign redtext",
+                        "render": function (data) {
+                            console.log(data);
+                            return data.grnQtySuppUnit.toFixed(3);
+                        }
+                    },
+                    {
+                        "data": null,
+                        "orderable": false,
+                        "className": "rightalign pobalancered",
+                        "render": function (data) {
+                            return (data.qty - data.grnQtySuppUnit).toFixed(3);
+                        }
+                    },
+                    { "data": "unit", "name": "Unit", "autoWidth": true }
+                    //  {
+                    //     "data": null,
+                    //     "className": "rightalign purpletext",
+                    //     "render": function (data) {
+                    //         console.log(data);
+                    //         return data.factoryQty.toFixed(3);
+                    //     }
+                    // },
+                    // {
+                    //     "data": null,
+                    //     "className": "rightalign redtext",
+                    //     "render": function (data) {
+                    //         console.log(data);
+                    //         return data.grnQtyFUnit.toFixed(3);
+                    //     }
+                    // }
+                    // {
+                    //     "data": null,
+                    //     "orderable": false,
+                    //     "className": "rightalign pobalancered",
+                    //     "render": function (data) {
+                    //         return (data.factoryQty - data.grnQtyFUnit).toFixed(3);
+                    //     }
+                    // },
+                    // { "data": "factoryUnit", "name": "FactoryUnit", "autoWidth": true },
+                ]
+            });
+        }
+
+        function LoadSuppPerformanceData(){
+            var url = '@Url.Action("SupplierAverageDelayList_Partial","PO",new{@area = "PO"})';
+            $('#SupplierPerformanceDiv').load(url, function () {
+                $("#WTDataTable").DataTable({
+                    aLengthMenu: [
+                        [10, 25, 50, 100, 500, 1000, 2500, 5000, 10000],
+                        [10, 25, 50, 100, 500, 1000, 2500, 5000, 10000]
+                    ],
+                    dom: 'lrtip'
+                });
+            });
+        }
+                $(function () {
+            $("#excel").click(function () {
+                //alert("excel");
+                $(".table").table2excel({
+                    filename: "ERPExcel"
+                });
+            });
+        });
+        $(function () {
+            $("#excel1").click(function () {
+                //alert("excel");
+                $(".table").table2excel({
+                    filename: "ERPExcel"
+                });
+            });
+        });
+    </script>
+</body>
+</html>
+<div id="loading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+    <p style="position: absolute; top: 30%; left: 45%; color: White;">
+        Loading, please wait...<img src="../../images/ajax-loading.gif" />
+    </p>
+</div>
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+<link href="~/datatables/css/dataTables.bootstrap4.min.css" rel="stylesheet" />
+<script src="~/datatables/js/jquery.dataTables.min.js"></script>
+<script src="~/datatables/js/dataTables.bootstrap4.min.js"></script>
+<script src="~/js/table2excel.js" type="text/javascript"></script>
+
+    <style>
+    .table tbody tr:hover {
+        background-color: #3194bf !important; /* Light pink for hovered row */
+    }
+    </style>

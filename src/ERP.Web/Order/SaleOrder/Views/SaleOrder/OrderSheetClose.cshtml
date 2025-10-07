@@ -1,0 +1,209 @@
+﻿@model ERP.Web.Areas.SaleOrder.Models.SaleOrderModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Order Sheet Close";
+}
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+
+<div id="loading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+    <p style="position: absolute; top: 30%; left: 45%; color: White;">
+        Loading, please wait...<img src="../../images/ajax-loading.gif" />
+    </p>
+</div>
+
+@section Scripts {
+    <script type="text/javascript">
+        $(document).ready(function () {
+            var edit = $('#EditMode').val();
+            $('#EditMode').val(edit);
+        });
+
+        $(function () {
+            $("#cbo_buyer").change(function () {
+                var buyerid = $("#cbo_buyer :selected").val();
+
+                $.ajax({
+                    cache: false,
+                    url: '@Url.Action("GetOrderNoListForClose")',
+                    type: "GET",
+                    data: { BuyerId: buyerid },
+                    dataType: 'JSON',
+                    success: function (data) {
+                        var data = JSON.parse(data);
+                        var items = [];
+                        items.push("<option value=''>" + "-- Select --" + "</option>");
+                        for (var i = 0; i < data.length; i++) {
+                            items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                        }
+                        $("#cbo_orderno").html(items.join(' '));
+                        $("#cbo_orderno").selectpicker('refresh')
+                    },
+                });
+            });
+        });
+
+        $(function () {
+            $("#cbo_orderno").change(function () {
+                var orderid = $("#cbo_orderno :selected").val();
+                var soid = "?orderid=" + orderid;
+                $("#loading").show();
+                var url = '@Url.Action("GetSaleOrderDetails", "SaleOrder")' + soid;
+                //$('#list').load(url);
+                $('#list').load(url, function () {
+                    $("#loading").hide();
+                });
+
+            });
+        });
+
+        $(function () {
+            $('#submit').click(function () {
+                //alert("save");
+                var isAllValid = true;
+
+                var buyerid = $("#cbo_buyer :selected").val();
+                if (buyerid == "") {
+                    alert("Please select Buyer.");
+                    return;
+                }
+
+                    var orderid = $("#cbo_orderno :selected").val();
+
+                    if (orderid == "") {
+                        alert("Please select OrderNo.");
+                        return;
+                    }
+
+                    var factoryid = $("#cbo_factory :selected").val();
+                        if (factoryid == "") {
+                            alert("Please select Factory.");
+                            return;
+                    }
+
+                    var closeremark = $("#CloseRemark").val();
+                    if (closeremark == "") {
+                        alert("Please enter close remark ");
+                        return;
+                    }
+
+                    var closedate = $('#CloseDate').val()
+                    var currentdate = new Date();
+
+                    closedate = new Date(closedate);
+                    if (closedate > currentdate) {
+                        alert("Future date not accept in order close");
+                        return;
+                    }
+                if (isAllValid) {
+                    var masterdata = {
+                        OrderSheetCloseId: parseInt($('#OrderSheetCloseId').val()),  //0, //
+                        BuyerId: parseInt( $('#cbo_buyer :selected').val()),
+                        OrderMasterID: parseInt($('#cbo_orderno :selected').val()),
+                        FactoryId: parseInt($('#cbo_factory :selected').val()),
+                        CloseDate: $('#CloseDate').val(),
+                        CloseRemark: $('#CloseRemark').val(),
+                      
+                    }
+                    //alert(masterdata);
+                    //var re = JSON.stringify(masterdata);
+                    //alert(re);
+
+                    //return;
+
+                    $(this).val('Please wait...');
+
+                    $.ajax({
+                        type: 'POST',
+                        url: '@Url.Action("PostOrderSheetClose")',
+                        data: JSON.stringify(masterdata),
+                        contentType: 'application/json',
+                        success: function (data) {
+                            // if (data == "Record Save") {
+                            //     alert(data);
+                            //     window.location.href = '@Url.Action("OrderSheetClose", "SaleOrder")';
+                            // }
+                            // else {
+                            //     alert('Error');
+                            // }
+                            alert(data);
+                            $('#submit').val('Save');
+                        },
+                        error: function (error) {
+                            console.log(error);
+                            $('#submit').val('Save');
+                        }
+                    });
+                }
+            });
+        });
+        
+      
+    </script>
+}
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+    });
+</script>
+
+<div class="clear"></div>
+<div class="container containerheight">
+  
+    <div class="row clearleft-custom flow-offset-1">
+        <div class="col-xs-12 col-sm-6 col-lg-4">
+            <div class="thumbnail thumbnail-mod-1">
+                <div class="form">
+                    @Html.HiddenFor(a => a.OrderSheetCloseId)
+                 
+                        <p class="contact">
+                            @Html.LabelFor(a => a.BuyerId)
+                        </p>
+                        @Html.DropDownListFor(a => a.BuyerId, new SelectList(Model.PartyList, "Value", "Text", Model.BuyerId), "-- Select --", new { id = "cbo_buyer", @required = "true", @class = "selectpicker show-tick " })
+               
+                        <p class="contact">
+                            @Html.LabelFor(a => a.OrderNo)
+                        </p>
+                        @Html.DropDownListFor(a => a.OrderMasterID, new SelectList(Model.OrderNoList, "Value", "Text", Model.OrderMasterID), "-- Select --", new { id = "cbo_orderno" ,@class = "selectpicker show-tick " })
+                    <p class="contact">
+
+                        @Html.LabelFor(a => a.CloseDate)
+                    </p>
+                    @Html.TextBoxFor(a => a.CloseDate, "{0:yyyy-MM-dd}", new { @type = "date" })
+                </div>
+                </div>
+            </div>
+    
+
+        <div class="col-xs-12 col-sm-6 col-lg-4">
+            <div class="thumbnail thumbnail-mod-1">
+                <div class="form">
+                    <p class="contact">
+                        @Html.LabelFor(x => x.FactoryId)
+                    </p>
+                    @Html.DropDownListFor(a => a.FactoryId, new SelectList(Model.FactoryList, "Value", "Text", Model.FactoryId), "-- Select --", new { id = "cbo_factory", @required = "true", @class = "selectpicker show-tick " })
+
+                    <p class="contact">
+                        @Html.LabelFor(a => a.CloseRemark)
+                    </p>
+                    @Html.TextAreaFor(a => a.CloseRemark, new {  autocomplete = "off", rows = "3" })
+                    <p class="contact">
+                        &nbsp;
+                    </p>
+                    <input id="submit" type="submit" value="Save" class="" />
+                  
+                </div>
+            </div>
+        </div>
+
+     
+    </div>
+</div>
+<div id="list" ></div>
+
+

@@ -1,0 +1,379 @@
+﻿@model ERP.Web.Areas.Issue.Models.StockTransferRequestModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Stock Transfer Request";
+}
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+
+@section Scripts {
+    <script type="text/javascript">
+
+        $(function () {
+            $('.reqqty').on('keydown', function (e) { -1 !== $.inArray(e.keyCode, [46, 8, 9, 27, 13, 110, 190]) || (/65|67|86|88/.test(e.keyCode) && (e.ctrlKey === true || e.metaKey === true)) && (!0 === e.ctrlKey || !0 === e.metaKey) || 35 <= e.keyCode && 40 >= e.keyCode || (e.shiftKey || 48 > e.keyCode || 57 < e.keyCode) && (96 > e.keyCode || 105 < e.keyCode) && e.preventDefault() });
+        })
+
+
+        $(document).on('change', '.rm', function () {
+            var tr = $(this).parents('tr');
+            var ritemid = tr.find(".rm :selected").val();
+            tr.find(".rmid").val(ritemid);
+
+            //alert(ritemid);
+            $.ajax({
+                cache: false,
+                url: '@Url.Action("GetRitemDetails")',
+                type: "GET",
+                data: { ritemid: ritemid },
+                dataType: 'JSON',
+                success: function (data) {
+                    var result = JSON.parse(data);
+                    tr.find(".unit").val(result.costUnitSName);
+                },
+            });
+        });
+
+
+    </script>
+}
+
+
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $('.selectpicker').selectpicker({
+                liveSearch: true,
+                showSubtext: true
+            });
+        });
+
+        $(document).on('blur', '.reqqty', function () {
+            if ($(this).val().length === 0) {
+                $(this).val('0');
+            }
+        });
+
+        $(function () {
+            $(document).on('click', '.add', function () {
+                var regqty = parseFloat($(this).parents('tr').find(".reqqty").val());
+                var rmid = parseInt($(this).parents('tr').find(".rmid").val());
+                //alert(rmid);
+                if (rmid == 0) {
+                    alert("Please select RM");
+                    $(this).parents('tr').find(".rm").focus();
+                    return;
+                }
+                if (regqty == 0) {
+                    alert("Please check Req Qty.");
+                    $(this).parents('tr').find(".reqqty").focus();
+                    return;
+                }
+
+                // var mainrmid = 0;
+                // var rmid = 0
+                //var Is_duplicate =0
+                //mainrmid = $('#cbo_rm :selected').val();
+                //alert("Main RMID is "+mainrmid);
+
+                //$('.rmid').each(function () {
+                //    rmid = parseFloat($(this).val());
+                //    alert("RMID is "+rmid);
+                //    if (mainrmid == rmid) {
+                //        Is_duplicate = 1;
+                //        alert("Duplication Occur");
+                //    }
+                //});
+
+                // if (Is_duplicate == 1)
+                // {
+                //     alert("Raw Meterial Already Exist");
+                //     return;
+                // }
+
+
+                var $newRow = $('tr.rowforcopy').clone();
+                $($newRow).addClass('mycontainer').removeClass('rowforcopy');
+                $('.rm', $newRow).addClass("selectpicker show-tick");
+                $('.rm', $newRow).attr('data-live-search', 'true');
+                $('.rm', $newRow).selectpicker('refresh');
+                $(this).parents('table').prepend($newRow);
+                //Replace add button with remove button
+                $(this).removeClass('add').addClass('removerow').val('Remove').removeClass('btn-success').addClass('btn-danger');
+            });
+        });
+
+        $(function () {
+            //remove button click event
+            $(document).on('click', '.removerow', function () {
+                //$(this).parents('tr').remove();
+                //CalTotal();
+                var old = $(this);
+                $("#dialog-confirm").dialog({
+                    resizable: false,
+                    height: "auto",
+                    width: 400,
+                    modal: true,
+                    buttons: {
+                        "Yes": function () {
+                            $(this).dialog("close");
+                            old.parents('tr').remove();
+                            //CalTotal();
+                        },
+                        Cancel: function () {
+                            $(this).dialog("close");
+                        }
+                    }
+                });
+            });
+        });
+        function RefreshBranch() {
+            $.ajax({
+                cache: false,
+                url: '@Url.Action("RefreshBranch")',
+                type: "GET",
+                data: {},
+                dataType: 'JSON',
+                success: function (data) {
+                    var data = JSON.parse(data);
+                    var items = [];
+                    items.push("<option value=''>" + "-- Select --" + "</option>");
+                    for (var i = 0; i < data.length; i++) {
+                        items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                    }
+                    $("#cbo_reqtobranch").html(items.join(' '));
+                    $("#cbo_reqtobranch").selectpicker('refresh');
+                },
+            });
+        };
+
+        $(function () {
+            $("#cbo_reqbranch,#cbo_reqtobranch").change(function () {
+                var requeststore = $("#cbo_reqbranch :selected").val();
+                var request_tostore = $("#cbo_reqtobranch :selected").val();
+                if (requeststore == request_tostore) {
+                    alert("Please Choose Diffrent Branch");
+                    RefreshBranch();
+                    return;
+                }
+            });
+        });
+
+        $(function () {
+            $('#submit').click(function () {
+                var isAllValid = true;
+                var reqbranch = $('#cbo_reqbranch :selected').val();
+                var reqbranchto = $('#cbo_reqtobranch :selected').val();
+
+                if (reqbranch <= 0) {
+                    alert("Please select Request Branch");
+                    return;
+                }
+                if (reqbranchto <= 0) {
+                    alert("Please select Request TO Branch");
+                    return;
+                }
+
+                if (reqbranch == reqbranchto) {
+                    alert("Please Choose Diffrent Branch");
+                    RefreshBranch();
+                    return;
+
+                }
+
+                var list = [];
+                var count = 0;
+                var reqqty = 0;
+                $('#orderdetailsItems tr.mycontainer').each(function (index, ele) {
+                    var rm_id = parseInt($('.rmid', this).val());
+                    //alert(rm_id);
+                    if (rm_id > 0) {
+                        reqqty = parseFloat($('.reqqty', this).val());
+                        var childata = {
+                            RitemId: parseInt($('.rmid', this).val()),
+                            RequestQty: parseFloat($('.reqqty', this).val()),
+                            Unit: $('.unit', this).val(),
+                            RitemRemark: $('.remark', this).val(),
+                        }
+                        count++;
+                        list.push(childata);
+                        //alert(childata);
+                        //var re = JSON.stringify(childata);
+                        //alert(re);
+                    }
+
+                })
+                if (count == 0) {
+                    alert("Please Add Raw Material");
+                    return;
+                }
+                if (reqqty <= 0) {
+                    alert("Please check request qty.");
+                    return;
+                }
+                if (isAllValid) {
+                    var masterdata = {
+                        StockTransferRequestNo: $('#StockTransferRequestNo').val(),
+                        EditMode: parseInt($('#EditMode').val()),
+                        StockTransferRequestId: parseInt($('#StockTransferRequestId').val()),
+                        StockTransferRequestSNo: parseInt($('#StockTransferRequestSNo').val()),
+                        StockTransferRequestDate: $('#StockTransferRequestDate').val(),
+                        RequestBranchId: parseInt($('#cbo_reqbranch :selected').val()),
+                        RequestToBranchId: parseInt($('#cbo_reqtobranch :selected').val()),
+                        RequestRemark: $('#RequestRemark').val(),
+                        StockTransferReqChildModel: list
+                    }
+                    //var reqdate = JSON.stringify(masterdata);
+                    //alert(reqdate);
+                    $(this).val('Please wait...');
+
+                    $.ajax({
+                        type: 'POST',
+                        url: '@Url.Action("PostStockTransferRequest")',
+                        data: JSON.stringify(masterdata),
+                        contentType: 'application/json',
+                        success: function (data) {
+                            if (data == "Record Save") {
+                                alert('Successfully saved');
+                                window.location.href = '@Url.Action("StockTransferRequest", "Issue")';
+                            }
+                            else {
+                                alert(data);
+                                window.location.href = '@Url.Action("StockTransferRequestList", "Issue")';
+                            }
+                            $('#submit').val('Request RM');
+                        },
+                        error: function (error) {
+                            alert(data);
+                            console.log(error);
+                            $('#submit').val('Error');
+                        }
+                    });
+                }
+            });
+        });
+
+
+    </script>
+
+    <div class="clear"></div>
+    <div class="row clearleft-custom flow-offset-1" ">
+
+    <div class="col-xs-12 col-sm-6 col-lg-4">
+        <div class="thumbnail thumbnail-mod-1">
+            <div class="form">
+                @Html.HiddenFor(a => a.EditMode)
+                @Html.HiddenFor(a => a.StockTransferRequestId)
+                @Html.HiddenFor(a => a.StockTransferRequestSNo)
+                <p class="contact">@Html.LabelFor(a => a.RequestBranchId)</p>
+                @Html.DropDownListFor(a => a.RequestBranchId, new SelectList(Model.RequestBranchList, "Value", "Text", Model.RequestBranchId), "-- Select --", new { @id = "cbo_reqbranch", @class = "selectmaxwidth selectpicker show-tick" })
+                <p class="contact">@Html.LabelFor(a => a.RequestToBranchId)</p>
+                @Html.DropDownListFor(a => a.RequestToBranchId, new SelectList(Model.RequestToBranList, "Value", "Text", Model.RequestToBranchId), "-- Select --", new { @id = "cbo_reqtobranch", @class = "selectmaxwidth selectpicker show-tick" })
+
+                <p class="contact">@Html.LabelFor(a => a.RequestRemark)</p>
+                @Html.TextAreaFor(a => a.RequestRemark)
+
+            </div>
+        </div>
+    </div>
+    <div class="col-xs-12 col-sm-6 col-lg-4">
+        <div class="thumbnail thumbnail-mod-1">
+            <div class="form">
+                <p class="contact">@Html.LabelFor(a => a.StockTransferRequestNo)</p>
+                @Html.TextBoxFor(a => a.StockTransferRequestNo, new { @disabled = "true" })
+
+                <p class="contact">@Html.LabelFor(a => a.StockTransferRequestDate)</p>
+                @Html.TextBoxFor(a => a.StockTransferRequestDate, "{0:yyyy-MM-dd}", new { @type = "date", @disabled = "true" })
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="form">
+    <table class="table table-responsive" style="display:none;">
+        <tr class="rowforcopy">
+            @*<td class="selectwidth">
+            @Html.DropDownListFor(a => a.RitemId, new SelectList(Model.RMList, "Value", "Text", Model.RitemId), "-- Select --", new { Id = "cbo_rm", @class = "rm largeinputwidth" })
+            </td>*@
+            <td class="selectwidth">
+                @Html.DropDownListFor(a => a.RitemId, new SelectList(Model.RMList, "Value", "Text", Model.RitemId), "-- Select --", new {  @class = "rm largeinputwidth" })
+            </td>
+
+            <td class="selectwidth">
+                @Html.TextBoxFor(a => a.RMRemark, new { @class = "remark inputwidth", @autocomplete = "off" })
+            </td>
+            <td class="ratewidth">
+                @Html.TextBoxFor(x => x.RequestQty, new { @required = "true", @class = "ratewidth reqqty rightalign" })
+            </td>
+            <td class="ratewidth">
+                @Html.TextBoxFor(a => a.Unit, new { @readonly = "true", @style = "width:100px", @disabled = "true", @class = "ratewidth unit" })
+            </td>
+            <td class="ratewidth">
+                @Html.HiddenFor(a => a.RitemId, new { @class = "rmid" })
+                <input type="button" value="Add" style="width:80px" class="add btn btn-success" />
+            </td>
+        </tr>
+    </table>
+
+    <div id="orderItems">
+        <table class="table table-responsive" id="orderdetailsItems">
+            <thead>
+                <tr>
+                    <td class="selectwidth tableheading">Raw Material</td>
+                    <td class="selectwidth tableheading">RM Remark</td>
+                    <td class="ratewidth tableheading">Req. Qty</td>
+                    <td class="ratewidth tableheading">Unit</td>
+                    <td class="ratewidth">&nbsp;</td>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr class="mycontainer">
+                    <td class="selectwidth">
+                        @Html.DropDownListFor(a => a.RitemId, new SelectList(Model.RMList, "Value", "Text", Model.RitemId), "-- Select --", new { Id = "cbo_rm", @required = "true", @class = "rm largeinputwidth selectpicker show-tick" })
+                    </td>
+                    <td class="selectwidth">
+                        @Html.TextBoxFor(a => a.RMRemark, new { @autocomplete = "off", @class = "remark inputwidth" })
+                    </td>
+                    <td class="ratewidth">
+                        @Html.TextBoxFor(x => x.RequestQty, new { @required = "true", @class = "ratewidth reqqty rightalign" })
+                    </td>
+                    <td class="ratewidth">
+                        @Html.TextBoxFor(a => a.Unit, new { @readonly = "true", @style = "width:100px", @disabled = "true", @class = "ratewidth unit" })
+                    </td>
+                    <td class="ratewidth">
+                        @Html.HiddenFor(a => a.RitemId, new { @class = "rmid", })
+                        <input type="button" value="Add" style="width:80px" class="add btn btn-success" />
+                    </td>
+                </tr>
+
+                @if (Model.StockTransferReqChildModel != null)
+                {
+                @for (int i = 0; i < Model.StockTransferReqChildModel.Count; i++)
+                {
+                <tr class="mycontainer">
+                    <td class="selectwidth">@Html.DropDownListFor(a => a.StockTransferReqChildModel[i].RitemId, new SelectList(Model.RMList, "Value", "Text", Model.StockTransferReqChildModel[i].RitemId), "-- RM --", new { @class = "rm largeinputwidth selectpicker show-tick" })</td>
+                    <td class="selectwidth">@Html.TextBoxFor(m => m.StockTransferReqChildModel[i].RitemRemark, new { @required = "true", @class = "remark" })</td>
+                    <td class="selectwidth">@Html.TextBoxFor(m => m.StockTransferReqChildModel[i].RequestQty, "{0:0.00}", new { @class = "reqqty ratewidth rightalign" })</td>
+                    <td class="ratewidth">@Html.TextBoxFor(m => m.StockTransferReqChildModel[i].Unit, new { @class = "ratewidth unit", @disabled = "true" })</td>
+                    <td class="ratewidth">
+                        @Html.HiddenFor(m => m.StockTransferReqChildModel[i].RitemId, new { @class = "rmid" })
+                        <input type="button" value="Remove" style="width:80px" class="btn removerow btn-danger" />
+                    </td>
+                </tr>
+                }
+                }
+            </tbody>
+        </table>
+    </div>
+
+
+</div>
+
+<div class="container">
+    <input id="submit" type="button" value="Request RM" class="button" />
+</div>
+
+<div id="dialog-confirm" title="Remove Confirmation" style="display:none;">
+    <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;"></span>This Row will be Remove. Are you sure?</p>
+</div>

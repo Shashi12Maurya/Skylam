@@ -1,0 +1,76 @@
+﻿--CREATE TABLE TblUserIPSettings (
+--    TblUserIPSettingsId INT PRIMARY KEY IDENTITY(1,1),
+--    UserId INT UNIQUE NOT NULL,
+--    RequireIPValidation int NOT NULL DEFAULT 0,
+--    EntryBy int not null,
+--    EntryDate DATETIME DEFAULT GETDATE()
+--);
+
+--insert into TblUserIPSettings (UserId,RequireIPValidation,EntryBy,EntryDate)
+--select userid,1,1,GETDATE()  from UserDetails 
+
+--select * from TblUserIPSettings
+
++++++++++++
+USE [SKYDECOR]
+GO
+
+/****** Object:  View [dbo].[ViewUserIPSettings]    Script Date: 25-03-2025 11:49:39 ******/
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE VIEW [dbo].[ViewUserIPSettings]
+AS
+SELECT dbo.UserDetails.UserId, dbo.UserDetails.UserName, dbo.UserDetails.LoginName, dbo.UserType.UserTypeId, dbo.UserType.UserTypeName, dbo.UserDetails.IsActive, ISNULL(dbo.TblUserIPSettings.TblUserIPSettingsId, 0) 
+                  AS TblUserIPSettingsId, ISNULL(dbo.TblUserIPSettings.RequireIPValidation, 0) AS RequireIPValidation
+FROM     dbo.UserDetails INNER JOIN
+                  dbo.UserType ON dbo.UserDetails.UserTypeId = dbo.UserType.UserTypeId LEFT OUTER JOIN
+                  dbo.TblUserIPSettings ON dbo.UserDetails.UserId = dbo.TblUserIPSettings.UserId
+GO
+
+
+
+++++++++++++++
+modelBuilder.Entity<TblUserIPSettings>(entity =>
+            {
+                entity.HasKey(e => e.TblUserIPSettingsId);
+            });
+            modelBuilder.Entity<ViewUserIPSettings>(entity =>
+            {
+                entity.HasKey(e => e.UserId);
+            });
+                    public virtual DbSet<TblUserIPSettings> TblUserIPSettings { get; set; }
+        public virtual DbSet<ViewUserIPSettings> ViewUserIPSettings { get; set; }
+
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+//return RequireIPValidation after login to store in session and check when required
+
+                int RequireIPValidation = _context.TblUserIPSettings
+                    .Where(u => u.UserId == oUserDetails.UserId)
+                    .Select(u => (int?)u.RequireIPValidation) // Convert to nullable int
+                    .FirstOrDefault() ?? 0; // Default to 0 if null
+
+                return Ok(new { statuscode = 200, message = "Success", auth, oUserDetails, oViewUserDetails , RequireIPValidation });
+++++++
+//store after login in session
+HttpContext.Session.SetInt32("RequireIPValidation", _oLoginModel.RequireIPValidation);
+// add in login model 
+public int RequireIPValidation { get; set; }
+++++++++++++++++++++++++++++
+//in startup.cs
+//add middleware 
+app.UseMiddleware<IpRestrictionMiddleware>();
+//register ervice
+services.AddScoped<IUserIPSetingContract, UserIPSetting>();
+//add for area view
+  options.AreaViewLocationFormats.Add("/UserIPSetting/{2}/Views/{1}/{0}.cshtml");
++++++++
+//admin menu
+  <li><a asp-area="UserIPSetting" asp-controller="UserIPSetting" asp-action="UserIPSetting" class="gn-icon gn-icon-dropdown">User IP</a></li>
+  ++++++++++++++
+  //add in appsetting.json
+  "AllowedIPs": ["::1", "192.168.1.100", "192.168.1.101" ]
+  +++++++++++++++

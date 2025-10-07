@@ -1,0 +1,17 @@
+﻿
+using System;
+
+namespace ERP.Domain.Entities
+{
+    public class TaxExcelModel
+    {
+        public int TaxId { get; set; }
+        public string TaxName { get; set; }
+        public double TaxPer { get; set; }
+        public string TaxFullName { get; set; }
+        public DateTime EntryDate { get; set; }
+        public string SessionYear { get; set; }
+        public int UserId { get; set; }
+    }
+
+}

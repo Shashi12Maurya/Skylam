@@ -1,0 +1,82 @@
+﻿@using ERP.Domain.Entities;
+@using ERP.Web.Areas.ProductGRN.Models;
+@using Microsoft.AspNetCore.Http;
+@model ERP.Web.Areas.ProductGRN.Models.ProductGRNModel
+
+@{
+    int rowNumber = 1;
+    string ReportServiceUrl = @Context.Session.GetString("crurl");
+}
+<style>
+    .redrow {
+        background-color: #ebd2d2; /* Light red */
+    }
+
+    .greenrow {
+        background-color: #d2ebd3; /* Light green, adjust as needed */
+    }
+</style>
+<span class="td-nowrap">Batch No.:</span>
+<b class="td-nowrap">@Model.ViewProductOpStockDetails.FirstOrDefault().BatchNo</b>
+    &nbsp;
+<span class="td-nowrap">Name :</span>
+<b class="td-nowrap"> @Model.ViewProductOpStockDetails.FirstOrDefault().Name</b> &nbsp;
+
+<span class="td-nowrap">Rack No.</span>
+<b class="td-nowrap">@Model.ViewProductOpStockDetails.FirstOrDefault().RackNo</b>
+
+<table id="WTDataTable" class="table table-bordered dt-responsive" width="100%" cellspacing="0">
+    <thead>
+        <tr class="">
+            <th>S No.</th>
+@*             <th>Del.</th>
+            <th>Print</th> *@
+            <th class="td-nowrap">Grade</th>
+            <th class="td-nowrap">QR Code</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model != null)
+        {
+            @foreach (var onerow in @Model.ViewProductOpStockDetails)
+            {
+                var qrprint = @ReportServiceUrl + "ProductBarcode/ProductBarcode/QRCodePrint?id=" + onerow.ProductOpStockId;
+                if(onerow.QRDispatchStatus == 1)
+                {
+                    <tr class="redrow">
+                        <td class="td-nowrap">@(@rowNumber++)</td>
+                       @*  <td> <a href='#' title="Delete QR Code"> <img src=@Url.Content("~/images/delete.png") onclick=showJqueryDialog(@onerow.ProductOpStockId);></a></td>
+                        <td class=""><a href="@qrprint" target="_blank" title="Print QR Code"><img src='@Url.Content("~/images/print.png")'></a></td> *@
+                        <td class="td-nowrap">@onerow.GradeCode</td>
+                        <td class="td-nowrap">@onerow.QRCode</td>
+                        @* <td><input type="checkbox" class="chk" tittle="Select for move rack"></td> *@
+                        <td>Dispatched</td>
+                        <td class="productopstockid hidden">@onerow.ProductOpStockId</td>
+                        <td class="hidden">@onerow.QRDispatchStatus</td>
+                    </tr>
+                }
+                else
+                {
+                    <tr class="greenrow">
+                        <td class="td-nowrap">@(@rowNumber++)</td>
+                        @* <td> <a href='#' title="Delete QR Code"> <img src=@Url.Content("~/images/delete.png") onclick=showJqueryDialog(@onerow.ProductOpStockId);></a></td>
+                        <td class=""><a href="@qrprint" target="_blank" title="Print QR Code"><img src='@Url.Content("~/images/print.png")'></a></td> *@
+                        <td class="td-nowrap">@onerow.GradeCode</td>
+                        <td class="td-nowrap">@onerow.QRCode</td>
+
+                        <td class="productopstockid hidden">@onerow.ProductOpStockId</td>
+                        <td class="hidden">@onerow.QRDispatchStatus</td>
+                    </tr>
+                }
+
+            }
+        }
+        else
+        {
+            <tr><td colspan="10">Data Not Found</td> </tr>
+        }
+    </tbody>
+</table>
+
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>

@@ -1,0 +1,28 @@
+﻿@using ERP.Domain.Entities;
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "List Card";
+}
+<p>
+    <strong> Card List  &nbsp;&nbsp;&nbsp;&nbsp;  </strong> @Html.ActionLink("Create New Card", "CreateCard", "Card")
+</p> 
+
+<div id="WTList"> </div>
+
+@section Scripts {
+    <script type="text/javascript">
+
+        $(document).ready(function () {
+            var url = '@Url.Action("CardList_Partial")';
+            $('#WTList').load(url, function () {
+                $("#WTDataTable").DataTable({
+
+                });
+            });
+        });
+
+    </script>
+}
+<link href="~/datatables/css/dataTables.bootstrap4.min.css" rel="stylesheet" />
+<script src="~/datatables/js/jquery.dataTables.min.js"></script>
+<script src="~/datatables/js/dataTables.bootstrap4.min.js"></script>

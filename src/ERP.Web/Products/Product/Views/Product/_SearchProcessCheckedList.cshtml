@@ -1,0 +1,13 @@
+﻿@model ERP.Web.Areas.Product.Models.ProductModel
+<div class="form">
+    @for (int i = 0; i < Model.ProductProcessModel.Count; i++)
+        {
+            <div class="chkboxprocess">
+                @Html.CheckBoxFor(m => m.ProductProcessModel[i].Selected, new { @class = "suppliercheckbox", id = "chk_process" })
+                @Html.HiddenFor(m => m.ProductProcessModel[i].ProcessID, new { @class = "processid" })
+                @Html.LabelFor(m => m.ProductProcessModel[i].ProcessName, Model.ProductProcessModel[i].ProcessName)
+                <br />
+            </div>
+        }
+</div>
+

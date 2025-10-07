@@ -1,0 +1,95 @@
+﻿@using ERP.Domain.Entities;
+@model IEnumerable<ViewEmailSettings>
+<table id="WTDataTable" class="table table-striped table-bordered dt-responsive nowrap" width="100%" cellspacing="0">
+    <thead>
+        <tr>
+            <th class="hidden">EmailSettingsID</th>
+            <th class="edit_del_width">Edit</th>
+            <th>Email Type</th>
+            <th>Email Address</th>
+            <th>Subject</th>
+            <th>Email Header</th>
+            <th>Email Footer</th>
+            <th>Email To</th>
+            <th>Email CC</th>
+            <th>Email BCC</th>
+            <th class="edit_del_width">Delete</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (ViewEmailSettings onerow in Model)
+        {
+            <tr>
+                <td class="hidden"> @onerow.EmailSettingsID</td>
+                <td> <a href=@Url.Action("EditEmails", "Emails", new { id = onerow.EmailSettingsID }) target="_blank"> <img src=@Url.Content("~/images/edit.png")></a></td>
+                <td> @onerow.EmailTypeName</td>
+                <td> @onerow.EmailAddress</td>
+                <td> @onerow.EmailSubject</td>
+                <td> @onerow.EmailHeader</td>
+                <td> @onerow.EmailFooter</td>
+                <td> @onerow.EmailTO</td>
+                <td> @onerow.CC</td>
+                <td> @onerow.BCC</td>
+                <td> <a href='#'> <img src=@Url.Content("~/images/delete.png") onclick=showJqueryDialog(@onerow.EmailSettingsID);></a></td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<!--jQuery Modal Div-->
+<div id="dialog-confirm" title="Delete Confirmation" style="display:none;">
+    <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;  "></span>This items will be permanently deleted and cannot be recovered. Are you sure?</p>
+</div>
+
+<div id="dataConfirmModal" class="modal" role="dialog" aria-labelledby="dataConfirmLabel" aria-hidden="true">
+    <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+        <h3 id="dataConfirmLabel">Please Confirm</h3>
+    </div><div class="modal-body"></div><div class="modal-footer"><button class="btn" data-dismiss="modal" aria-hidden="true">Cancel</button><a class="btn btn-primary" id="dataConfirmOK">OK</a></div>
+</div>
+
+<!-- These methods are invoked at different stages of the AJAX call-->
+
+<script type="text/javascript">
+    function showJqueryDialog(id) {
+        $("#dialog-confirm").dialog({
+            resizable: false,
+            height: "auto",
+            width: 400,
+            modal: true,
+            buttons: {
+                "Yes": function () {
+
+                    $.ajax({
+                        cache: false,
+                        url: '@Url.Action("DeleteEmail")',
+                        type: "GET",
+                        data: { emid: id },
+                        dataType: 'JSON',
+                        success: function (data) {
+                        },
+                    });
+
+                    $(this).dialog("close");
+                    //ShowSuccess("Delete Sucessfully.");
+                    window.location.href = "../../Emails/Emails/EmailsList";
+                    @*window.location.href = @Url.Action("EmailsList", "Emails");*@
+                },
+                Cancel: function () {
+                    $(this).dialog("close");
+                }
+            }
+        });
+    }
+
+    function showJavascriptDelete() {
+        var deleteUser = window.confirm('Are you sure you want to delete?');
+        if (deleteUser) {
+            //Logic to delete the item
+            alert('deleted');
+        }
+        else {
+            return false;
+        }
+    }
+</script>

@@ -1,0 +1,202 @@
+﻿@model ERP.Web.Areas.PackingWeight.Models.PackingWeightModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Packing Weight";
+}
+
+
+<script src="~/js/1.7.1/jquery.min.js"></script>
+<script src="~/js/1.9.1/jquery-ui.min.js"></script>
+
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+
+@section Scripts {
+    <script type="text/javascript">
+
+        $(document).on('keydown', '#cbo_packingno', function (e) { -1 !== $.inArray(e.keyCode, [46, 8, 9, 27, 13, 110, 190]) || (/65|67|86|88/.test(e.keyCode) && (e.ctrlKey === true || e.metaKey === true)) && (!0 === e.ctrlKey || !0 === e.metaKey) || 35 <= e.keyCode && 40 >= e.keyCode || (e.shiftKey || 48 > e.keyCode || 57 < e.keyCode) && (96 > e.keyCode || 105 < e.keyCode) && e.preventDefault() });
+
+        $(function () {
+            $("#cbo_packingno").change(function () {
+                var packingid = $("#cbo_packingno :selected").val();
+                //alert(packingid);
+                var data = {
+                    packingid: packingid,
+                };
+                var url = '@Url.Action("PackingDetailofCartons", "PackingWeight")';
+                $('#packingdetails').load(url, data, function () {
+                    $('.grosswt').blur();
+                });
+                //   $('#EditMode').val(false);
+
+        @*$.ajax({
+                cache: false,
+                url: '@Url.Action("IsPackingWeightExist")',
+                type: "GET",
+                data: { packingid: packingid },
+                dataType: 'JSON',
+                success: function (data) {
+                //var re = JSON.stringify(data);
+                //alert(re);
+
+                if (data == 0) {
+                @*var argument = "?packingid=" + packingid;
+                //alert(argument);
+                var url = '@Url.Action("PackingDetailofCartons", "PackingWeight")' + argument;
+                $('#packingdetails').load(url);*@
+        @*var data = {
+                packingid: packingid,
+                };
+                var url = '@Url.Action("PackingDetailofCartons", "PackingWeight")';
+                $('#packingdetails').load(url, data, function () { });
+                $('#EditMode').val(false);*@
+                    //alert("Create");
+
+                    // }
+                    // else {
+                    //var packid = $('#PackingID').val();
+                    //alert(packid);
+        @*var argument = "?packingid=" + packid;
+                //alert(argument);
+                var url = '@Url.Action("EditPackingDetailofCartons", "PackingWeight")' + argument;
+                $('#packingdetails').load(url);*@
+
+        @*//alert("Edit");
+                var data = {
+                packingid: packingid,
+                };
+                var url = '@Url.Action("EditPackingDetailofCartons", "PackingWeight")';
+                $('#packingdetails').load(url, data, function () { });
+                $('#EditMode').val(true);*@
+                                                //  }
+
+                                                // },
+                                                // });
+
+                                            });
+        });
+
+    </script>
+}
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $('.selectpicker').selectpicker({
+                liveSearch: true,
+                showSubtext: true
+            });
+        });
+    </script>
+    <style>
+        .outputRemove {
+        }
+    </style>
+
+    <script type="text/javascript">
+
+        $(document).on('blur', '.grosswt', function () {
+            //alert("1");
+            if ($(this).val().length === 0) {
+                $(this).val('0.00');
+                $(this).parents('tr').find('.netwt').val('0.00');
+            }
+            else {
+                var cartonwt = 0;
+                var grosswt = 0;
+                var netwt = 0;
+
+                cartonwt = parseFloat($(this).parents('tr').find('.cartonwt').val());
+                //alert(cartonwt);
+                grosswt = parseFloat($(this).parents('tr').find('.grosswt').val());
+                //alert(grosswt);
+
+                netwt = grosswt - cartonwt;
+
+                $(this).parents('tr').find('.netwt').val(netwt.toFixed(2));
+            }
+        });
+        $(document).ready(function () {
+            $('#copy').hide();
+            $('#checkbox1').click(function () {
+                if ($(this).is(':checked')) {
+                    $('#copy').show();
+                } else {
+                    $('#copy').hide();
+                    $('.grosswt').each(function () {
+                        $(this).val("0.00");
+                        $(this).parents('tr').find('.netwt').val('0.00');
+                    });
+
+                }
+            });
+        });
+
+
+        $(document).on('blur', '.grosswtforall', function () {
+            //alert("1");
+            if ($(this).val().length === 0) {
+                $(this).val('0.00');
+            }
+            else {
+                var grosswt = parseFloat($(this).val());
+                $('.grosswt').each(function () {
+                    $(this).val(grosswt.toFixed(2));
+                    $('.grosswt').blur();
+                });
+
+            }
+        });
+    </script>
+
+    <div class="clear"></div>
+    <div class="containerheight">
+        @*class="container"*@
+        <div class="row clearleft-custom flow-offset-1">
+
+            <div class="col-xs-12 col-sm-6 col-lg-4">
+                <div class="thumbnail thumbnail-mod-1">
+                    <div class="form">
+
+                        <p class="contact">
+                            @Html.LabelFor(a => a.PackingID)
+                            @Html.HiddenFor(a => a.EditMode)
+                            @Html.HiddenFor(a => a.PackingID)
+                        </p>
+                        @Html.DropDownListFor(a => a.PackingID, new SelectList(Model.PackingNoList, "Value", "Text", Model.PackingID), "-- Select --", new { id = "cbo_packingno", @required = "true", @class = "selectpicker show-tick " })
+                    </div>
+                </div>
+
+            </div>
+            <div class="col-xs-12 col-sm-6 col-lg-4">
+                <div class="thumbnail thumbnail-mod-1">
+                    <div class="form">
+
+                        <B style="width:80px;">Assign GrossWt For All?</B>
+
+
+                        <input type="CheckBox" class="suppliercheckbox" id="checkbox1" />
+
+                        <div id="copy">
+                            <div class="form">
+                                <p class="contact">
+                                    @Html.Label("GrossWt For All")
+                                </p>
+                                <input type="text" value="0.00" class="rightalign  grosswtforall" />
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div id="packingdetails"></div>  @*style="height:250px; overflow:auto"*@
+
+    @*<div>
+        <input id="submit" type="button" value="Save PackingWeight" class="button" />
+    </div>*@
+
+    @*<div id="dialog-confirm" title="Remove Confirmation" style="display:none;">
+        <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;"></span>This Row will be Remove. Are you sure?</p>
+    </div>*@

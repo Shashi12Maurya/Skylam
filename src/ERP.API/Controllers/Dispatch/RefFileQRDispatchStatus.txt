@@ -1,0 +1,20 @@
+//0 for not dispatch , 1 for Dispatched ,2 for Issue to folder and 3 for Scrap
+ProductOpStockController:
+UpdateQRStatus 
+************************
+DispatchController:
+PostDispatch
+DeleteDispatchedProduct
+DeleteQR
+DeleteDispatch
+***************************
+Sheets Return:
+PostSheetsReturn
+DeleteQR(Action Name in SheetsReturn Controller) => SourceFrom(DeleteQRInReturn)
+DeleteReturnQR(Action Name in SheetsReturn Controller)
+DeleteAllReturnSheets
+DeleteDispatchedProduct(Action Name in SheetsReturn Controller) => SourceFrom(DeleteDispatchedProductInReturn)
+*****************************
+ProductIssueToSampleController:
+Post(Action Name in ProductIssueToSample Controller) => SourceFrom(PostInTblProductIssuetToSample)
+*******************************

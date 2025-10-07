@@ -1,0 +1,44 @@
+﻿@using Microsoft.AspNetCore.Http;
+@model IEnumerable<ERP.Domain.Entities.ViewShowRMSizeCosting>
+@{
+    int rowNumber = 1;
+    string ReportServiceUrl = @Context.Session.GetString("crurl");
+}
+<table id="WTDataTable" class="table table-striped table-bordered dt-responsive nowrap" width="100%" cellspacing="0">
+    <thead>
+        <tr>
+            <th>S.No.</th>
+            <th><input type='checkbox' class='selectall'></th>
+            <th>Category</th>
+            <th>SubCategory</th>
+            <th>Product Name</th>
+            <th>Product Code</th>
+            <th>Product Size</th>
+            <th>Photo</th>
+            <th>Print</th>
+            <th class="hidden">&nbsp;</th>
+            <th class="hidden">&nbsp;</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var onerow in Model)
+        {
+            var lnk = @ReportServiceUrl + "Costing/Costing/MatPrint/?id=" + onerow.CostingID;
+            <tr>
+                <td>@(rowNumber++)</td>
+                <td><input type='checkbox' class='chk'></td>
+                <td> @onerow.ProductCategoryName</td>
+                <td> @onerow.ProductSubCategoryName</td>
+                <td> @onerow.Name</td>
+                <td> @onerow.Code</td>
+                <td> @onerow.ProductSizeName</td>
+                <td> <a href="@Url.Content("~/" + onerow.PhotoPath)" target='_blank'><img src="@Url.Content("~/" + onerow.PhotoPath)" width='20' height='20'></a></td>
+                <td class="edit_del_width"><a href="@lnk" target="_blank"> <img src="@Url.Content("~/images/print.png") " title='Specification Sheet Print'></a></td>
+               @* <td><a href="@Url.Action("MatPrint", "Costing", new { id = onerow.CostingID, @area = "Costing" })" target=_blank> <img src="@Url.Content("~/images/print.png")" data-toggle='tooltip' data-placement='bottom' title='Specification Sheet Print'></a></td>*@
+                <td class="hidden fitemid"> @onerow.FitemId</td>
+                <td class="hidden costingid"> @onerow.CostingID</td>
+                <td class="hidden sizeid"> @onerow.SizeId</td>
+            </tr>
+        }
+    </tbody>
+</table>

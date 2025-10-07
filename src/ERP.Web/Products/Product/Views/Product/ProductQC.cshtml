@@ -1,0 +1,202 @@
+﻿@model ERP.Web.Areas.Product.Models.ProductQCModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Product QC";
+}
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+
+
+@section Scripts {
+    <script type="text/javascript">
+        $(function () {
+            $("#FItemId").change(function () {
+                var FitemId = $("#FItemId :selected").val();
+                //alert(FitemId);
+                var data = {
+                    FitemId: FitemId,
+                };
+                var url = '@Url.Action("SearchProductQCChekedList", "Product")';
+                $('#SearchQCChekedList').load(url, data, function () { });
+
+            });
+        });
+
+
+        $(function () {
+            $('#Submit').click(function () {
+
+                var isAllValid = true;
+                var list = [];
+
+                $('#SearchQCChekedList .chkboxmenu').each(function () {
+                    var row = $(this);
+                    if ($("#chk_qcpoint", this).prop('checked')) {
+
+
+                        //var qcpoint = $('.qcpointid', row).val();
+                        //var standaardvalue = $('.standaardvalue', row).val();
+                        status = 1;
+
+
+                        var child = {
+                            QCPointID: parseInt($('.qcpointid', row).val()),
+                            StandardValue:$('.standaardvalue', row).val(),
+                            FItemId: parseInt($("#FItemId :selected").val()),
+                        }
+                        list.push(child);
+                        var re = JSON.stringify(child);
+                        console.log(re);
+                        //alert(re);
+                    }
+                });
+
+
+                if (isAllValid) {
+                    var masterdata = {
+                        ProductQCModel: list,
+                        ProductModel: list,
+                    }
+                    //alert(masterdata);
+                    //var re = JSON.stringify(masterdata);
+                    //alert(re);
+
+                    $(this).val('Please wait...');
+                    $.ajax({
+                        type: 'POST',
+                        url: '@Url.Action("SaveProductQC")',
+                        data: JSON.stringify(masterdata),
+                        contentType: 'application/json',
+                        success: function (data) {
+                            if (data) {
+                                alert(data);
+                                var FItemId = $("#FItemId :selected").val();
+                                var url = '@Url.Action("SearchProductQCChekedList", "Product")';
+                                $('#SearchQCChekedList').load(url, { FItemId: FItemId }, function () { });
+                            }
+                            else {
+                                alert('Error');
+                                $('#Submit').val('Save QC');
+                            }
+
+                            $('#Submit').val('Save QC');
+                        },
+                        error: function (error) {
+                            //console.log(error);
+                            alert('Error');
+                            $('#Submit').val('Save QC');
+                        }
+
+                    });
+                }
+            });
+        });
+
+        $(function () {
+            $('#Submit2').click(function () {
+                var FItemId = $("#FItemId :selected").val();
+                if (FItemId == 0) {
+                    alert("Please select the Product");
+                    return;
+                }
+                var isAllValid = true;
+                //var qcpointid = {};
+                //var t = 0;
+                //var status = 0;
+                var list = [];
+
+                $('#SearchQCChekedList .chkboxmenu').each(function () {
+                    var row = $(this);
+                    if ($("#chk_qcpoint", this).prop('checked')) {
+
+                        //var qcpoint = $('.qcpointid', row).val();
+                        //var standaardvalue = $('.standaardvalue', row).val();
+                        status = 1;
+
+                        var child = {
+                            QCPointID: parseInt($('.qcpointid', row).val()),
+                            StandardValue: $('.standaardvalue', row).val(),
+                            FItemId: parseInt($("#FItemId :selected").val()),
+                        }
+                        list.push(child);
+                        //var re = JSON.stringify(child);
+                        //alert(re);
+                    }
+                });
+
+                if (isAllValid) {
+                    var masterdata = {
+                        ProductQCModel: list,
+                        ProductModel: list,
+                    }
+                    //alert(masterdata);
+                    //var re = JSON.stringify(masterdata);
+                    //alert(re);
+
+                    $(this).val('Please wait...');
+                    $.ajax({
+                        type: 'POST',
+                        url: '@Url.Action("RemoveProductQC")',
+                        data: JSON.stringify(masterdata),
+                        contentType: 'application/json',
+                        success: function (data) {
+                            if (data) {
+                                alert(data);
+                                var FItemId = $("#FItemId :selected").val();
+                                var url = '@Url.Action("SearchProductQCChekedList", "Product")';
+                                $('#SearchQCChekedList').load(url, { FItemId: FItemId }, function () { });
+
+                            }
+                            else {
+                                alert('Error');
+                                $('#Submit2').val('Remove QC');
+                            }
+
+                            $('#Submit2').val('Remove QC');
+                        },
+                        error: function (error) {
+                            //console.log(error);
+                            alert('Error');
+                            $('#Submit2').val('Remove QC');
+                        }
+
+                    });
+                }
+            });
+        });
+    </script>
+}
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+    });
+</script>
+<div class="clear"></div>
+<div class="container">
+    <div class="row clearleft-custom flow-offset-1">
+        <div class="col-xs-12 col-sm-6 col-lg-4">
+            <div class="thumbnail thumbnail-mod-1 bordernone">
+                <h3>Products QC</h3>
+                <div class="form">
+
+                    <p class="contact">
+                        @Html.LabelFor(a => a.FItemId)
+                    </p>
+                    @Html.DropDownListFor(a => a.FItemId, new SelectList(Model.ProductCodeList, "Value", "Text", Model.FItemId), "-- Select --", new { id = "FItemId", @class = "selectpicker show-tick ", @required = "true" })
+                    
+                   
+                     <input id="Submit" type="button" value="Save QC" class="button" />
+                    <input id="Submit2" type="button" value="Remove QC" class="button" />
+
+                </div>
+                <br />
+            </div>
+        </div>
+       
+
+    </div>
+</div>
+    <div id="SearchQCChekedList" style="min-height:400px; overflow:auto; border:groove;" ></div>

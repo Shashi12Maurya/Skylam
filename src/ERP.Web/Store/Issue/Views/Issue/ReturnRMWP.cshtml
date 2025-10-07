@@ -1,0 +1,293 @@
+﻿@model ERP.Web.Areas.Issue.Models.IssueModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Return RM";
+}
+
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+
+
+@section Scripts {
+    <script type="text/javascript">
+        $(function () {
+            $('#ReturnQty').on('keydown', function (e) { -1 !== $.inArray(e.keyCode, [46, 8, 9, 27, 13, 110, 190]) || (/65|67|86|88/.test(e.keyCode) && (e.ctrlKey === true || e.metaKey === true)) && (!0 === e.ctrlKey || !0 === e.metaKey) || 35 <= e.keyCode && 40 >= e.keyCode || (e.shiftKey || 48 > e.keyCode || 57 < e.keyCode) && (96 > e.keyCode || 105 < e.keyCode) && e.preventDefault() });
+        })
+
+        $(function () {
+            $("#cbo_planno").change(function () {
+                var planid = $("#cbo_planno :selected").val();
+                //alert(planid);
+                $.ajax({
+                    cache: false,
+                    url: '@Url.Action("GetViewWorkPlan")',
+                    type: "GET",
+                    data: { planid: planid },
+                    dataType: 'JSON',
+                    success: function (data) {
+                        console.log(data);
+                        $("#ContractorName").val(data.contractorName);
+                        $('select[name=BranchId]').val(data.branchId);
+                        $('#cbo_branchid').selectpicker('refresh')
+                    },
+                });
+                $('#WTDataTable').html('');
+                var url = '@Url.Action("ReturnRMDetails", "Issue")';
+                $('#WTDataTable').load(url, { planid: planid });
+            });
+        });
+    </script>
+}
+
+<script type="text/javascript">
+    $(function () {
+        $(document).on('click', '.return', function () {
+            //alert("issue");
+            $(this).parents('tr').css("background", "yellow");
+            var rm = $(this).parents('tr').find('.rm').text();
+            var cunit = $(this).parents('tr').find('.cunit').text();
+            var issueqty = parseFloat($(this).parents('tr').find('.issueqty').text());
+            var ritemid = parseInt($(this).parents('tr').find(".ritemid").text());
+
+            $('#RawMaterial').val(rm);
+            $('#CostUnitSName').val(cunit);
+            $('#txt_issueqty').text("Return Qty [" + cunit + "]");
+            $('#RitemId').val(ritemid);
+            $('#IssueQty').val(issueqty);
+
+            $.ajax({
+                cache: false,
+                url: '@Url.Action("GetSupplierListFromRM")',
+                type: "GET",
+                data: { rmid: ritemid },
+                dataType: 'JSON',
+                success: function (data) {
+                    var data = JSON.parse(data);
+                    var items = [];
+                    items.push("<option value=''>" + "-- Select --" + "</option>");
+                    for (var i = 0; i < data.length; i++) {
+                        items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                    }
+                    $("#cbo_supplier").html(items.join(' '));
+                },
+            });
+            $('#cbo_rackno').val('0');
+        });
+    });
+
+    $(function () {
+        $("#cbo_supplier").change(function () {
+            var supplierid = $("#cbo_supplier :selected").val();
+            var ritemid = $('#RitemId').val();
+            //alert("supp:" + supplierid + ", ritemid:" + ritemid);
+            $.ajax({
+                cache: false,
+                url: '@Url.Action("GetRackNoList")',
+                type: "GET",
+                data: { ritemid: ritemid, supplierid: supplierid },
+                dataType: 'JSON',
+                success: function (data) {
+                    var data = JSON.parse(data);
+                    var items = [];
+                    items.push("<option value=''>" + "-- Select --" + "</option>");
+                    for (var i = 0; i < data.length; i++) {
+                        items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                    }
+                    $("#cbo_rackno").html(items.join(' '));
+                },
+            });
+        });
+    });
+
+    $(function () {
+        $("#cbo_rackno").change(function () {
+            //alert("hi");
+            var ritemid = $('#RitemId').val();
+            var supplierid = $("#cbo_supplier :selected").val();
+            var rackid = $('#cbo_rackno :selected').val();
+
+            $.ajax({
+                cache: false,
+                url: '@Url.Action("GetBatch_LotNoFromRM_Supp_Rack")',
+                type: "GET",
+                data: { ritemid: ritemid, suppid: supplierid, rackid: rackid },
+                dataType: 'JSON',
+                success: function (data) {
+                    var data = JSON.parse(data);
+                    var items = [];
+                    items.push("<option value=''>" + "-- Select --" + "</option>");
+                    for (var i = 0; i < data.length; i++) {
+                        items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                    }
+                    $("#cbo_lotno").html(items.join(' '));
+                },
+            });
+            $('#CurrentStock').val('0');
+        });
+    });
+
+    $(function () {
+        $("#cbo_lotno").change(function () {
+            var ritemid = $('#RitemId').val();
+            var supplierid = $('#cbo_supplier :selected').val();
+            var rackid = $('#cbo_rackno :selected').val();
+            var lotno = $('#cbo_lotno :selected').text();
+            var branchid = $("#cbo_branchid :selected").val();
+            $('#LotNo').val(lotno);
+
+            $.ajax({
+                cache: false,
+                url: '@Url.Action("GetRMRackStock")',
+                type: "GET",
+                data: { ritemid: ritemid, suppid: supplierid, rackid: rackid, branchid: branchid, lotno: lotno },
+                dataType: 'JSON',
+                success: function (data) {
+                    var stock = parseFloat(data);
+                    $("#CurrentStock").val(stock.toFixed(4));
+                },
+            });
+        });
+    });
+
+
+    $(function () {
+        $(document).on('click', '#add', function () {
+            //alert("in");
+            var PlanId = parseInt($("#cbo_planno :selected").val());
+            var RitemId = parseInt($('#RitemId').val());
+            var SupplierId = parseInt($('#cbo_supplier :selected').val());
+            var RackId = parseInt($('#cbo_rackno :selected').val());
+            var ReturnQty = parseFloat($('#ReturnQty').val());
+            var lotno = $('#cbo_lotno :selected').text();
+            //alert("lotno " + lotno);
+
+            var issueqty = parseFloat($('#IssueQty').val());
+            if (RitemId == 0) {
+                alert("Please select RM");
+                return;
+            }
+            if (SupplierId == "") {
+                alert("Please select the Supplier");
+                return;
+            }
+            if (RackId == "") {
+                alert("Please select the RackNo");
+                return;
+            }
+            if (ReturnQty > issueqty) {
+                alert("Return qty cannot be greater than issue.");
+                return;
+            }
+
+            if (ReturnQty == 0) {
+                alert("Return qty cannot be Zero.");
+                return;
+            }
+            var isAllValid = true;
+            if (isAllValid) {
+                var masterdata = {
+                    PlanId: PlanId,
+                    RitemId: RitemId,
+                    SupplierId: SupplierId,
+                    RackId: RackId,
+                    ReturnQty: ReturnQty,
+                    LotNo: lotno,
+                }
+                //alert(masterdata);
+                //var re = JSON.stringify(masterdata);
+                //console.log(re);
+
+                $(this).val('Please wait...');
+                $.ajax({
+                    type: 'POST',
+                    url: '@Url.Action("SaveReturnRMWP")',
+                    data: JSON.stringify(masterdata),
+                    contentType: 'application/json',
+                    success: function (data) {
+                        //alert(data);
+                        if (data == "Record Save") {
+                            alert('Successfully saved');
+
+                            $('#cbo_supplier').val('0');
+                            $('#cbo_rackno').val('0');
+                            $('#ReturnQty').val(0);
+                            $('#IssueQty').val(0)
+
+                            var planid = $("#cbo_planno :selected").val();
+                            $('#WTDataTable').html('');
+                            var url = '@Url.Action("ReturnRMDetails", "Issue")';
+                            $('#WTDataTable').load(url, { planid: planid });
+                        }
+                        else {
+                            alert('Something went wrong.');
+                        }
+                        $('#add').val('Return');
+                    },
+                    error: function (error) {
+                        console.log(error);
+                        $('#add').val('Error');
+                    }
+                });
+            }
+
+        });
+    });
+</script>
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+    });
+</script>
+<div class="container containerheight">
+    <div>
+        <strong> Return RM From WP </strong>
+        @Html.DropDownListFor(a => a.PlanId, new SelectList(Model.PlanNoList, "Value", "Text", Model.PlanId), "-- Select --", new { id = "cbo_planno", @required = "true", @class = "selectpicker show-tick " })
+        <strong> Branch</strong>
+        @Html.DropDownListFor(a => a.BranchId, new SelectList(Model.BranchList, "Value", "Text", Model.BranchId), "-- Select --", new { id = "cbo_branchid", @class = "selectpicker show-tick" ,  @disabled = "true"})
+    </div>
+    <div id="WTDataTable" style="min-height:100px"></div>
+    <div class="col-xs-12 col-sm-6 col-lg-4">
+        <div class="thumbnail thumbnail-mod-1">
+            <strong>Return RM Store On</strong>
+            <div class="form">
+                <p class="contact">
+                    @Html.LabelFor(a => a.SupplierId)
+                </p>
+                @Html.DropDownListFor(a => a.SupplierId, new SelectList(Model.SupplierList, "Value", "Text", Model.SupplierId), "-- Select --", new { id = "cbo_supplier", @required = "true"})
+
+                <p class="contact">
+                    @Html.LabelFor(a => a.RackId)
+                </p>
+                @Html.DropDownListFor(a => a.RackId, new SelectList(Model.RackList, "Value", "Text", Model.RackId), "-- Select --", new { id = "cbo_rackno", @required = "true", })
+                <p class="contact">
+                    @Html.LabelFor(a => a.LotId)
+                    @Html.HiddenFor(a => a.LotNo)
+                </p>
+                @Html.DropDownListFor(a => a.LotId, new SelectList(Model.LotNoList, "Value", "Text", Model.LotId), "-- Select --", new { id = "cbo_lotno", @required = "true", })
+                <p class="contact">
+                    @Html.LabelFor(a => a.CurrentStock)
+                </p>
+                @Html.TextBoxFor(x => x.CurrentStock, new { value = "0", @readonly = "true", @disabled = "true" })
+
+                <p class="contact">
+                    @Html.LabelFor(a => a.IssueQty)
+                </p>
+                @Html.TextBoxFor(x => x.IssueQty, new { @Disabled = "true", })
+
+                <p class="contact">
+                    @Html.LabelFor(a => a.ReturnQty, new { id = "txt_issueqty" })
+                </p>
+                @Html.TextBoxFor(x => x.ReturnQty)
+
+                <p class="contact">
+                    &nbsp;
+                </p>
+                <input id="add" type="button" value="Return" class="button" />
+                @Html.HiddenFor(x => x.RitemId, new { id = "RitemId" })
+            </div>
+        </div>
+    </div>
+</div>

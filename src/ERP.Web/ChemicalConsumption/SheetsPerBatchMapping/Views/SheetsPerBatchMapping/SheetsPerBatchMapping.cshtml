@@ -1,0 +1,192 @@
+﻿@model ERP.Web.ChemicalConsumption.SheetsPerBatchMapping.Models.SheetsPerBatchMappingModel
+@using Microsoft.AspNetCore.Http;
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Sheets Per Batch Mapping";
+    string ReportServiceUrl = @Context.Session.GetString("crurl");
+}
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+<link rel="stylesheet" type="text/css" href="~/css/jquery.multiselect.css" />
+<script src="~/css/jquery.multiselect.js" type="text/javascript"></script>
+<div id="loading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+    <p style="position: absolute; top: 30%; left: 45%; color: White;">
+        Loading, please wait...<img src="../../images/ajax-loading.gif" />
+    </p>
+</div>
+
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+<style>
+    .bootstrap-select:not([class*="col-"]):not([class*="form-control"]):not(.input-group-btn) {
+        width: 12%;
+    }
+
+    #txt_batchcapacity, #txt_noofsheets {
+        width: 12%;
+        padding: 8px 12px;
+        border: 1px solid #ced4da;
+        border-radius: 0.375rem;
+        font-size: 14px;
+        transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+        #txt_batchcapacity, #txt_noofsheets:focus {
+            border-color: #80bdff;
+            outline: 0;
+            box-shadow: 0 0 5px rgba(0, 123, 255, 0.5);
+        }
+
+</style>
+@section Scripts {
+    <script type="text/javascript">
+        $(document).on('keydown', '#txt_batchcapacity,#txt_noofsheets', function (e) { -1 !== $.inArray(e.keyCode, [46, 8, 9, 27, 13, 110, 190]) || (/65|67|86|88/.test(e.keyCode) && (e.ctrlKey === true || e.metaKey === true)) && (!0 === e.ctrlKey || !0 === e.metaKey) || 35 <= e.keyCode && 40 >= e.keyCode || (e.shiftKey || 48 > e.keyCode || 57 < e.keyCode) && (96 > e.keyCode || 105 < e.keyCode) && e.preventDefault() });
+
+        $(function () {
+            $('#submit').click(function () {
+                var compositionid = parseInt($("#cbo_composition :selected").val());
+                if (isNaN(compositionid) || compositionid <= 0) {
+                    alert("Please select Composition Type.");
+                    $('#cbo_composition').focus();
+                    return;
+                }
+
+                var gsmid = parseInt($("#cbo_gsm :selected").val());
+                if (isNaN(gsmid) || gsmid <= 0) {
+                    alert("Please select GSM.");
+                    $('#cbo_gsm').focus();
+                    return;
+                }
+
+                var noofsheets = $("#txt_noofsheets").val();
+                if (isNaN(noofsheets) || noofsheets <= 0) {
+                    alert("Please Enter No. Of Sheets.");
+                    $('#txt_noofsheets').val(0).focus();
+                    return;
+                }
+                var batchcapacity = $("#txt_batchcapacity").val();
+                if (isNaN(batchcapacity) || batchcapacity <= 0) {
+                    alert("Please Enter No. Of Sheets.");
+                    $('#txt_batchcapacity').val(0).focus();
+                    return;
+                }
+                var chemPerSheet = $('#txt_chemperSheet').val();
+
+                var data = {
+                    BatchMappingId: parseInt(0),
+                    CompositionTypeId: parseInt(compositionid),
+                    GSMId: parseInt(gsmid),
+                    NoOfSheets: parseInt(noofsheets),
+                    BatchCapacity: parseFloat(batchcapacity),
+                    ChemPerSheet: parseFloat(chemPerSheet),
+                    Remarks: "-"
+                };
+
+                console.log("AJAX call start: ");
+                console.log(data);
+                //return;
+                // Perform AJAX request
+                $.ajax({
+                    type: 'POST',
+                    url: '@Url.Action("Save")',
+                    data: JSON.stringify(data),
+                    contentType: 'application/json',
+                    success: function (response) {
+                        console.log(response);
+                        console.log(response);
+                        if (response.status == 409) {
+                            //alert(response.message);
+                            alert("Please select diffrent composition / GSM.");
+                        }
+                        else{
+                            $("#cbo_composition").prop("selectedIndex", 0);
+                            $("#cbo_gsm").prop("selectedIndex", 0);
+                            $("#cbo_composition").selectpicker('refresh');
+                            $("#cbo_gsm").selectpicker('refresh');
+                            $('#NoOfSheets').val(0);
+                            LoadMappingList();
+                        }                        
+                    },
+                    fail: function (jqXHR, textStatus, errorThrown) {
+                        console.error("AJAX call failed: ", textStatus);
+                        console.error("Error details: ", errorThrown);
+                        console.error("Response text: ", jqXHR.responseText);
+
+                        if (textStatus === 'timeout') {
+                            alert("The request timed out. Please try again.");
+                        } else if (textStatus === 'error') {
+                            alert("No response from server: " + (errorThrown || "Unknown error"));
+                        } else if (textStatus === 'abort') {
+                            alert("Request aborted.");
+                        } else if (textStatus === 'parsererror') {
+                            alert("Parsing Data failed.");
+                        } else {
+                            alert("Unexpected error: " + textStatus);
+                        }
+
+                        $("#loading").hide(); // Hide loading indicator
+                    }
+                });
+            });
+        });
+
+        function LoadMappingList() {
+            $('#list').html('');
+            var url = '@Url.Action("SheetsPerBatchMappingList_Partial", "SheetsPerBatchMapping")';
+            $('#list').load(url, function () {
+            });
+        }
+    </script>
+}
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+        LoadMappingList();
+    });
+</script>
+
+<b>Composition Type:&nbsp;&nbsp;</b>@Html.DropDownListFor(a => a.CompositionTypeId, new SelectList(Model.CompositionTypeList, "Value", "Text", Model.CompositionTypeId), "-- Select Composition Type --", new { @required = "true", id = "cbo_composition", @class = "selectpicker show-tick" })&nbsp;&nbsp;&nbsp;&nbsp;
+<b>GSM : &nbsp;</b>@Html.DropDownListFor(a => a.GSMId, new SelectList(Model.GSMList, "Value", "Text", Model.GSMId), "-- Select GSM --", new { @required = "true", id = "cbo_gsm", @class = "selectpicker show-tick" })&nbsp;&nbsp;&nbsp;&nbsp;
+<b>Batch Capacity : &nbsp;</b>
+@Html.TextBoxFor(a => a.BatchCapacity, new { @class = "form-control input-sm", style = "width:100px; display:inline-block;", @id = "txt_batchcapacity", @onchange = "calculateChemPerSheet()" })&nbsp;&nbsp;&nbsp;&nbsp;
+
+
+<b>No. Of Sheets : &nbsp;</b>@Html.TextBoxFor(a => a.NoOfSheets, new { @id = "txt_noofsheets" })&nbsp;&nbsp;&nbsp;&nbsp;
+
+<b>Chem/Sheets : &nbsp;</b>
+@Html.TextBoxFor(a => a.ChemPerSheet, new { @class = "form-control input-sm", style = "width:100px; display:inline-block;", @id = "txt_chemperSheet", @readonly = "readonly" })
+<input type="submit" value="+" class="btn btn-primary cnteralign" id="submit" style="width:5%; font-size:15px;font-family:Verdana" />
+
+<div id="list"></div>
+<link href="~/datatables/css/dataTables.bootstrap4.min.css" rel="stylesheet" />
+<script src="~/datatables/js/jquery.dataTables.min.js"></script>
+<script src="~/datatables/js/dataTables.bootstrap4.min.js"></script>
+<script src="~/js/table2excel.js" type="text/javascript"></script>
+
+<script>
+    function calculateChemPerSheet() {
+        var batchCapacity = parseFloat($('#txt_batchcapacity').val());
+        var noOfSheets = parseFloat($('#txt_noofsheets').val());
+
+        if (!isNaN(batchCapacity) && batchCapacity > 0 &&
+            !isNaN(noOfSheets) && noOfSheets > 0) {
+
+            var result = batchCapacity / noOfSheets;
+            $('#txt_chemperSheet').val(result.toFixed(3));
+        } else {
+            $('#txt_chemperSheet').val('');
+        }
+    }
+
+    $(document).ready(function () {
+        $('#txt_batchcapacity, #txt_noofsheets').on('input', function () {
+            calculateChemPerSheet();
+        });
+    });
+</script>
+

@@ -1,0 +1,29 @@
+# Build results
+bin/
+obj/
+out/
+
+# User-specific files
+*.user
+*.userosscache
+*.suo
+*.sln.docstates
+*.vscode/
+.vs/
+
+# Logs
+*.log
+*.tlog
+
+# NuGet
+*.nupkg
+*.snupkg
+*.nuspec
+packages/
+
+# Dependency directories
+node_modules/
+
+# Other files
+*.DS_Store
+Thumbs.db

@@ -1,0 +1,39 @@
+﻿@using ERP.Domain.Entities;
+@using Microsoft.AspNetCore.Http;
+@model IEnumerable<CH_ViewBatchComposition>
+
+@{
+    int rowNumber = 1;
+    string ReportServiceUrl = @Context.Session.GetString("crurl");
+}
+
+@if (Model != null && Model.Any())
+{
+    <table id="WTDataTable" class="table table-bordered nowrap" width="100%" cellspacing="0">
+        <thead>
+            <tr>
+                <th>SNo</th>
+                <th>RM</th>
+                <th>Qty(Kg)</th>
+                <th class="hidden">RItemId</th>
+            </tr>
+        </thead>
+        <tbody>
+
+            @foreach (CH_ViewBatchComposition onerow in Model)
+            {
+                <tr class="font12">
+                    <td class="td-nowrap">@(@rowNumber++)</td>
+                    <td class="td-nowrap">@onerow.Name</td>
+                    <td class="rightalign form">
+                        <input value=@onerow.QtyOrBatch class="BatchQty rightalign" />
+                    </td>
+                    <td class="td-nowrap hidden ritemid">@onerow.RItemId</td>
+                    <td class="hidden">
+                        <input value="@onerow.QtyOrBatch" class="qty rightalign" />
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

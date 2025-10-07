@@ -1,0 +1,124 @@
+﻿@using ERP.Domain.Entities;
+@using ERP.Web.Areas.ProductionPlan.Models;
+@using Microsoft.AspNetCore.Http;
+@model ERP.Web.Areas.ProductionPlan.Models.ProductionPlanModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "ProductionQC";
+}
+<div id="loading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+    <p style="position: absolute; top: 30%; left: 45%; color: White;">
+        Loading, please wait...<img src="../../images/ajax-loading.gif" />
+    </p>
+</div>
+<script src="~/js/1.7.1/jquery.min.js"></script>
+<script src="~/js/1.9.1/jquery-ui.min.js"></script>
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+@section Scripts {
+    <script type="text/javascript">
+        $(function () {
+            $("#cbo_prdid").change(function () {
+                var prdid = parseInt($("#cbo_prdid :selected").val());
+                if(prdid === 0 || isNaN(prdid)) {
+                    return;
+                }
+                $('#prdplandiv').html('');
+                $('#loading').show();
+                var url = '@Url.Action("ProductionQC_Partial", "ProductionPlan")';
+                $('#prdplandiv').load(url, { productionplanid: prdid }, function () {
+                    $('#loading').hide();
+                });
+            });
+        });
+
+        $(function () {
+            $('#submit').click(function () {
+                var isAllValid = true;
+                var UserId = @Context.Session.GetInt32("userid");
+                $("#loading").show();
+                var list = [];
+                $('#prdplandiv #WTDataTable tbody tr').each(function (index, ele) {
+                    var bgradeqty = parseInt($('.bgradeqty', this).val());
+                    var errorCodeId = parseInt($('.cbo_errorcode', this).val());
+                    if (bgradeqty > 0) {
+                        if (!errorCodeId) { 
+                            isAllValid = false; 
+                            return false;
+                        }
+                        var childata = {
+                            ProductionPlanChildId: parseInt($('.productionplanchildid', this).text()),
+                            ErrorCodeId:parseInt($('.cbo_errorcode', this).val()),
+                            BGradeQty:bgradeqty,
+                            UserId: parseInt(UserId)
+                        };
+                        list.push(childata);
+                        var re = JSON.stringify(childata);
+                        console.log(re);
+                    }
+                });
+                if (isAllValid) {
+                    $(this).val('Please wait...');
+
+                    $.ajax({
+                        type: 'POST',
+                        url: '@Url.Action("SaveProductionQC")',
+                        data: JSON.stringify(list),
+                        contentType: 'application/json',
+                        success: function (data) {
+                            if (data == "Record Save") {
+                                alert('Successfully saved');
+                                window.location.href = '@Url.Action("ProductionQC", "ProductionPlan")';
+                                $("#loading").hide();
+                            }
+                            else {
+                                alert('Error');
+                                $("#loading").hide();
+                            }
+                            $('#submit').val('Save');
+                            $("#loading").hide();
+                        },
+                        error: function (error) {
+                            console.log(error);
+                            $('#submit').val('Save');
+                        }
+                    });
+                }
+            else{
+                    alert("Please select ErrorCode.");
+                    $("#loading").hide();
+
+            }
+            });
+        });
+    </script>
+}
+<script type="text/javascript">
+    $(document).ready(function (){
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+    });
+</script>
+
+<div class="row clearleft-custom flow-offset-1">
+    <div class="col-xs-12 col-sm-6 col-lg-4">
+        <div class="thumbnail thumbnail-mod-1 bordernone">
+            <div class="form">
+                <p class="contact">
+                    @Html.LabelFor(a => a.PRDId)
+                </p>
+                @Html.DropDownListFor(a => a.ProductionPlanId, new SelectList(Model.PRDIdList, "Value", "Text", Model.ProductionPlanId), "-- Select --", new { id = "cbo_prdid", @class = "selectpicker show-tick" })
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="prdplandiv" style ="border:groove;height: 500px; overflow-y: auto; overflow-x: hidden;">
+    </div>
+<div class="container ">
+    <input id="submit" type="button" value="Save" class="button" />
+</div>

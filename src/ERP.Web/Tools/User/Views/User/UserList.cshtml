@@ -1,0 +1,38 @@
+﻿@model ERP.Domain.Entities.UserDetails
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "List User";
+}
+
+<p>
+    <strong>User List  &nbsp;&nbsp;&nbsp;&nbsp;  </strong> @Html.ActionLink("Create New User", "CreateUser", "User") &nbsp;&nbsp; <a id="showpassword" href="javascript:void(0)"> Admin View</a>
+</p>  
+
+<div id="WTList"> </div>
+
+@section Scripts {
+    <script type="text/javascript">
+
+        $(document).ready(function () {
+            var url = '@Url.Action("UserList_Partial")';
+            $('#WTList').load(url, function () {
+                $("#WTDataTable").DataTable({
+                      aLengthMenu: [
+                    [20, 50, 100, 500, 1000],
+                    [20, 50, 100, 500, 1000]
+                ],
+                });
+            });
+        });
+        $("#showpassword").click(function () {
+            //$('td:nth-child(8), th:nth-child(8)').hide();
+            $('td:nth-child(9), th:nth-child(9)').removeClass('hidden');
+        });
+
+    </script>
+}
+<link href="~/datatables/css/dataTables.bootstrap4.min.css" rel="stylesheet" />
+<script src="~/datatables/js/jquery.dataTables.min.js"></script>
+<script src="~/datatables/js/dataTables.bootstrap4.min.js"></script>
+
+  

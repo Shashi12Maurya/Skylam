@@ -1,0 +1,32 @@
+﻿@model ERP.Domain.Entities.ThicknessDetails
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "List Thickness";
+}
+<p>
+    @Html.ActionLink("Create New Thickness", "CreateThickness", "Thickness", "", new { @class = "btn btn-info" })
+</p>
+
+<div id="WTList"> </div>
+
+@section Scripts {
+    <script type="text/javascript">
+
+        $(document).ready(function () {
+            var url = '@Url.Action("ThicknessList_Partial")';
+            $('#WTList').load(url, function () {
+                $("#WTDataTable").DataTable({
+                    aLengthMenu: [
+                        [15, 25, 50, 100, 500, 1000, 2500, 5000, 10000],
+                        [15, 25, 50, 100, 500, 1000, 2500, 5000, 10000]
+                    ],
+                });
+            });
+        });
+
+    </script>
+}
+
+<link href="~/datatables/css/dataTables.bootstrap4.min.css" rel="stylesheet" />
+<script src="~/datatables/js/jquery.dataTables.min.js"></script>
+<script src="~/datatables/js/dataTables.bootstrap4.min.js"></script>

@@ -1,0 +1,348 @@
+﻿@model ERP.Web.Areas.Issue.Models.IssueModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Request RM Issue";
+}
+
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+
+<div id="loading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+    <p style="position: absolute; top: 30%; left: 45%; color: White;">
+        Loading, please wait...<img src="../../images/ajax-loading.gif" />
+    </p>
+</div>
+
+
+
+@section Scripts {
+    <script type="text/javascript">
+        $(function () {
+            $('#ReqQty, #IssueQty, #Rate, #IssueSide').on('keydown', function (e) { -1 !== $.inArray(e.keyCode, [46, 8, 9, 27, 13, 110, 190]) || (/65|67|86|88/.test(e.keyCode) && (e.ctrlKey === true || e.metaKey === true)) && (!0 === e.ctrlKey || !0 === e.metaKey) || 35 <= e.keyCode && 40 >= e.keyCode || (e.shiftKey || 48 > e.keyCode || 57 < e.keyCode) && (96 > e.keyCode || 105 < e.keyCode) && e.preventDefault() });
+        })
+
+        $(function () {
+            $("#DepartmentId").change(function () {
+                var DepartmentId = $("#DepartmentId :selected").val();
+                //alert(DepartmentId);
+                $('#WTDataTable').html('');
+                $("#loading").show();
+
+                $.ajax({
+                    cache: false,
+                    url: '@Url.Action("GetReqRMNoList")',
+                    type: "GET",
+                    data: { DepartmentId: DepartmentId },
+                    dataType: 'JSON',
+                    success: function (data) {
+                        var data = JSON.parse(data);
+                        var items = [];
+                        items.push("<option value=''>" + "-- Request No --" + "</option>");
+                        for (var i = 0; i < data.length; i++) {
+                            items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                        }
+                        $("#ReqRMID").html(items.join(' '));
+                        $("#ReqRMID").selectpicker('refresh');
+                        $("#loading").hide();
+                    },
+                });
+
+            });
+        });
+
+        $(function () {
+            $("#ReqRMID").change(function () {
+                var ReqRMID = $("#ReqRMID :selected").val();
+                //alert(ReqRMID);
+                $('#WTDataTable').html('');
+                var url = '@Url.Action("GetViewRequestRMForIssue", "Issue")';
+                $('#WTDataTable').load(url, { ReqRMID: ReqRMID });
+            });
+        });
+
+
+    </script>
+}
+
+    <script type="text/javascript">
+
+        $(function () {
+            $(document).on('click', '.issue', function () {
+                //alert("issue");
+                $(this).parents('tr').css("background", "yellow");
+                var rm = $(this).parents('tr').find('.rm').text();
+                var rqty = parseFloat($(this).parents('tr').find('.rqty').text());
+                var balqty = parseFloat($(this).parents('tr').find('.balqty').text());
+                var cunit = $(this).parents('tr').find('.cunit').text();
+                var ritemid = parseInt($(this).parents('tr').find(".ritemid").text());
+                var reqrmchildid = parseInt($(this).parents('tr').find(".reqrmchildid").text());
+                //alert(ritemid);
+                $('#RawMaterial').val(rm);
+                $('#ReqQty').val(rqty);
+                $('#BalQty').val(balqty);
+                $('#CostUnitSName').val(cunit);
+                $('#lbl_issueqty').text("Issue Qty [" + cunit + "]");
+                $('#RitemId').val(ritemid);
+                $('#ReqRMChildId').val(reqrmchildid);
+
+                $('#cbo_rackno, #cbo_lotno').val('');
+                $('#CurrentStock').val('0');
+                $('#IssueQty').val(balqty);
+                $('#IssueSide').val('0');
+                $('#Rate, #Amount').val('0');
+                $('#RawmaterialRackStockDetails').html('');
+                var branchid = $("#cbo_branchid :selected").val();
+                if (branchid == "") {
+                    alert("Please select Branch.");
+                    return;
+                }
+                var url = '@Url.Action("GetRMRackStockDetails", "Issue")';
+                $('#RawmaterialRackStockDetails').load(url, { ritemid: ritemid, branchid: branchid });
+            });
+        });
+
+        $(document).on('blur', '#IssueQty, #Rate', function () {
+            if ($(this).val().length === 0) {
+                $(this).val('0');
+            }
+        });
+
+
+        $(document).on('blur', '.issueqty', function () {
+            if ($(this).val().length === 0) {
+                $(this).val('0.00');
+            }
+            var qty = 0;
+            var rate = 0;
+            var amount = 0;
+            qty = parseFloat($(this).parents('tr').find('.issueqty').val());
+            rate = parseFloat($(this).parents('tr').find('.rate').val());
+
+            amount = (qty * rate);
+            $(this).parents('tr').find('.amount').val(amount.toFixed(3));
+        });
+        $(function () {
+            $(document).on('click', '.add', function () {
+                var ritem_status = 0;
+                var current_stock = 0;
+                $('#WTDataTable tbody tr').each(function () {
+                    if (parseFloat($('.issueqty', this).val()) > 0) {
+                        //   alert("a");
+                        var rm = $('#RawMaterial').val();
+                        var ritemid = $('.ritemid', this).val();
+                        //var balqty = parseFloat($('#BalQty').val());
+                        var issueqty = parseFloat($('.issueqty', this).val());
+                        var issueside = parseInt($('.issueside', this).val());
+                        var costunitsname = $('.unit', this).text();
+                        var supplierid = $('.supplierid', this).val();
+                        var supplier = $('.supplier', this).text();
+                        var rack = $('.rack', this).text();
+                        var lotno = $('.lotno', this).text();
+                        var rackid = $('.rackid', this).val();
+                        var currentstock = $('.currentstock', this).text();
+                        //var reqrmchildid = $('#ReqRMChildId').val();
+                        var rate = parseFloat($('.rate', this).val());
+                        var amount = parseFloat($('.amount', this).val());
+                        var reqrmchildid = $('#ReqRMChildId').val();
+                        if (issueqty > currentstock) {
+                            current_stock = 1;
+                            return;
+                        }
+
+                        var tableritemid = 0;
+                        var tablesupplierid = 0;
+                        var tablerackid = 0;
+
+                        $('#orderdetailsItems tr').each(function () {
+                            tableritemid = parseInt($('.ritemid', this).text());
+                            tablesupplierid = parseInt($('.supplierid', this).text());
+                            tablerackid = parseInt($('.rackid', this).text());
+                            if (ritemid == tableritemid && supplierid == tablesupplierid && rackid == tablerackid) {
+                                ritem_status = 1;
+                            }
+                        });
+                        if (ritem_status == 1) {
+                            return;
+                        }
+                        $('#orderdetailsItems').append('<tr class="mycontainer"><td class="">' + rm + '</td><td>' + supplier + '</td><td>' + rack + '</td><td class="lotno">' + lotno + '</td><td class="qty rightalign">' + issueqty.toFixed(3) + '</td><td class="unit">' + costunitsname + '</td><td class="side rightalign">' + issueside.toFixed(3) + '</td><td class="rate rightalign">' + rate + '</td><td class="amount rightalign">' + amount + '</td><td class="ritemid hidden">' + ritemid + '</td><td class="supplierid hidden">' + supplierid + '</td><td class="rackid hidden">' + rackid + '</td><td class="reqrmchildid hidden">' + reqrmchildid + '</td><td><button type="button" class="btn remove btn-danger"><span class="glyphicon glyphicon-trash"></span> </button></td></tr>');
+                        // $('#IssueQty, #IssueSide').val('0');
+                        //$('#BalQty').val('0');
+                    };
+                });
+                if (ritem_status == 1) {
+                    alert("Ritem already exist of this Supplier on this Rack.");
+                    return;
+                }
+                if (current_stock == 1) {
+                    alert("Issue qty cannot be greater than current stock.");
+                    return;
+                }
+            });
+
+        });
+
+
+        $(function () {
+            //remove button click event
+            $('#orderdetailsItems').on('click', '.remove', function () {
+                //$(this).parents('tr').remove();
+                //CalTotal();
+                var old = $(this);
+                $("#dialog-confirm").dialog({
+                    resizable: false,
+                    height: "auto",
+                    width: 400,
+                    modal: true,
+                    buttons: {
+                        "Yes": function () {
+                            $(this).dialog("close");
+                            old.parents('tr').remove();
+                            //CalTotal();
+                        },
+                        Cancel: function () {
+                            $(this).dialog("close");
+                        }
+                    }
+                });
+            });
+        });
+
+        $(function () {
+            $('#submit').click(function () {
+                //alert("save");
+                var isAllValid = true;
+                var branchid = $("#cbo_branchid :selected").val();
+                if (branchid == "") {
+                    alert("Please select Branch.");
+                    return;
+                }
+                var norow = $('#orderdetailsItems .mycontainer').html();
+                //alert(norow);
+                if (norow === undefined) {
+                    alert("Please Add Record");
+                    return;
+                }
+
+                var list = [];
+                $('#orderdetailsItems tr.mycontainer').each(function (index, ele) {
+                    var childata = {
+                        RitemId: parseInt($('.ritemid', this).text()),
+                        IssueQty: parseFloat($('.qty', this).text()),
+                        IssueSide: parseFloat($('.side', this).text()),
+                        SupplierId: parseInt($('.supplierid', this).text()),
+                        RackId: parseInt($('.rackid', this).text()),
+                        LotNo: $('.lotno', this).text(),
+                        ReqRMChildId: parseInt($('.reqrmchildid', this).text()),
+                        Unit: $('.unit', this).text(),
+                        RMRemark: $('.rmremark', this).text(),
+
+                        Rate: parseFloat($('.rate', this).text()),
+                        Amount: parseFloat($('.amount', this).text()),
+                    }
+                    list.push(childata);
+                    //alert(childata);
+                    //var re = JSON.stringify(childata);
+                    //alert(re);
+                })
+
+                if (isAllValid) {
+                    var masterdata = {
+                        IssueDate: $('#IssueDate').val(),
+                        ReqRMID: parseInt($('#ReqRMID :selected').val()),
+                        DepartmentId: parseInt($('#DepartmentId').val()),
+                        BranchId: parseInt(branchid),
+                        IssueTo: '-',
+                        IssueType: 1,//for RequestIssueRM =1 and for RMIssue =2
+                        IssueChildModel: list
+                    }
+                    $(this).val('Please wait...');
+                    //var re = JSON.stringify(masterdata);
+                    //alert(re);
+                    //return;
+
+                    $.ajax({
+                        type: 'POST',
+                        url: '@Url.Action("PostRequestRMIssue")',
+                        data: JSON.stringify(masterdata),
+                        contentType: 'application/json',
+                        success: function (data) {
+                            if (data.status == 200) {
+                                alert(data.message);
+                                //var printurl = '' + 'GRN/GRN/GRNPrint/?id=' + data.docId;
+                                //// console.log(printurl);
+                                //window.open(printurl);
+                                window.location.href = '@Url.Action("RequestRMIssue", "Issue")';
+                            }
+                            else {
+                                alert(data.message);
+                            }
+                            $('#submit').val('Issue RM');
+                        },
+                        error: function (error) {
+                            alert(data);
+                            console.log(error);
+                            $('#submit').val('Error');
+                        }
+                    });
+                }
+            });
+        });
+    </script>
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $("#cbo_branchid").prop('selectedIndex', 1);
+            $('.selectpicker').selectpicker({
+                liveSearch: true,
+                showSubtext: true
+            });
+        });
+    </script>
+    <div class="form">
+        @Html.DropDownListFor(a => a.DepartmentId, new SelectList(Model.DepartmentList, "Value", "Text", Model.DepartmentId), "-- Department --",new {  @class = "selectpicker show-tick" })
+        @Html.DropDownListFor(a => a.ReqRMID, new SelectList(Model.ReqRMNoList, "Value", "Text", Model.ReqRMID), "-- Request No --", new { @class = "selectpicker show-tick" })
+        @Html.DropDownListFor(a => a.BranchId, new SelectList(Model.BranchList, "Value", "Text", Model.BranchId), "-- Select --", new { id = "cbo_branchid", @class = "selectpicker show-tick" })
+        @Html.TextBoxFor(a => a.ReqRMIssueNo, new { @class = "", @disabled = "true" })
+        @Html.TextBoxFor(a => a.IssueDate, "{0:yyyy-MM-dd}", new { @type = "date", @disabled = "true" })
+        @*@Html.TextBoxFor(a => a.Department, new { @disabled = "true" })*@
+        @Html.HiddenFor(a => a.ReqRMChildId)
+        @Html.HiddenFor(a => a.RawMaterial)
+    </div>
+
+    <div id="WTDataTable" style="min-height:100px"></div>
+    <input type="button" value="Add" style="width:100px;height:27px;padding:0px;float:right" class="btn btn-success add" />
+    <div style="min-height:300px;border:groove">
+        <div class="form">
+            <div id="RawmaterialRackStockDetails" style="width:100%;overflow:auto;"></div>
+        </div>
+    </div>
+    <div>
+        <div id="orderItems" style="min-height:100px;">
+            <table class="table table-responsive" id="orderdetailsItems" style="border:groove">
+                <thead>
+                    <tr>
+                        <td>Raw Material</td>
+                        <td>Supplier</td>
+                        <td>Rack</td>
+                        <td>LotNo</td>
+                        <td>Issue Qty</td>
+                        <td>Unit</td>
+                        <td>Issue Side</td>
+                        <td>Rate</td>
+                        <td>Amount</td>
+                        <td>&nbsp;</td>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="container">
+        <input id="submit" type="button" value="Issue RM" class="button" />
+    </div>
+
+    <div id="dialog-confirm" title="Remove Confirmation" style="display:none;">
+        <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;"></span>This Row will be Remove. Are you sure?</p>
+    </div>

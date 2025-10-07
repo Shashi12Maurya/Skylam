@@ -1,0 +1,106 @@
+﻿@model ERP.Web.Areas.CareLabel.Models.CareLabelModel 
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Edit CareLabel";
+}
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+<br />
+
+<meta charset="UTF-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="" />
+<meta name="keywords" content="" />
+
+<div id="message-area"></div>
+
+<script type="text/javascript">
+    function ShowSuccess(data) {
+        window.location.href = "../../CareLabel/CareLabelList";
+        alert(data);
+    }
+
+    function HideForm() {
+        //When the form is submitted, we hide the form
+        $("#form-area").hide();
+    }
+
+    function ShowFailure(data) {
+        alert(data);
+        //In the case that the AJAX call fails to communicate with the server
+        //(e.g. the user's internet connection cuts out), we should display a message to that effect
+       // $('#message-area').html("<div class='alert alert-danger'><strong>Error!</strong>The server could not be contacted and your message has not been sent. Please check your internet connection and try again later.</div>");
+    }
+</script>
+
+@section Scripts {
+   <script type="text/javascript">
+       prevententertosubmit();
+
+        //$(function () {
+        //    $("#cbo_Sup").change(function () {
+        //        var value = $("#cbo_Sup :selected").val();
+        //        $("#BuyerId").val(value);
+        //        //alert(value);
+        //    });
+        //});
+</script>
+}
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+    });
+</script>
+@using (Html.BeginForm("EditCareLabel", "CareLabel", FormMethod.Post, new { enctype = "multipart/form-data" }))
+{
+    @Html.ValidationSummary(true)
+    <div class="clear"></div>
+    <div class="container">
+        <div class="row clearleft-custom flow-offset-1">
+            <div class="col-xs-12">
+                <div class="thumbnail thumbnail-mod-1">
+                    <div class="form">
+                        <div>
+                            <h3>@Html.ActionLink("Care Label List", "CareLabelList", "CareLabel")</h3>
+                        </div>
+
+                        <div>
+                            <h2> Edit Care Label</h2>
+                            @Html.HiddenFor(a => a.CareLabelID)
+                        </div>
+
+                        <p class="contact">
+                            @Html.LabelFor(a => a.BuyerCode) 
+                        </p>
+                        @Html.DropDownListFor(a => a.BuyerId, new SelectList(Model.BuyerList, "Value", "Text", Model.BuyerId), "-- Select --", new { id = "cbo_Sup", @required = "true", @class = "selectpicker show-tick" })
+
+                        <p class="contact">
+                            <label>Care Label </label>
+                        </p>
+                        @Html.TextBoxFor(a => a.CareLabelLName, new { @required = "true", autocomplete = "off", maxlength = "50" })
+
+                        <p class="contact">
+                            <label>Remark</label>
+                        </p>
+                        @Html.TextAreaFor(a => a.Description, new { autocomplete = "off", rows = "4", maxlength = "100" })
+
+                        <p class="contact">@Html.LabelFor(a => a.PhotoPath)</p>
+                        <div style="height:180px; overflow:auto">
+                            <input type="file" onchange="readfile(this);" id="fileupload" name="file" multiple />
+                            <img id="image_preview" src="../../../@Model.PhotoPath" alt="your image" width="200" height="120" />
+                        </div>
+                        <p class="contact">
+                            <label>&nbsp;</label>
+                        </p>
+                        <input id="Submit1" type="submit" value="Edit Care Label" />
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}

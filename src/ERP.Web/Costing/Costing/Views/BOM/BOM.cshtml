@@ -1,0 +1,142 @@
+﻿@model ERP.Web.Areas.Costing.Models.CostingModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "BOM";
+}
+
+<script src="~/js/1.7.1/jquery.min.js"></script>
+<script src="~/js/1.9.1/jquery-ui.min.js"></script>
+<script src="https://code.jquery.com/jquery-2.2.4.min.js"></script>
+
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+<div id="loading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+    <p style="position: absolute; top: 30%; left: 45%; color: White;">
+        Loading, please wait...<img src="../../images/ajax-loading.gif" />
+    </p>
+</div>
+
+@section Scripts {
+    <script type="text/javascript">
+        $(function () {
+            $("#fitemid").change(function () {
+                var value = $("#fitemid :selected").val();
+                //alert(value);
+                $.ajax({
+                    cache: false,
+                    url: '@Url.Action("GetSizeForCasting")',
+                    type: "GET",
+                    data: { fitemid: value },
+                    dataType: 'JSON',
+                    success: function (data) {
+                        var data = JSON.parse(data);
+                        var items = [];
+                        items.push("<option value=''>" + "-- Select --" + "</option>");
+                        for (var i = 0; i < data.length; i++) {
+                            items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                        }
+                        $("#sizeid").html(items.join(' '));
+                    },
+                });
+            });
+        });
+
+        @*$(function () {
+                    $("#SizeId").change(function () {
+                        var fitemid = $("#fitemid :selected").val();
+                        var sizeid = $("#SizeId :selected").val();
+                        var url = '@Url.Action("EditCostingAnalysis")';
+                        $('#costingrm').load(url, { FitemId: fitemid, sizeid: sizeid });
+
+                        var fitemid = $("#fitemid :selected").val();
+                        var sizeid = $("#SizeId :selected").val();
+                        var qty = $(".qty").val();
+                        var url = '@Url.Action("BOM_Partial", "Costing")';
+                        $('#ddlproducts').load(url, { FitemId: fitemid, sizeid: sizeid, qty: qty });
+                        $('#ddlproducts').load(url, { costingid: data, prdqty: parseInt(qty) });
+                    });
+                });
+            });*@
+        $(function () {
+            $("#fitemid").change(function () {
+                $("#ddlproducts").html('');
+            });
+        });
+
+        $("#submit").click(function () {
+            var fitemid = $("#fitemid :selected").val();
+            //alert(fitemid);
+            $("#codedetails").html('');
+            $("#loading").show();
+            var fitemid = $("#fitemid :selected").val();
+            var sizeid = $("#sizeid :selected").val();
+            var qty = $(".qty").val();
+            var url = '@Url.Action("BOM_Partial", "BOM")';
+            $('#ddlproducts').load(url, { FitemId: fitemid, sizeid :sizeid, qty: qty }, function () {
+                $("#loading").hide();
+            });
+
+        });
+
+            $('#printclick').click(function () {
+                //alert("hello");
+                @*var fitemid = $("#fitemid :selected").val();
+                var sizeid = $("#SizeId :selected").val();
+                var qty = $(".qty").val();
+                var printqty = "?fitemid=" + fitemid + "&sizeid=" + sizeid + "&qty=" + qty;
+                //alert(printqty);
+                window.open('@Url.Action("BOMPrint", "BOM")' + printqty);*@
+
+                console.log("print Call " );
+                var costingid = $("#costingid").val();
+                console.log("costingid " - costingid);
+                var param = "?costingid=" + costingid ;
+
+                window.open('@Url.Action("BOMPrint", "BOM")' + param);
+            });
+
+
+        $(document).ready(function () {
+            $('.selectpicker').selectpicker({
+                liveSearch: true,
+                showSubtext: true
+            });
+        });
+
+    </script>
+}
+   
+<div class="clear"></div>
+<div class="container containerheight">
+    <div class="row clearleft-custom flow-offset-1">
+        <div class="col-xs-12 col-sm-6 col-lg-4">
+            <div class="thumbnail thumbnail-mod-1">
+                @*<strong>BOM</strong>*@
+                <div class="form">
+                    @*<p class="contact">@Html.LabelFor(a => a.ProductCategoryID)</p>
+                    @Html.DropDownListFor(a => a.ProductCategoryID, new SelectList(Model.ProductCategoryList, "Value", "Text", Model.ProductCategoryID), "-- Select --", new { @required = "true" })
+
+                    <p class="contact">@Html.LabelFor(a => a.ProductSubCategoryID)</p>
+                    @Html.DropDownListFor(a => a.ProductSubCategoryID, new SelectList(Model.ProductSubCategoryList, "Value", "Text", Model.ProductSubCategoryID), "-- Select --", new { @required = "true" })*@
+
+                    <p class="contact">@Html.LabelFor(a => a.FitemId)</p>
+                    @Html.DropDownListFor(a => a.FitemId, new SelectList(Model.ProductCodeList, "Value", "Text", Model.FitemId), "-- Select --", new { id = "fitemid", @required = "true", @class= "selectpicker show-tick " })   @*, data_url = Url.Action("BOM_Partial", "Costing")*@
+
+                    <p class="contact">@Html.LabelFor(a => a.SizeId)</p>
+                    @Html.DropDownListFor(a => a.SizeId, new SelectList(Model.SizeList, "Value", "Text", Model.SizeId), "-- Select --", new { id = "sizeid", @required = "true" })
+
+                    <p class="contact">@Html.LabelFor(a => a.Qty)</p>
+                    @Html.TextBoxFor(a => a.Qty, new { @required = "true", @class = "qty", maxlength = "5", style= "width:40px!important" })                   
+                        <input id="submit" type="submit" value="Show" class="button" style="width:80px!important" />
+                    @*<p class="contact">&nbsp;</p>
+                        <input id="printclick" type="submit" value="Print" class="button" style="width:80px!important" />*@                       
+            </div>
+        </div>
+    </div>
+</div>
+ </div>
+<div id="ddlproducts"></div>
+
+ 

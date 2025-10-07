@@ -1,0 +1,153 @@
+﻿@model ERP.Web.Areas.AcrylicProduction.Models.AcrylicProductionModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Acrylic Production";
+}
+
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+
+<div id="message-area"></div>
+
+@section Scripts {
+    <script type="text/javascript">
+        $(document).on('keydown', '#qty,#entryqty', function (e) { -1 !== $.inArray(e.keyCode, [46, 8, 9, 27, 13, 110, 190]) || (/65|67|86|88/.test(e.keyCode) && (e.ctrlKey === true || e.metaKey === true)) && (!0 === e.ctrlKey || !0 === e.metaKey) || 35 <= e.keyCode && 40 >= e.keyCode || (e.shiftKey || 48 > e.keyCode || 57 < e.keyCode) && (96 > e.keyCode || 105 < e.keyCode) && e.preventDefault() });
+
+        prevententertosubmit();
+    </script>
+}
+<script>
+    $(document).ready(function () {
+        $("#Submit").click(function (e) {
+            e.preventDefault();
+
+            // Get values
+            var productId = $("#cbo_product").val();
+            var rackId = $("#cbo_rack").val();
+            var noOfSheets = $("#qty").val();
+            var productionDate = $("#AcrylicProductionDate").val();
+            var remark = $("textarea[name='Remark']").val();
+
+            // Validation
+            if (!productId || productId === "0") {
+                alert("Please select a Product.");
+                $("#cbo_product").focus();
+                return;
+            }
+
+            if (!rackId || rackId === "0") {
+                alert("Please select a Rack.");
+                $("#cbo_rack").focus();
+                return;
+            }
+
+            if (!noOfSheets || isNaN(noOfSheets) || parseInt(noOfSheets) <= 0) {
+                alert("Please enter a valid number of Sheets.");
+                $("#qty").focus();
+                return;
+            }
+
+            if (!productionDate) {
+                alert("Please select Production Date.");
+                $("#AcrylicProductionDate").focus();
+                return;
+            }
+
+            if (!remark.trim()) {
+                alert("Please enter a Remark.");
+                $("textarea[name='Remark']").focus();
+                return;
+            }
+
+            // Prepare data
+            var data = {
+                ProductId: parseInt(productId),
+                RackID: parseInt(rackId),
+                NOOfSheets: parseInt(noOfSheets),
+                AcrylicProductionDate: productionDate,
+                Remark: remark
+            };
+
+            $(this).val('Please wait...');
+            $.ajax({
+                url: '@Url.Action("Save", "AcrylicProduction")',
+                type: "POST",
+                contentType: "application/json",
+                data: JSON.stringify(data),
+                success: function (result) {
+                //    alert(result);
+                    if (result === "Records Saved Successfully") {
+                        alert('Successfully saved');
+                        window.location.href = '@Url.Action("CreateAcrylicProduction", "AcrylicProduction")';
+                    }
+                },
+                error: function (xhr, status, error) {
+                    alert("AJAX Error: " + error);
+                }
+            });
+        });
+    });
+</script>
+
+
+
+ @Html.ValidationSummary(true)
+
+    <div class="clear"></div>
+    <div class="container containerheight">
+        <div class="row clearleft-custom flow-offset-1">
+            <div class="col-xs-12 col-sm-6 col-lg-4">
+                <div class="thumbnail thumbnail-mod-1" style="max-width: 477px;">
+                    <div class="form">
+                        <div>
+                        <h2>
+                            Acrylic Production
+                            
+                        </h2>
+                            @Html.HiddenFor(a => a.ProductOpStockId)
+                        </div>
+                        <p class="contact">
+                        @Html.LabelFor(a => a.AcrylicProductionDate)
+                        </p>
+                    @Html.TextBoxFor(a => a.AcrylicProductionDate, "{0:yyyy-MM-dd}", new { @type = "date" })
+
+                        <p class="contact">
+                            @Html.LabelFor(a => a.ProductId)
+                        </p>
+                        @Html.DropDownListFor(a => a.ProductId, new SelectList(Model.ProductList, "Value", "Text", Model.ProductId), "-- Select --", new { id = "cbo_product", @required = "true", @class = "selectpicker show-tick " })
+
+                        <p class="contact">
+                            @Html.LabelFor(a => a.RackID)
+                        </p>
+                        @Html.DropDownListFor(a => @Model.RackID, new SelectList(Model.RackNoList, "Value", "Text", Model.RackID), "-- Select --", new { id = "cbo_rack", @class = "selectpicker show-tick "  })
+
+
+                        <p class="contact">
+                            @Html.LabelFor(a => a.NOOfSheets)
+                        </p>
+                    @Html.TextBoxFor(a => a.NOOfSheets, new { id = "qty", autocomplete = "off" })
+
+                       
+
+                        <p class="contact">
+                            <label>Remark</label>
+                        </p>
+                        @Html.TextAreaFor(a => a.Remark, new { @required = "true", autocomplete = "off", row = "3" })
+
+                        <p class="contact">
+                            <label>&nbsp;</label>
+                        </p>
+                        <input id="Submit" type="submit" value="Save" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+    });
+</script>

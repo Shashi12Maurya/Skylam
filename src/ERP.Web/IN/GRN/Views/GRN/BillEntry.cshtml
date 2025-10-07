@@ -1,0 +1,177 @@
+﻿@model ERP.Web.Areas.GRN.Models.GRNModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Bill Entry";
+}
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+<div id="loading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+    <p style="position: absolute; top: 30%; left: 45%; color: White;">
+        Loading, please wait...<img src="../../images/ajax-loading.gif" />
+    </p>
+</div>
+@section Scripts {
+    <script type="text/javascript">
+
+        prevententertosubmit();
+
+        $(document).on('keydown', '#billvalue', function (e) { -1 !== $.inArray(e.keyCode, [46, 8, 9, 27, 13, 110, 190]) || (/65|67|86|88/.test(e.keyCode) && (e.ctrlKey === true || e.metaKey === true)) && (!0 === e.ctrlKey || !0 === e.metaKey) || 35 <= e.keyCode && 40 >= e.keyCode || (e.shiftKey || 48 > e.keyCode || 57 < e.keyCode) && (96 > e.keyCode || 105 < e.keyCode) && e.preventDefault() });
+
+        $(function () {
+            $("#cbo_supplier").change(function () {
+                var supplierid = $("#cbo_supplier :selected").val();
+                if (supplierid <= 0) {
+                    return;
+                }
+                $("#loading").show();
+                $("#list1").html('');
+                var data = {
+                    SupplierId: parseInt(supplierid),
+                }
+                var url = '@Url.Action("BillEntry_Partial", "GRN")';
+                $('#list1').load(url, { grn: data, }, function () {
+                    $("#loading").hide();
+                });
+            });
+        });
+
+        function readfile(input) {
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    $('#image_preview').attr('src', e.target.result);
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        $(function () {
+            $(document).on('click', '.chkall', function () {
+                if ($(this).prop("checked") == true) {
+                    $('.chk').prop("checked", true);
+                    $('.chk').parents('tr').css('background-color', '#b3daf1');
+                }
+                else {
+                    $('.chk').prop("checked", false);
+                    $('.chk').parents('tr').css('background-color', 'white');
+                }
+
+            });
+            $(document).on('click', '.chk', function () {
+                if ($(this).prop("checked") == true) {
+                    $(this).parents('tr').css('background-color', '#b3daf1');
+                }
+                else {
+                    $(this).parents('tr').css('background-color', 'white');
+                }
+            });
+        });
+
+        function ShowSuccess(data) {
+            //$(".container").find("input:text").val('');
+            //$(".container").find("textarea").val('');
+
+            alert(data);
+            window.location.href = '@Url.Action("BillEntry", "GRN")';
+        }
+
+        function HideForm() {
+            //When the form is submitted, we hide the form
+            $("#form-area").hide();
+        }
+
+        function ShowFailure(data) {
+            alert(data);
+            //In the case that the AJAX call fails to communicate with the server
+            //(e.g. the user's internet connection cuts out), we should display a message to that effect
+            $('#message-area').html("<div class='alert alert-danger'><strong>Error!</strong>The server could not be contacted and your message has not been sent. Please check your internet connection and try again later.</div>");
+        }
+        $(function () {
+            $('#form1').submit(function () {
+                var SupplierId = $("#cbo_supplier :selected").val();
+                if (SupplierId == "") {
+                    alert("Please select Supplier.");
+                    return false;
+                }
+                var billno = $("#billno").val();
+                if (billno == "") {
+                    alert("Please enter Bill No.");
+                    return false;
+                }
+                var billvalue = parseFloat($('#billvalue').val());
+                //alert(totalqty);
+                if (billvalue <= 0) {
+                    alert("Please check Bill Value.");
+                    return false;
+                }
+
+                if ($('input[type = checkbox]').is(':checked')) {
+                    // everything's fine...
+                } else {
+                    alert('Please tick any one checkbox.');
+                    return false;
+                }
+            });
+        });
+    </script>
+}
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+    });
+</script>
+
+<form id="form1" asp-controller="GRN" asp-action="BillEntry" enctype="multipart/form-data" method="post">
+    @*  <p class="contact">@Html.LabelFor(a => a.SupplierID)</p>*@
+    @Html.DropDownListFor(a => a.SupplierID, new SelectList(Model.SupplierList, "Value", "Text", Model.SupplierID), "-- Select Supplier --", new { id = "cbo_supplier", @required = "true", @class = "selectpicker show-tick" })
+    @* <div class="form">
+    <div id="list1" style="height:250px;width:100%;overflow:auto;display:block;"></div>
+    </div> *@
+    <div class="col-xs-12 col-sm-12 col-lg-12">
+        <div class="thumbnail" style="border-top:3px solid #3C8DBC;border-radius: 5px; ">
+            <div class="form">
+                <div id="list1" style="height:250px;width:100%;overflow:auto;display:block;"></div>
+            </div>
+        </div>
+    </div>
+    <div class="container">
+        <div class="row clearleft-custom flow-offset-1">
+            <div class="col-xs-12 col-sm-6 col-lg-4">
+                <div class="thumbnail thumbnail-mod-1">
+                    <div class="form">
+                        @Html.HiddenFor(a => a.GRNBillID, new { id = "grnbillid" })
+                        <p class="contact">@Html.LabelFor(a => a.BillNo)</p>
+                        @Html.TextBoxFor(a => a.BillNo, new { id = "billno" })
+                        <p class="contact"><label>Bill Value</label></p>
+                        @Html.TextBoxFor(a => a.BillValue, new { id = "billvalue", @class = "rightalign" })
+                        <p class="contact">@Html.LabelFor(a => a.BillDate)</p>
+                        @Html.TextBoxFor(a => a.BillDate, "{0:yyyy-MM-dd}", new { @type = "date", id = "billdate" })
+                        <p class="contact"><label>Remark</label></p>
+                        @Html.TextAreaFor(a => a.Remark, new { @rows = "4", id = "remark" })
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xs-12 col-sm-6 col-lg-4">
+                <div class="thumbnail thumbnail-mod-1">
+                    <div class="form">
+                        <p class="contact"><label>File</label></p>
+                        <div style="height:140px; overflow:auto">
+                            <input type="file" onchange="readfile(this);" id="fileupload" name="file" multiple accept=".jpg" />
+                            <img id="image_preview" src="@Url.Content("~/" + Model.File)" alt="your image" width="120" height="80" />
+                        </div>
+                        <p class="contact">&nbsp;</p>
+                        <input id="submit" type="submit" value="Save" class="button" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+

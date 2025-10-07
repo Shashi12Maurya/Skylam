@@ -1,0 +1,870 @@
+﻿@model ERP.Web.Areas.RMSale.Models.RMSaleModel;
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "RM Sale";
+}
+
+<script src="~/js/1.7.1/jquery.min.js"></script>
+<script src="~/js/1.9.1/jquery-ui.min.js"></script>
+<script src="~/js/jquery-2.2.4.min.js"></script>
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+
+<link rel="stylesheet" type="text/css" href="~/css/jquery.multiselect.css" />
+<script src="~/css/jquery.multiselect.js" type="text/javascript"></script>
+
+<div id="loading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+    <p style="position: absolute; top: 30%; left: 45%; color: White;">
+        Loading, please wait...<img src="../../images/ajax-loading.gif" />
+    </p>
+</div>
+@*
+@section Scripts {
+    <script type="text/javascript">
+    $(document).ready(function () {
+
+    });
+</script>
+}*@
+
+<script type="text/javascript">
+    $(document).on('keydown', '#', function (e) { -1 !== $.inArray(e.keyCode, [46, 8, 9, 27, 13, 110, 190]) || (/65|67|86|88/.test(e.keyCode) && (e.ctrlKey === true || e.metaKey === true)) && (!0 === e.ctrlKey || !0 === e.metaKey) || 35 <= e.keyCode && 40 >= e.keyCode || (e.shiftKey || 48 > e.keyCode || 57 < e.keyCode) && (96 > e.keyCode || 105 < e.keyCode) && e.preventDefault() });
+$(function () {
+    $("#cbo_branch").change(function () {
+        var branchid = $("#cbo_branch :selected").val();
+        //alert("branchid:"+branchid);
+        $.ajax({
+            cache: false,
+            url: '@Url.Action("GetBranchDetails")',
+            type: "GET",
+            data: { branchid: branchid },
+            dataType: 'JSON',
+            success: function (data) {
+                //var result = JSON.stringify(data);
+                //alert("result:" + result);
+                $("#BranchState").val(data.stateName);
+                $("#BranchStateId").val(data.stateId);
+                ClearForm();
+            },
+        });
+    });
+});
+
+$(function () {
+        $("#cbo_buyer").change(function () {
+        var buyerid = $("#cbo_buyer :selected").val();
+        //alert("branchid:"+branchid);
+        $.ajax({
+            cache: false,
+            url: '@Url.Action("GetBuyerDetails")',
+            type: "GET",
+            data: { buyerid: buyerid },
+            dataType: 'JSON',
+            success: function (data) {
+               //var result = JSON.stringify(data);
+                    console.log(data);
+                    console.log(data.buyerStateCode);
+                    $("#BuyerState").val(data.buyerStateCode);
+                    $("#BuyerStateId").val(data.buyerStateId);
+            },
+        });
+    });
+});
+
+$(function () {
+    $("#cbo_rm").change(function () {
+        var ritemid = $('#cbo_rm :selected').val();
+        $.ajax({
+            cache: false,
+            url: '@Url.Action("GetSupplierListFromRM")',
+            type: "GET",
+            data: { rmid: ritemid },
+            dataType: 'JSON',
+            success: function (data) {
+                var data = JSON.parse(data);
+                var items = [];
+                items.push("<option value=''>" + "-- Select --" + "</option>");
+                for (var i = 0; i < data.length; i++) {
+                    items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                }
+                $("#cbo_supplier").html(items.join(' '));
+            },
+        });
+    });
+});
+
+    $(function () {
+        $("#cbo_supplier").change(function () {
+            var supplierid = $("#cbo_supplier :selected").val();
+            //var ritemid = $('#RitemId').val();
+           var ritemid = $('#cbo_rm :selected').val();
+            //alert("supp:" + supplierid + ", ritemid:" + ritemid);
+            //return;
+            $.ajax({
+                cache: false,
+                url: '@Url.Action("GetRackListFromRitemNSupplierid")',
+                type: "GET",
+                data: { ritemid: ritemid, supplierid: supplierid },
+                dataType: 'JSON',
+                success: function (data) {
+                    var data = JSON.parse(data);
+                    var items = [];
+                    items.push("<option value=''>" + "-- Select --" + "</option>");
+                    for (var i = 0; i < data.length; i++) {
+                        items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                    }
+                    $("#cbo_rackno").html(items.join(' '));
+                },
+            });
+
+            $('#cbo_lotno').val('');
+            $('#currentstock').val('0');
+            $('#rate, #amount').val('0');
+        });
+    });
+
+    $(function () {
+        $("#cbo_rackno").change(function () {
+            var ritemid = $('#cbo_rm :selected').val();
+            //var ritemid = $('#RitemId').val();
+            var supplierid = $('#cbo_supplier :selected').val();
+            var rackid = $('#cbo_rackno :selected').val();
+
+            $.ajax({
+                cache: false,
+                url: '@Url.Action("GetBatch_LotNoFromRM_Supp_Rack")',
+                type: "GET",
+                data: { ritemid: ritemid, suppid: supplierid, rackid: rackid },
+                dataType: 'JSON',
+                success: function (data) {
+                    var data = JSON.parse(data);
+                    var items = [];
+                    items.push("<option value=''>" + "-- Select --" + "</option>");
+                    for (var i = 0; i < data.length; i++) {
+                        items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                    }
+                    $("#cbo_lotno").html(items.join(' '));
+                },
+            });
+
+            $('#currentstock').val('0');
+            $('#rate, #amount').val('0');
+        });
+    });
+
+    $(function () {
+        $("#cbo_lotno").change(function () {
+            var rowid_lotid = $('#cbo_lotno :selected').val();
+            //alert("rowid_lotid :" + rowid_lotid);
+            var ritemid = $('#cbo_rm :selected').val();
+            // var ritemid = $('#RitemId').val();
+            var supplierid = $('#cbo_supplier :selected').val();
+            var rackid = $('#cbo_rackno :selected').val();
+            var lotno = $('#cbo_lotno :selected').text();
+
+            $.ajax({
+                cache: false,
+                url: '@Url.Action("GetRMRackStock")',
+                type: "GET",
+                data: { ritemid: ritemid, suppid: supplierid, rackid: rackid, lotno: lotno },
+                dataType: 'JSON',
+                success: function (data) {
+                       var stock = parseFloat(data) || 0;
+                    console.log("Current Stock: " + stock);
+                    $("#currentstock").text(stock.toFixed(2));
+                },
+            });
+
+            $.ajax({
+                cache: false,
+                url: '@Url.Action("GetLotRMRate")',
+                type: "GET",
+                data: { rmid: ritemid, suppid: supplierid, lotno: lotno },
+                dataType: 'JSON',
+                success: function (data) {
+                    var stock = parseFloat(data);
+                    $("#rate").val(stock.toFixed(2));
+                },
+            });
+
+        });
+    });
+
+
+    $(function () {
+            $("#cbo_rm").change(function () {
+                var ritemid = $("#cbo_rm :selected").val();
+                var suppid = $("#cbo_supplier :selected").val();
+
+                $.ajax({
+                    cache: false,
+                    url: '@Url.Action("GetRMDetails")',
+                    type: "GET",
+                    data: { ritemid: ritemid },
+                    dataType: 'JSON',
+                    success: function (data) {
+                        var result = JSON.parse(data);
+                        $("#hsncode").val(result.hsnCode);
+                       $("#TaxId").val(result.taxId);
+                       $("#TaxPer").val(result.taxPer);
+
+            $('#unit').html('<input type="text" class="mainqty ratewidth rightalign" value="'+result.costUnitSName+ '" readonly />');
+
+                        $("#cbo_tax").html("<option value=" + result.taxId + ">" +result.taxFullName + "</option>");
+
+                    },
+                });
+            });
+        });
+    $(document).on('change', '#rmsaleqty, #rate', function () {
+
+        var branchstateid = $('#BranchStateId').val();
+        if (branchstateid <= 0) {
+            alert("Please select the Branch.");
+            $('#rmsaleqty').val('0');
+            $('#rate').val('0.000');
+            return;
+        }
+
+        var buyerstateid = $('#BuyerStateId').val();
+        if (buyerstateid <= 0) {
+            alert("Please select the Buyer.");
+            $('#rmsaleqty').val('0');
+            $('#rate').val('0.000');
+            return;
+        }
+
+        var ritemid = $('#cbo_rm :selected').val();
+        if (ritemid == undefined || ritemid <= 0 || isNaN(ritemid)) {
+            alert("Please select the Raw Material.");
+            return;
+        }
+
+        var taxid = $("#TaxId").val();
+        var taxper = parseFloat($("#TaxPer").val());
+        if (taxid <= 0) {
+            alert("Please select the Raw Material.");
+            $('#rmsaleqty').val('0');
+            $('#rate').val('0.000');
+            return;
+        }
+
+        var qty = parseFloat($('#rmsaleqty').val()) || 0;
+        var rate = parseFloat($('#rate').val()) || 0;
+        var amount = qty * rate;
+        if (isNaN(amount)) {
+            amount = 0;
+        }
+
+        $('#amount').val(amount.toFixed(2));
+        $('#rate').val(rate.toFixed(2));
+
+        var igstper = 0;
+        var igstamt = 0;
+        var cgstper = 0;
+        var cgstamt = 0;
+        var sgstper = 0;
+        var sgstamt = 0;
+        var amtaftertax = 0;
+             var totalqty = 0;
+
+        if (branchstateid != buyerstateid) {
+            igstper = taxper;
+            igstamt = parseFloat((amount * igstper) / 100) || 0;
+            $('#IGSTPer').val(igstper.toFixed(2));
+            $('#IGSTAmt').val(igstamt.toFixed(2));
+
+            $('#CGSTPer').val(cgstper.toFixed(2));
+            $('#CGSTAmt').val(cgstamt.toFixed(2));
+            $('#SGSTPer').val(sgstper.toFixed(2));
+            $('#SGSTAmt').val(sgstamt.toFixed(2));
+
+            amtaftertax = amount + igstamt;
+            $('#AmtAfterTax').val(amtaftertax.toFixed(2));
+        }
+        else {
+            cgstper = taxper / 2;
+            cgstamt = parseFloat((amount * cgstper) / 100) || 0;
+            sgstper = taxper / 2;
+            sgstamt = parseFloat((amount * sgstper) / 100) || 0;
+
+            $('#CGSTPer').val(cgstper.toFixed(2));
+            $('#CGSTAmt').val(cgstamt.toFixed(2));
+            $('#SGSTPer').val(sgstper.toFixed(2));
+            $('#SGSTAmt').val(sgstamt.toFixed(2));
+
+            $('#IGSTPer').val(igstper.toFixed(2));
+            $('#IGSTAmt').val(igstamt.toFixed(2));
+
+            amtaftertax = amount + cgstamt + sgstamt;
+            $('#AmtAfterTax').val(amtaftertax.toFixed(2));
+        }
+    });
+
+
+        $(function () {
+            $('#add').click(function () {
+                var rmid = $("#cbo_rm :selected").val();
+                var rm = $("#cbo_rm :selected").text();
+                if (isNaN(rmid)) {
+                    alert("Please select Raw Material");
+                    return;
+                }
+
+                var suppid = $("#cbo_supplier :selected").val();
+                var supp = $("#cbo_supplier :selected").text();
+                if (isNaN(suppid)) {
+                    alert("Please select Supplier");
+                    return;
+                }
+
+                var rackid = $("#cbo_rackno :selected").val();
+                var rackno = $("#cbo_rackno :selected").text();
+                if (isNaN(rackid)) {
+                    alert("Please select Rack No.");
+                    return;
+                }
+
+                var lotnoid = $("#cbo_lotno :selected").val();
+                var lotno = $("#cbo_lotno :selected").text();
+                if (isNaN(lotnoid)) {
+                    alert("Please select Lot No.");
+                    return;
+                }
+
+                var taxid = $("#cbo_tax :selected").val();
+                var tax = $("#cbo_tax :selected").text();
+                if (isNaN(taxid)) {
+                    alert("Please select Tax No.");
+                    return;
+                }
+
+                var qty = 0;
+                qty = parseFloat($('#rmsaleqty').val());
+                if (qty <= 0 || isNaN(qty)) {
+                    alert("Please check qty");
+                    //$('#rmsaleqty').focus().select();
+                    return;
+                }
+
+                var rate = parseFloat($('#rate').val());
+                            var Unit = $('#unit input.mainqty').val();
+                    var amount = parseFloat($('#amount').val());
+                var hsncode =$('#hsncode').val();
+
+                var igstper = $('#IGSTPer').val();
+                var cgstper = $('#CGSTPer').val();
+                var sgstper = $('#SGSTPer').val();
+
+                var igst = $('#IGSTAmt').val();
+                var cgst = $('#CGSTAmt').val();
+                var sgst = $('#SGSTAmt').val();
+                var amountaftertax = $('#AmtAfterTax').val();
+                //var currentstock =0;
+                        markup = '<tr class="mycontainer"><td class="hidden rmid">' + rmid + '</td><td>' + rm + '</td><td class="hidden suppid">' + suppid + '</td><td>' + supp + '</td><td class="hidden rackid">' + rackid + '</td><td class="rackno">' + rackno + '</td><td class="hidden lotnoid">' + lotnoid + '</td><td class="lotno">' + lotno + '</td>'+'</td><td class=""> ' + '<input type="text" value=' + qty + ' class="qty rightalign ratewidth" disabled="true"/>' + '</td><td class=""> ' + '<input type="text" value=' + Unit + ' class="unit rightalign ratewidth" disabled="true"/>' + '</td><td class="">' + '<input type="text" value=' + rate + ' class="rate rightalign ratewidth" disabled="true"/>' + '</td><td class="">' + '<input type="text" value=' + amount + ' class="amount rightalign ratewidth" disabled="true"/>' + ' </td><td class="">' + '<input type="text" value=' + hsncode + ' class="hsncode ratewidth" disabled="true"/>' + '</td><td class="hidden taxid">' + taxid + '</td><td class="tax">' + tax + ' </td><td class="">' + '<input type="text" value=' + igst + ' class="igstamt rightalign ratewidth" disabled="true"/>' + '<input type="hidden" value=' + igstper + ' class="igstper"/>' + '</td><td class="">' + '<input type="text" value=' + cgst + ' class="cgstamt ratewidth rightalign" disabled="true"/>' + '<input type="hidden" value=' + cgstper + ' class="cgstper" />' + '</td><td class="">' + '<input type="text" value=' + sgst + ' class="sgstamt ratewidth rightalign" disabled="true"/>' + '<input type="hidden" value=' + sgstper + ' class="sgstper"/>' + '</td><td class="">' + '<input type="text" value=' + amountaftertax + ' class="amtaftertax ratewidth rightalign" disabled="true"/>' + '</td><td>' + '<input type="button" class="remove" value="Remove" style="width:80px;height:25px;background-color: #d9534f;color:white;" />' + '</a></td></tr>'
+                $('#maintable tbody.childbody').append(markup);
+
+                $('#cbo_rm,#HSNCode,#cbo_tax').val('');
+                $('#RItemid,#rmsaleqty,#currentstock,#hsncode').val('0');
+                $('#IGSTPer,#CGSTPer,#SGSTPer').val('0.00');
+                $('#rate,#amount,#IGSTAmt,#CGSTAmt,#SGSTAmt,#AmtAfterTax').val('0.000');
+                CalTotal();
+            });
+            
+            //remove button click event
+            $('#maintable').on('click', '.remove', function () {
+                var old = $(this);
+                $("#dialog-confirm").dialog({
+                    resizable: false,
+                    height: "auto",
+                    width: 400,
+                    modal: true,
+                    buttons: {
+                        "Yes": function () {
+                            $(this).dialog("close");
+                            old.parents('tr').remove();
+                            CalTotal();
+                        },
+                        Cancel: function () {
+                            $(this).dialog("close");
+                        }
+                    }
+                });
+            });
+        });
+
+              function CalTotal() {
+        var checkgrid = $('#maintable tr.mycontainer').html();
+        if (checkgrid === undefined) {
+            return;
+        }
+
+        var RMTotal = 0;
+        var totaligstamt = 0;
+        var totalcgstamt = 0;
+        var totalsgstamt = 0;
+        var totalamtaftertax = 0;
+             var totalqty = 0;
+
+        $('#maintable tr.mycontainer').each(function (index, ele) {
+            RMTotal += parseFloat($('.amount', this).val()) || 0;
+            totaligstamt += parseFloat($('.igstamt', this).val()) || 0;
+            totalcgstamt += parseFloat($('.cgstamt', this).val()) || 0;
+            totalsgstamt += parseFloat($('.sgstamt', this).val()) || 0;
+            totalamtaftertax += parseFloat($('.amtaftertax', this).val()) || 0;
+                     totalqty += parseInt($('.qty ', this).val()) || 0;
+        });
+
+        $('.RMTotal').val(RMTotal.toFixed(2));
+        $('#TotalIGST').val(totaligstamt.toFixed(2));
+        $('#TotalCGST').val(totalcgstamt.toFixed(2));
+        $('#TotalSGST').val(totalsgstamt.toFixed(2));
+        totaltaxamt = totaligstamt + totalcgstamt + totalsgstamt;
+        $('#TaxAmount').val(totaltaxamt.toFixed(2));
+        $('#TotalAmtAfterTax').val(totalamtaftertax.toFixed(2));
+        $('#totalqty').val(totalqty);
+
+        var sh = parseFloat($('#SH').val()) || 0;
+        var finalamt = totalamtaftertax + sh;
+        var finalamtroundoff = Math.round(finalamt);
+        var netamount = finalamtroundoff;
+
+        $('#NetAmount').val(netamount);
+
+        $.ajax({
+            cache: false,
+            url: '@Url.Action("GetAmtinWords")',
+            type: "GET",
+            data: { value: netamount },
+            dataType: 'JSON',
+            success: function (data) {
+                $("#Amtwords").val(data + " ONLY");
+            },
+        });
+    }
+
+
+         function ClearForm() {
+            $('#cbo_rm,#TaxId,#HSNCode,#cbo_tax').val('');
+            $('#rmsaleqty').val('0');
+            $('#IGSTPer,#CGSTPer,#SGSTPer').val('0.00');
+            $('#Rate,#Amount,#RMTotal,#TaxAmount,#SH,#NetAmount,#IGSTAmt,#CGSTAmt,#SGSTAmt,#AmtAfterTax').val('0.00');
+            $('#maintable tr.mycontainer').html('');
+        }
+
+            $(document).on('blur', '#RMSaleNo', function () {
+            var value = $("#RMSaleNo").val();
+            if(value == "") {
+                return;
+            }
+            $.ajax({
+                cache: false,
+                url: '@Url.Action("CheckRMSaleNo")',
+                type: "GET",
+                data: { rmsaleno: value, },
+                dataType: 'JSON',
+                success: function (data) {
+                    var data = JSON.parse(data);
+
+                    if (data == 0) {
+                    }
+                    else {
+                        alert("RM Sale No. already exists!!");
+                        $("#RMSaleNo").val('');
+                        $("#RMSaleNo").focus();
+                        return;
+                    }
+                }
+            });
+        });
+
+            $(function () {
+            $('#submit').click(function () {
+                //alert("save");
+                var isAllValid = true;
+                //var editmode = $('#EditMode').val();
+                //alert(editmode);
+
+                var buyerid = $("#cbo_buyer :selected").val();
+                //alert(SupplierId);
+                if (buyerid == "") {
+                    buyerid = 0;
+                }
+                var RMSaleNo = $("#RMSaleNo").val();
+                //alert(UserPONo);
+                if (RMSaleNo == "") {
+                    alert("Please Enter the Sale No.");
+                    return;
+                }
+
+
+                var SupplierId = $("#cbo_supplier :selected").val();
+                //alert(SupplierId);
+                if (SupplierId == "") {
+                    alert("Please select Supplier");
+                    return;
+                }
+
+                var subtotal = parseFloat($('.RMTotal').val());
+                //alert(subtotal);
+                if (subtotal <= 0) {
+                    alert("Please check Sub Total Amount");
+                    return;
+                }
+
+                var TaxId = $("#TaxId :selected").val();
+                //alert(TaxId);
+                if (TaxId == "") {
+                    //TaxId = 0;
+                    //alert(TaxId);
+
+                    alert("Please select TAX");
+                    return;
+                }
+                else {
+                    TaxId = $("#TaxId :selected").val();
+                    //alert(TaxId);
+                    //return;
+                }
+
+                var orderidlist = [];
+
+                var list = [];
+                $('#maintable tr.mycontainer').each(function (index, ele) {
+                    var orderItem = {
+                        RMSaleMasterId:0,
+                        RMSaleChildId:0,
+                        RItemId:parseInt($('.rmid', this).text()),
+                        SupplierId: parseInt($('.suppid', this).text()),
+                        RMSaleQty:parseFloat($('.qty', this).val()),
+                        Rate: parseFloat($('.rate', this).val()),
+                        Amount: parseFloat($('.amount', this).val()),
+                        HSNCode: $('.hsncode', this).val(),
+                        TaxId:parseInt($('.taxid', this).text()),
+                        RackId:parseInt($('.rackid', this).text()),
+                        LotNo:$('.lotno', this).text(),
+                        IGSTPer:parseFloat($('.igstper', this).val()),
+                        IGSTAmt:parseFloat($('.igstamt', this).val()),
+                        CGSTPer:parseFloat($('.cgstper', this).val()),
+                        CGSTAmt:parseFloat($('.cgstamt', this).val()),
+                        SGSTPer:parseFloat($('.sgstper', this).val()),
+                        SGSTAmt:parseFloat($('.sgstamt', this).val()),
+                        AmtAfterTax:parseFloat($('.amtaftertax', this).val()),
+                    }
+                    list.push(orderItem);
+                  //  console.log(orderItem);
+                })
+
+                if (isAllValid) {
+                    var rmsaledata = {
+                        RMSaleMasterId:0,
+                        EditMode:0,
+                        RMSaleNo: $('#RMSaleNo').val(),
+                        RMSaleDate: $('#RMSaleDate').val(),
+                        BranchId: parseInt($('#cbo_branch :selected').val()),
+                        TotalIGST: parseFloat($('#TotalIGST').val()),
+                        TotalCGST: parseFloat($('#TotalCGST').val()),
+                        TotalSGST: parseFloat($('#TotalSGST').val()),
+                        RMTotal: parseFloat($('#RMTotal').val()),
+                        TaxAmount: parseFloat($('#TaxAmount').val()),
+                        TotalAmtAfterTax: parseFloat($('#TotalAmtAfterTax').val()),
+                        SH: parseFloat($('#SH').val()),
+                        NetAmount: parseFloat($('#NetAmount').val()),
+                            Amtwords: $('#Amtwords').val(),
+                                TotalQty: parseFloat($('#totalqty').val()),
+                        BuyerId: parseInt(buyerid),// $('#cbo_buyer :selected').val(),
+                        RMSaleChildModel:list,
+                    }
+                    ////alert(podata);
+                    var re = JSON.stringify(rmsaledata);
+                    console.log(re);
+                 
+                    $(this).val('Please wait...');
+
+                    $.ajax({
+                        type: 'POST',
+                        url: '@Url.Action("Save")',
+                        data: JSON.stringify(rmsaledata),
+                        dataType: "json",
+                        contentType: 'application/json; charset=utf-8',
+                        success: function (data) {
+                            if (data.status == 200) {
+                                alert(data.message);
+                                window.location.href = '@Url.Action("CreateRMSale", "RMSale")';
+
+                            }
+                            else {
+                                alert(data.message);
+                                window.location.href = '@Url.Action("CreateRMSale", "RMSale")';
+                            }
+                            $('#submit').val('Save');
+                        },
+                        error: function (error) {
+                            console.log(error);
+                            $('#submit').val('Save');
+                        }
+                    });
+                }
+            });
+        });
+
+
+
+                    $(document).ready(function () {
+                    $(".mainqty").on('input', function () {
+                    var qtyValue = $(this).val();
+                        var stock = parseInt($('#currentstock').text());
+                    if (parseInt(qtyValue) > stock) {
+                        alert("Qty cannot be greater than Stock Qty");
+                        $(this).val('');
+                        return;
+                    }
+
+                });
+            });
+</script>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+    });
+</script>
+
+    <div class="clear"></div>
+    <div class="container containerheight">
+        <div class="row clearleft-custom flow-offset-1">
+        <div class="col-xs-12 col-sm-6 col-lg-4">
+            <div class="thumbnail thumbnail-mod-1">
+                <div class="form">
+                    <p class="contact">
+                        <label>RM Sale No.</label>
+                    </p>
+                    @Html.TextBoxFor(a => a.RMSaleNo, new { disabled = "true" })
+
+                    <p class="contact">
+                        @Html.LabelFor(a => a.RMSaleDate)
+                    </p>
+                    @Html.TextBoxFor(a => a.RMSaleDate, "{0:yyyy-MM-dd}", new { @type = "date" })
+
+                </div>
+            </div>
+        </div>
+            <div class="col-xs-12 col-sm-6 col-lg-4">
+
+
+                <div class="thumbnail thumbnail-mod-1">
+                    <div class="form">
+                        @Html.HiddenFor(x=>x.RMSaleSNo)
+                <p class="contact">
+                        @Html.LabelFor(a => a.BranchId)
+                </p>
+                @Html.DropDownListFor(a => a.BranchId, new SelectList(Model.BranchList, "Value", "Text", Model.BranchId), "-- Select --", new { @required = "true", id = "cbo_branch", @class = "selectpicker show-tick" })
+
+                    <p class="contact">
+                        @Html.LabelFor(a => a.BranchState)
+                        @Html.HiddenFor(a => a.BranchStateId)
+                    </p>
+                    @Html.TextBoxFor(a => a.BranchState, new { @disabled = "true" })
+               </div>
+        </div>
+    </div>
+
+      <div class="col-xs-12 col-sm-6 col-lg-4">
+                <div class="thumbnail thumbnail-mod-1">
+                    <div class="form">
+
+
+                    <p class="contact">
+                        @Html.LabelFor(a => a.BuyerId)
+                    </p>
+                    @Html.DropDownListFor(a => a.BuyerId, new SelectList(Model.BuyerList, "Value", "Text", Model.BuyerId), "-- Select --", new { @required = "true", id = "cbo_buyer", @class = "selectpicker show-tick" })
+
+                    <p class="contact">
+                        @Html.LabelFor(a => a.BuyerState)
+                        @Html.HiddenFor(a => a.BuyerStateId)
+                    </p>
+                    @Html.TextBoxFor(a => a.BuyerState, new { @disabled = "true" })
+
+               </div>
+        </div>
+    </div>
+</div>
+</div>
+
+<div class="form">
+        <div class="details">
+            <table id="maintable" class="table table-responsive">
+                <thead>
+                    <tr>
+                        <td class="selectwidth tableheading">@Html.LabelFor(a => a.RItemId)</td>
+                        <td class="selectwidth tableheading">@Html.LabelFor(a => a.SupplierId)</td>
+                        <td class="selectwidth tableheading">@Html.LabelFor(a => a.RackId)</td>
+                        <td class="ratewidth tableheading">@Html.LabelFor(a => a.LotNo)</td>
+                       @*  <td class="ratewidth tableheading td-nowrap">@Html.LabelFor(a => a.CurrentStock)</td> *@
+                        <td class="ratewidth tableheading td-nowrap">@Html.LabelFor(a => a.RMSaleQty)</td>
+                        <td class="ratewidth tableheading td-nowrap">@Html.LabelFor(a => a.UnitId)</td>
+                        <td class="ratewidth tableheading td-nowrap">@Html.LabelFor(a => a.Rate)</td>
+                        <td class="ratewidth tableheading td-nowrap">@Html.LabelFor(a => a.Amount)</td>
+                        <td class="selectwidth tableheading td-nowrap">@Html.LabelFor(a => a.HSNCode)</td>
+                        <td class="selectwidth tableheading">@Html.LabelFor(a => a.TaxId)</td>
+                        <td class="ratewidth tableheading">@Html.LabelFor(a => a.IGSTAmt)</td>
+                        <td class="ratewidth tableheading">@Html.LabelFor(a => a.CGSTAmt)</td>
+                        <td class="ratewidth tableheading">@Html.LabelFor(a => a.SGSTAmt)</td>
+                        <td class="ratewidth tableheading">@Html.LabelFor(a => a.AmtAfterTax)</td>
+                        <td class="ratewidth">&nbsp;</td>
+                    </tr>
+                </thead>
+                <tbody class="childbody">
+                    <tr class="" id="mainrow">
+                        <td class="selectwidth">
+                        @Html.DropDownListFor(a => a.RItemId, new SelectList(Model.RMList, "Value", "Text", Model.RItemId), "-- Select --", new { id = "cbo_rm", @required = "true", @class = "selectwidth selectpicker show-tick" })
+                        </td>
+
+                        <td class="selectwidth">
+                            @Html.DropDownListFor(a => a.SupplierId, new SelectList(Model.SupplierList, "Value", "Text", Model.SupplierId), "-- Select --", new { @required = "true", id = "cbo_supplier", @class = "ratewidth" })
+                         </td>
+
+                        <td class="selectwidth">
+                            @Html.DropDownListFor(a => a.RackId, new SelectList(Model.RackList, "Value", "Text", Model.RackId), "-- Select --", new { id = "cbo_rackno", @required = "true", @class = "ratewidth"})
+                        </td>
+
+                        <td class="selectwidth">
+                            @Html.DropDownListFor(a => a.LotNo, new SelectList(Model.LotNoList, "Value", "Text", Model.LotNo), "-- Select --", new { id = "cbo_lotno", @required = "true",@class = "ratewidth" })
+                        Stock:<span id="currentstock"></span>
+                        
+                        
+                        </td>
+@* 
+                        <td class="ratewidth">
+                            @Html.TextBoxFor(x => x.CurrentStock, new {@id="currentstock", @Disabled = "true", @class = "rightalign largeinputwidth" })
+                        </td> *@
+
+                    <td class="ratewidth">
+                        @Html.TextBoxFor(a => a.RMSaleQty, new { @class = "mainqty ratewidth rightalign", @id = "rmsaleqty", @autocomplete = "Off",maxlength = "5" })
+                    </td>
+                    <td class="ratewidth" id="unit">
+                        <input type="text" class="unitDisplay ratewidth" value="" readonly />
+                    </td>
+
+
+                       <td class="ratewidth">
+                        @Html.TextBoxFor(x => x.Rate, new { @id = "rate", @class = "rightalign ratewidth", @autocomplete = "off",maxlength = "5" })
+                       </td>
+
+                         <td class="ratewidth">
+                            @Html.TextBoxFor(x => x.Amount, new {@id="amount", @Disabled = "true", @class = "rightalign ratewidth" })
+                         </td>
+
+                        <td class="ratewidth">
+                            @Html.TextBoxFor(a => a.HSNCode, new {@id="hsncode", @class = "ratewidth", @disabled = "true", })
+                        </td>
+
+                        <td class="selectwidth">
+                        @Html.DropDownListFor(a => a.TaxId, new SelectList(Model.TaxList, "Value", "Text", Model.TaxId), "-- Select --", new { id = "cbo_tax",  @class = "maintax ratewidth",@disabled = "true" })
+                        @Html.HiddenFor(x=>x.TaxId)
+                        @Html.HiddenFor(x => x.TaxPer)
+                        @Html.HiddenFor(a => a.IGSTPer) 
+                        @Html.HiddenFor(a => a.CGSTPer)
+                        @Html.HiddenFor(a => a.SGSTPer)
+                        </td>
+                        
+                         <td class="ratewidth">
+                            @Html.TextBoxFor(a => a.IGSTAmt, "{0:0.00}", new {@class = "inputwidth rightalign", @disabled = "true" })
+                        </td>
+
+                        <td class="ratewidth">
+                            @Html.TextBoxFor(a => a.CGSTAmt, "{0:0.00}", new { @class = "inputwidth rightalign", @disabled = "true" })
+                        </td>
+
+                        <td class="ratewidth">
+                            @Html.TextBoxFor(a => a.SGSTAmt, "{0:0.00}", new {@class = "inputwidth rightalign", @disabled = "true" })
+                        </td>
+
+                        <td class="ratewidth">
+                            @Html.TextBoxFor(a => a.AmtAfterTax, "{0:0.00}", new {@class = "inputwidth rightalign", @disabled = "true" })
+                        </td>
+                         <td class="ratewidth">
+                        <input type="button" id="add" value="Add" style="width:80px" class="btn btn-success" />
+                    </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+</div>
+
+<div class="container containerheight">
+    <div class="row clearleft-custom flow-offset-1">
+        <div class="col-xs-12 col-sm-6 col-lg-4">
+           @* <div class="thumbnail thumbnail-mod-1">
+                <div class="form">
+                    </div>
+                    </div>*@
+                    </div>
+          <div class="col-xs-12 col-sm-6 col-lg-4">
+            <div class="thumbnail thumbnail-mod-1">
+                <div class="form">
+                 
+                    <p class="contact"><label>Total IGST</label></p>
+                    @Html.TextBoxFor(a => a.TotalIGST, "{0:0.00}", new { @disabled = "true", @class = "rightalign" })
+
+                    <p class="contact"><label>Total CGST</label></p>
+                    @Html.TextBoxFor(a => a.TotalCGST, "{0:0.00}", new { @disabled = "true", @class = "rightalign" })
+
+                    <p class="contact"><label>Total SGST</label></p>
+                    @Html.TextBoxFor(a => a.TotalSGST, "{0:0.00}", new { @disabled = "true", @class = "rightalign" })
+
+                </div>
+            </div>
+        </div>
+        <div class="col-xs-12 col-sm-6 col-lg-4">
+            <div class="thumbnail thumbnail-mod-1">
+                <div class="form">
+                    <p class="contact"> <label>Total Qty</label></p>
+                    @Html.TextBoxFor(a => a.TotalQty, new { id = "totalqty", @disabled = "true", @class = "rightalign" })
+
+                    <p class="contact"><label>Sub Total</label></p>
+                    @Html.TextBoxFor(a => a.RMTotal, "{0:0.00}", new { @disabled = "true", @class = "amountwidth RMTotal rightalign" })
+
+                    <p class="contact"><label>Tax Amount</label></p>
+                    @Html.TextBoxFor(a => a.TaxAmount, "{0:0.00}", new { @disabled = "true", @class = "rightalign" })
+
+                    <p class="contact"><label>Amt After Tax</label> </p>
+                    @Html.TextBoxFor(a => a.TotalAmtAfterTax, "{0:0.00}", new { @disabled = "true", @class = "rightalign" })
+
+                    <p class="contact"><label>S & H</label></p>
+                    @Html.TextBoxFor(a => a.SH, "{0:0.00}", new { @class = "sh rightalign" })
+
+                   @* <p class="contact"><label>Freight & Insurance</label></p>
+                    @Html.TextBoxFor(a => a.Freight, "{0:0.000}", new { @class = "rightalign" })
+
+                    <p class="contact"><label>Other</label></p>
+                    @Html.TextBoxFor(a => a.Other, "{0:0.000}", new { @class = "rightalign" })
+
+                    <p class="contact"><label>Roundoff</label></p>
+                    @Html.TextBoxFor(a => a.RoundOff, "{0:0.000}", new { @disabled = "true", @class = "rightalign" })*@
+
+                    <p class="contact"> <label>Net Amount</label></p>
+                    @Html.TextBoxFor(a => a.NetAmount, "{0:0.00}", new { @disabled = "true", @class = "rightalign" })
+
+                    <p class="contact"><label> Amount in Words :</label> </p>
+                    @Html.TextAreaFor(a => a.Amtwords, new { @Disabled = "true", @class = "largeinputwidth" })
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <input id="submit" type="button" value="Sale RM" class="button" />
+</div>
+
+<div id="dialog-confirm" title="Remove Confirmation" style="display:none;">
+    <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;"></span>This Row will be Remove. Are you sure?</p>
+</div>

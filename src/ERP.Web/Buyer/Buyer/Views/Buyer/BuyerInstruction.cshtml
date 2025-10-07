@@ -1,0 +1,92 @@
+﻿@model ERP.Web.Areas.Buyer.Models.BuyerModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Buyer Instruction";
+}
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+
+
+<div id="message-area"></div>
+<script type="text/javascript">
+    function ShowSuccess(data) {
+        window.location.href = '@Url.Action("BuyerInstruction","Buyer")';
+        alert(data);
+    }
+
+    function readfile(input) {
+        if (input.files && input.files[0]) {
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                $('#image_preview').attr('src', e.target.result);
+            }
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    function HideForm() {
+        //When the form is submitted, we hide the form
+        $("#form-area").hide();
+    }
+
+    function ShowFailure(data) {
+        //alert(data);
+        alert("Already Exist")
+        //In the case that the AJAX call fails to communicate with the server
+        //(e.g. the user's internet connection cuts out), we should display a message to that effect
+        //$('#message-area').html("<div class='alert alert-danger'><strong>Error!</strong>The server could not be contacted and your message has not been sent. Please check your internet connection and try again later.</div>");
+    }
+</script>
+
+@section Scripts {
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $('.selectpicker').selectpicker({
+                liveSearch: true,
+                showSubtext: true
+            });
+        });
+    </script>
+}
+
+<form asp-controller="Buyer" asp-action="BuyerInstruction" enctype="multipart/form-data" method="POST">
+    @Html.ValidationSummary(true)
+    <div class="clear"></div>
+    <div class="row clearleft-custom flow-offset-1">
+        <div class="col-xs-12 col-sm-6 col-lg-4">
+            <div class="thumbnail thumbnail-mod-1">
+                <div class="form">
+                    <p class="contact">
+                        <label>Buyer</label>
+                    </p>
+                    @Html.DropDownListFor(a => a.BuyerId, new SelectList(Model.BuyerList, "Value", "Text", Model.BuyerId), "-- Select --", new { id = "cbo_buyer", @required = "true", @class = "selectpicker show-tick " })
+                    
+                    <p class="contact">@Html.LabelFor(a => a.ApplyFrom)</p>
+                    @Html.TextBoxFor(a => a.ApplyFrom, "{0:yyyy-MM-dd}", new { @required = "true", @Type = "date" })
+
+                    <p class="contact">@Html.LabelFor(a => a.Instruction)</p>
+                    @Html.TextAreaFor(a => a.Instruction, new { rows = "7", @required = "true" })
+
+                    <p class="contact">@Html.LabelFor(a => a.InstructionRefrence)</p>
+                    @Html.TextAreaFor(a => a.InstructionRefrence, new { rows = "7", @required = "true" })
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xs-12 col-sm-6 col-lg-4">
+            <div class="thumbnail thumbnail-mod-1">
+                <div class="form">
+                    <p class="contact"><label>Photo (if any)</label></p>
+                    <div style="height:165px;">
+                        <input type="file" onchange="readfile(this);" id="fileupload" name="file" multiple />
+                        <p class="contact">&nbsp;</p>
+                        <img id="image_preview" src="../../../@Model.InstructionDocument" alt="your image" width="200" height="100" />
+                        <br />
+                    </div>
+                    <p class="contact"><label>&nbsp;</label></p>
+                    <input id="Submit1" type="submit" value="Save" />
+                </div>
+            </div>
+        </div>
+    </div>
+</form>

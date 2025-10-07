@@ -1,0 +1,33 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Menu Category List";
+
+}
+<p>
+    @Html.ActionLink("Create New Menu Category", "CreateMenuCategory", "MenuCategory", "", new { @class = "btn btn-info" })
+</p>
+
+<div id="WTList"> </div>
+
+@section Scripts {
+    <script type="text/javascript">
+
+        $(document).ready(function () {
+            var url = '@Url.Action("MenuCategoryList_Partial")';
+            $('#WTList').load(url, function () {
+                $("#WTDataTable").DataTable({
+                    "lengthMenu": [
+                        [15, 25, 50, 100, 500, 1000, 5000, 10000],
+                        [15, 25, 50, 100, 500, 1000, 5000, 10000]
+                    ],
+
+                });
+            });
+        });
+
+    </script>
+}
+
+<link href="~/datatables/css/dataTables.bootstrap4.min.css" rel="stylesheet" />
+<script src="~/datatables/js/jquery.dataTables.min.js"></script>
+<script src="~/datatables/js/dataTables.bootstrap4.min.js"></script>

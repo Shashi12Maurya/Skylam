@@ -1,0 +1,91 @@
+﻿
+@model List<ERP.Domain.Entities.ViewStockTransferIssue>
+@{ int rowNumber = 1;
+    int ReportType;
+     
+     }
+@*@(Html
+            .Grid(Model)
+            .Build(columns =>
+            {
+                columns.Add(model => 0).RenderedAs(model => rowNumber++).Titled("").Css("noExl");
+                //columns.Add(model => 0).Titled("").RenderedAs(model => model.SNo == 1 ? $"<a href=" + @Url.Action("EditStockTransferRequestForIssue", "Issue", new { id = model.StockTransferIssueId }) + $" target=_blank > <img src=" + @Url.Content("~/images/edit.png") + " data-toggle='tooltip' data-placement='bottom' title='Edit'></a>" : "").Encoded(false).Filterable(false);
+                columns.Add(model => 0).Titled("").RenderedAs(model => model.SNo == 1 ? $"<a href=" + @Url.Action("PrintStockTransferIssue", "Issue", new { id = model.StockTransferIssueId, ReportType = 1 }) + $" target=_blank > <img src=" + @Url.Content("~/images/print.png") + " data-toggle='tooltip' data-placement='bottom' title='Orginal Print'></a>" : "").Encoded(false).Filterable(false);
+                columns.Add(model => 0).Titled("").RenderedAs(model => model.SNo == 1 ? $"<a href=" + @Url.Action("PrintStockTransferIssue", "Issue", new { id = model.StockTransferIssueId, ReportType = 2 }) + $" target=_blank > <img src=" + @Url.Content("~/images/print.png") + " data-toggle='tooltip' data-placement='bottom' title='Transporter Print'></a>" : "").Encoded(false).Filterable(false);
+                columns.Add(model => 0).Titled("").RenderedAs(model => model.SNo == 1 ? $"<a href=" + @Url.Action("PrintStockTransferIssue", "Issue", new { id = model.StockTransferIssueId, ReportType = 3 }) + $" target=_blank > <img src=" + @Url.Content("~/images/print.png") + " data-toggle='tooltip' data-placement='bottom' title='Supplier Print'></a>" : "").Encoded(false).Filterable(false);
+                columns.Add(model => model.SNo).RenderedAs(model => model.SNo == 1  ? $" <a href = 'javascript:void(0);' onclick = 'showJqueryDialog({model.StockTransferIssueId});' > <img src=" + @Url.Content("~/images/delete.png") + " data-toggle='tooltip' data-placement='bottom' title='Delete' > </a> " : "").Encoded(false).Css("noExl");
+                columns.Add(model => model.StockTransferIssueDate).Titled("Date").Formatted("{0:dd/MMM/yyyy}").Css("td-nowrap");
+                columns.Add(model => model.StockTransferIssueNo).Titled("Issue No.").Css("td-nowrap");
+                columns.Add(model => model.BranchName).Titled("Branch").Css("td-nowrap");
+                columns.Add(model => "TO ").Titled("");
+                columns.Add(model => model.RequestToBranchName).Titled("Issued Branch").Css("td-nowrap");
+                columns.Add(model => model.StockTransferRequestNo).Titled("Req No").Css("td-nowrap");
+                columns.Add(model => model.Full_Name).Titled("RawMaterial").Css("td-nowrap");
+                columns.Add(model => model.RequestQty+" "+model.Requestqtyunit).Titled("Request Qty").Formatted("{0:0.00}").Css("td-nowrap"); ;
+                //columns.Add(model => model.Requestqtyunit).Titled("");
+                columns.Add(model => model.IssueQty+" "+ model.Unit).Titled("Issue Qty").Formatted("{0:0.00}").Css("td-nowrap"); ;
+                //columns.Add(model => model.Unit).Titled("");
+                columns.Add(model => model.SupplierName).Titled("Supplier").Css("td-nowrap");
+                columns.Add(model => model.RackNo).Titled("Rack.").Css("td-nowrap");
+                columns.Add(model => model.LotNo).Titled("LotNo.").Css("td-nowrap");
+
+            })
+            .Filterable(false)
+            .Empty("No Data Found")
+
+)*@
+<div id="dialog-confirm" title="Delete Confirmation" style="display:none;">
+    <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;"></span>This items will be permanently deleted and cannot be recovered. Are you sure?</p>
+</div>
+<script type="text/javascript">
+    function showJqueryDialog(id) {
+        $("#dialog-confirm").dialog({
+            resizable: false,
+            height: "auto",
+            width: 400,
+            modal: true,
+            buttons: {
+                "Yes": function () {
+
+                    $.ajax({
+                        cache: false,
+                        url: '@Url.Action("DeleteStockTransferIssue")',
+                        type: "GET",
+                        data: { id: id },
+                        dataType: 'JSON',
+                        success: function (data) {
+                            alert(data);
+                        },
+                    });
+                    $(this).dialog("close");
+                    window.location.href = '@Url.Action("StockTransferIssueList", "Issue")';
+                },
+                Cancel: function () {
+                    $(this).dialog("close");
+                }
+            }
+        });
+    }
+
+
+
+    function showJavascriptDelete() {
+        var deleteUser = window.confirm('Are you sure you want to delete?');
+        if (deleteUser) {
+            //Logic to delete the item
+            alert('deleted');
+        }
+        else {
+            return false;
+        }
+    }
+
+    function ShowSuccess(data) {
+        alert(data);
+    }
+
+    function HideForm() {
+        //When the form is submitted, we hide the form
+        $("#form-area").hide();
+    }
+</script>

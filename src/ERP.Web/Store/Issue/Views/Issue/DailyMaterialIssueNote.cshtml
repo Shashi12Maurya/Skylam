@@ -1,0 +1,182 @@
+﻿@model ERP.Web.Areas.Issue.Models.IssueModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Material Issue Note";
+}
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+
+<div id="loading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+    <p style="position: absolute; top: 30%; left: 45%; color: White;">
+        Loading, please wait...<img src="../../images/ajax-loading.gif" />
+    </p>
+</div>
+@section Scripts {
+    <script type="text/javascript">
+        $(function () {
+            $("#cbo_rmcat").change(function () {
+                var id = $("#cbo_rmcat :selected").val(); //cat id
+                //alert("id:" + id);
+                //var value1 = $("#cbo_cate :selected").text(); //cat name
+                $.ajax({
+                    cache: false,
+                    url: '@Url.Action("GetRMSubCategoryList")',
+                    type: "GET",
+                    data: { rmcatid: id },
+                    dataType: 'JSON',
+                    success: function (data) {
+                        var data = JSON.parse(data);
+                        var items = [];
+                        items.push("<option value=''>" + "-- Select --" + "</option>");
+                        for (var i = 0; i < data.length; i++) {
+                            items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                        }
+                        $("#cbo_rmsubcat").html(items.join(' '));
+                        $("#cbo_rmsubcat").selectpicker('refresh');
+                    },
+                });
+            });
+        });
+
+        var chkdatefrom = 0;
+        $('input[name="ChkDateFrom"]').on('click', function () {
+            if ($(this).is(':checked')) {
+                $('input[name="DateFrom"]').prop('disabled', false)
+                $('input[name="ChkDateTo"]').prop('disabled', false)
+                chkdatefrom = 1;
+            }
+            else {
+                $('input[name="DateFrom"]').prop('disabled', true)
+                $('input[name="DateTo"]').prop('disabled', true)
+                $('input[name="ChkDateTo"]').prop('checked', false)
+                $('input[name="ChkDateTo"]').prop('disabled', true)
+                chkdatefrom = 0;
+            }
+        });
+
+        var chkdateto = 0;
+        $('input[name="ChkDateTo"]').on('click', function () {
+            if ($(this).is(':checked')) {
+                $('input[name="DateTo"]').prop('disabled', false)
+                chkdateto = 1;
+            }
+            else {
+                $('input[name="DateTo"]').prop('disabled', true)
+                chkdateto = 0;
+            }
+        });
+
+        $(function () {
+            $('#search').click(function () {
+                $("#loading").show();
+                $("#list").html('');
+                var data = {
+                    CategoryID: $("#cbo_rmcat :selected").val(),
+                    SubCategoryID: $("#cbo_rmsubcat :selected").val(),
+                    RitemId: $("#cbo_rm :selected").val(),
+                    RawMaterial: $("#RawMaterial").val(),
+                    ChkDateFromInt: chkdatefrom,
+                    DateFrom: $('#DateFrom').val(),
+                    ChkDateToInt: chkdateto,
+                    DateTo: $('#DateTo').val(),
+                }
+                //  var url = '@Url.Action("DailyMaterialIssueNote_Partial", "Issue")';
+                var urldaily = '@Url.Action("DailyMaterialIssueNoteList_Partial", "Issue")';
+                //$('#list').load(url, { obj: data, }, function () {
+                //    $("#loading").hide();
+                //});
+                $('#list2').load(urldaily, { obj: data, }, function () {
+                    $("#loading").hide();
+                });
+            });
+        });
+    </script>
+}
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $('.selectpicker').selectpicker({
+                liveSearch: true,
+                showSubtext: true
+            });
+        });
+    </script>
+
+    <div class="row clearleft-custom flow-offset-1">
+        <div class="col-xs-12 col-sm-6 col-lg-4">
+            <div class="thumbnail thumbnail-mod-1 bordernone">
+                <div class="form">
+                    <p class="contact">@Html.LabelFor(x => x.DateFrom)</p>
+                    @Html.CheckBoxFor(x => x.ChkDateFrom, new { @class = "chksearch" })
+                    @Html.TextBoxFor(a => a.DateFrom, "{0:yyyy-MM-dd}", new { @class = "datesearch", @type = "date", @disabled = "true" })
+
+                    <p class="contact">@Html.LabelFor(x => x.DateTo)</p>
+                    @Html.CheckBoxFor(x => x.ChkDateTo, new { @class = "chksearch", @disabled = "true" })
+                    @Html.TextBoxFor(a => a.DateTo, "{0:yyyy-MM-dd}", new { @class = "datesearch", @type = "date", @disabled = "true" })
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xs-12 col-sm-6 col-lg-4">
+            <div class="thumbnail thumbnail-mod-1 bordernone">
+                <div class="form">
+                <p class="contact">@Html.LabelFor(a => a.CategoryID)</p>
+                @Html.DropDownListFor(a => a.CategoryID, new SelectList(Model.RMCategoryList, "Value", "Text", Model.CategoryID), "-- Select --", new { @required = "true", id = "cbo_rmcat", @class = "selectpicker show-tick" })
+
+                <p class="contact">@Html.LabelFor(a => a.SubCategoryID)</p>
+                @Html.DropDownListFor(a => a.SubCategoryID, new SelectList(Model.RMSubCategoryList, "Value", "Text", Model.SubCategoryID), "-- Select --", new { @required = "true", id = "cbo_rmsubcat", @class = "selectpicker show-tick" })
+
+                <p class="contact">
+                    @Html.LabelFor(a => a.RitemId)
+                </p>
+                @Html.DropDownListFor(a => a.RitemId, new SelectList(Model.RMList, "Value", "Text", Model.RitemId), "-- Select --", new { id = "cbo_rm", @required = "true", @class = "selectpicker show-tick" })
+
+                </div>
+            </div>
+        </div>
+
+    <div class="col-xs-12 col-sm-6 col-lg-4">
+        <div class="thumbnail thumbnail-mod-1 bordernone">
+            <div class="form">
+                <p class="contact">@Html.LabelFor(x => x.RawMaterial)</p>
+                @Html.TextBoxFor(x => x.RawMaterial, new { @placeholder = "RM Name like" })
+
+                <p class="contact">&nbsp;</p>
+                <input type="submit" value="Search" class="" id="search" style="width:28%;" />
+                @* <input type="submit" value="Excel" class="" id="excel" style="width:29%;" />*@
+            </div>
+        </div>
+    </div>
+    </div>
+
+    <ul class="nav nav-tabs">
+        <li class="active"><a data-toggle="tab" href="#tab1"><strong>Material Issue Note</strong> </a></li>
+        <li><a id="tab1excel"><img src=@Url.Content("~/images/excel.png") title="Excel For Material Issue Note" /></a></li>
+        <li><a data-toggle="tab" href="#tab2"> Material Issue Summary</a></li>
+        <li><a id="tab2excel"><img src=@Url.Content("~/images/excel.png") title="Excel For Material Issue Summary" /></a></li>
+    </ul>
+    <div id="list2"></div>
+
+    <script src="~/js/table2excel.js" type="text/javascript"></script>
+    <script type="text/javascript">
+        $(function () {
+            $("#tab1excel").click(function () {
+                //alert("excel");
+                $("#WTDataTable").table2excel({
+                    filename: "ERPExcel"
+                });
+            });
+        });
+
+        $(function () {
+            $("#tab2excel").click(function () {
+                //alert("excel");
+                $("#WTDataTable2").table2excel({
+                    filename: "ERPExcel"
+                });
+            });
+        });
+    </script>
+  

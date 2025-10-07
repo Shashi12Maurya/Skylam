@@ -1,0 +1,108 @@
+﻿@using ERP.Domain.Entities;
+@using ERP.Web.Areas.ProductionPlan.Models
+@using Microsoft.AspNetCore.Http;
+@model IEnumerable<ProductionPlanModel>
+@{
+    int RowNumber = 1;
+}
+
+<div class="form">
+    <table id="WTDataTable" class="table table-bordered dt-responsive font12 tablecompact" width="100%" cellspacing="0" style="width:50%;">
+        <thead>
+            <tr>
+                <th>S No.</th>
+                <th></th>
+                <th></th>
+                <th>Day Lite</th>
+                <th>Order No.</th>
+                <th class="td-nowrap">Product Code </th>
+                <th>Thickness</th>
+                <th>Master Finish</th>
+                @*  <th>Plate</th> *@
+                <th>No of Plate</th>
+                <th>Plan Qty</th>
+                @*<th>Tissue/ Barrier</th>
+                <th>Range</th>
+                <th>RC</th> *@
+                <th>Running</th>
+                <th></th>
+                <td class="hidden">ProductId</td>
+                <td class="hidden">MasterFinishId</td>
+                <td class="hidden">ThicknessId</td>
+                <td class="hidden">OrderId</td>
+                <td class="hidden">TissueOrBarrierId</td>
+                <td class="hidden">RangeId</td>
+                <td class="hidden">RCId</td>
+                <td class="hidden">DayLiteId</td>
+                <td class="hidden">ProductionPlanChildId</td>
+                @*  <td class="">S No.</td> *@
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null && Model.Any())
+            {
+                foreach (var onerecord in Model)
+                {
+                    var rowClass = onerecord.RunningDayLiteId == 1 ? "steelbluerow" : onerecord.DayLiteId % 2 == 0 ? "even" : "odd";
+                    var SumOfPlates = @Model.Where(x => x.DayLiteId == onerecord.DayLiteId).Sum(x => x.NoOfPlate);
+                    var dayLiteClass = (@SumOfPlates == 10) ? "" : "bgcellred";
+                    <tr class="@rowClass">
+                        @*   <td>@(RowNumber++)</td> *@
+                        <td class="sno">@onerecord.SNo</td>
+                        <td class="editplan"> <a href='javascript:void(0);' class=""> <img src="@Url.Content("~/images/edit.png")" /> </a></td>
+                        <td class="addrow cnteralign"><a href='javascript:void(0);' class="">+</a></td>
+                        <td class="daylite">@onerecord.DayLite</td>
+                      @*   <td class="daylite @dayLiteClass">@onerecord.DayLite</td> *@
+                        <td class="td-nowrap orderno">@onerecord.OrderNo</td>
+                        <td class="productcode td-nowrap">@onerecord.ProductCode</td>
+                        @if (onerecord.ThicknessId == 1 && onerecord.THName == ".80 MM")
+                        {
+                            <td class="td-nowrap thickness">0.5 MM</td>
+                        }
+                        else
+                        {
+                            <td class="td-nowrap thickness">@onerecord.THName</td>
+                        }
+
+                        <td class="masterfinish td-nowrap">@onerecord.MasterFinish</td>
+                        <td class="noofplate rightalign">@onerecord.NoOfPlate</td>
+                        <td class="planqty rightalign">@onerecord.PlanQty</td>
+                        <td> @Html.DropDownListFor(a => onerecord.RunningDayLiteId, new SelectList(onerecord.RunningDayLiteList, "Value", "Text", onerecord.RunningDayLiteId), new { @class = "cbo_runningdaylite ratewidth" }) </td>
+                        <td class="remove"><a href='javascript:void(0);' class=""><b>X</b></a></td>
+                        @*  <td class="sno">@onerecord.SNo</td> *@
+                        <!-- Hidden fields for other properties -->
+                        <td class="hidden dayliteid">@onerecord.DayLiteId</td>
+                        <td class="hidden productid">@onerecord.ProductId</td>
+                        <td class="hidden finishid">@onerecord.FinishId</td>
+                        <td class="hidden masterfinishid">@onerecord.MasterFinishId</td>
+                        <td class="hidden thicknessid">@onerecord.ThicknessId</td>
+                        <td class="hidden orderid">@onerecord.OrderId</td>
+                        <td class="hidden tissueorbarrierid">@onerecord.TissueOrBarrierId</td>
+                        <td class="hidden rangeid">@onerecord.RangeId</td>
+                        <td class="hidden rcid">@onerecord.RCId</td>
+                        <td class="hidden productionplanchildid">@onerecord.ProductionPlanChildId</td>
+
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="12" class="text-center">No data available</td>
+                </tr>
+            }
+        </tbody>
+
+    </table>
+</div>
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+    });
+</script>
+
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>

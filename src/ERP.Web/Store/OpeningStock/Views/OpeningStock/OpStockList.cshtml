@@ -1,0 +1,103 @@
+﻿@model ERP.Web.Areas.OpeningStock.Models.OpeningStockModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "List Opening Stock";
+}
+<p>
+    @Html.ActionLink("New Opening Stock", "CreateOpStock", "OpeningStock", "", new { @class = "btn btn-info" })
+    <input type="submit" value="Excel" class="button" id="excel" style="width:29%;" />
+    &nbsp;&nbsp;
+    <input type="submit" value="Rate Upadte" class="btn btn-info" id="Rate" style="width:40%; display:none" />
+</p>
+
+<div id="WTList"> </div>
+
+@section Scripts {
+    <script type="text/javascript">
+
+        $(document).ready(function () {
+            var url = '@Url.Action("OpStockList_Partial")';
+            $('#WTList').load(url, function () {
+                $("#WTDataTable").DataTable({
+                    lengthMenu: [
+                        [25, 50, 100, 500, 1000, 2500, 5000, 10000],
+                        [25, 50, 100, 500, 1000, 2500, 5000, 10000]
+                    ],
+                });
+            });
+        });
+         $(document).ready(function () {
+            $("#Rate").hide();
+        });
+        $(document).on('blur', '.rate', function () {
+            $("#Rate").show();
+            var qty = parseFloat($(this).parents('tr').find('.qty').text());
+            //alert(qty);
+            var rate = parseFloat($(this).val());
+            //alert(rate);
+            var amount = qty * rate;
+            $(this).parents('tr').find('.amount').text(amount.toFixed(2));
+            // alert(amount);
+        });
+        $(function () {
+            $('#Rate').click(function () {
+                var list = [];
+                $('.rate').each(function (index, ele) {
+                    var actualrate = parseFloat($(this).parents('tr').find('.actualrate').text());
+                    var opstockid = parseFloat($(this).parents('tr').find('.opstockid').text());
+                    var amount = parseFloat($(this).parents('tr').find('.amount').text());
+                    var rate = parseFloat($(this).val());
+                    if (rate != actualrate) {
+                        var childata = {
+                            OpeningStockID: parseInt(opstockid),
+                            Rate: parseFloat(rate),
+                            Amount: parseFloat(amount),
+                        }
+                        list.push(childata);
+                        // alert(childata);
+                        var re = JSON.stringify(childata);
+                        console.log(re);
+                        //alert(re);
+                    }
+
+                })
+                //$(this).val('Please wait...');
+                $.ajax({
+                    type: 'POST',
+                    url: '@Url.Action("UpdateOPStockRate")',
+                    data: JSON.stringify(list),
+                    contentType: 'application/json',
+                    success: function (data) {
+                        if (data == "Record Updated") {
+                            alert('Successfully Updated');
+                            //$('#search').click();
+                             window.location.href = '@Url.Action("OpStockList", "OpeningStock")';
+                        }
+                        else {
+                            alert('Error');
+                        }
+                    },
+                    error: function (error) {
+                        console.log(error);
+                        $('#submit').val('Error');
+                    }
+                });
+            });
+        });
+    </script>
+}
+
+    <link href="~/datatables/css/dataTables.bootstrap4.min.css" rel="stylesheet" />
+    <script src="~/datatables/js/jquery.dataTables.min.js"></script>
+    <script src="~/datatables/js/dataTables.bootstrap4.min.js"></script>
+    <script src="~/js/table2excel.js" type="text/javascript"></script>
+    <script type="text/javascript">
+        $(function () {
+            $("#excel").click(function () {
+                //alert("excel");
+                $(".table").table2excel({
+                    filename: "ERPExcel"
+                });
+            });
+        });
+    </script>

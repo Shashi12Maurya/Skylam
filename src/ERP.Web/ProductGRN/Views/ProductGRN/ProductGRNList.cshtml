@@ -1,0 +1,554 @@
+﻿@using Microsoft.AspNetCore.Http;
+@model ERP.Web.Areas.ProductGRN.Models.ProductGRNModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "GRN List";
+     string ReportServiceUrl = @Context.Session.GetString("crurl");
+}
+<div id="loading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+    <p style="position: absolute; top: 30%; left: 45%; color: White;">
+        Loading, please wait...<img src="../../images/ajax-loading.gif" />
+    </p>
+</div>
+
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+
+@section Scripts {
+    <script type="text/javascript">
+
+        $(function () {
+            $("#cbo_categroyid").change(function () {
+                var value = $("#cbo_categroyid :selected").val();
+                //alert(value);
+                $.ajax({
+                    cache: false,
+                    url: '@Url.Action("GetSubCategoryList")',
+                    type: "GET",
+                    data: { catid: value },
+                    dataType: 'JSON',
+                    success: function (data) {
+                        var data = JSON.parse(data);
+                        var items = [];
+                        items.push("<option value=''>" + "-- Select --" + "</option>");
+                        for (var i = 0; i < data.length; i++) {
+                            items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                        }
+                        $("#cbo_subcategroyid").html(items.join(' '));
+
+                        $("#cbo_subcategroyid").selectpicker('refresh');
+                    },
+                });
+            });
+        });
+
+
+        $(function () {
+            $("#cbo_subcategroyid").change(function () {
+                var SubCatid = $("#cbo_subcategroyid :selected").val();
+                //alert(SubCatid);
+                $.ajax({
+                    cache: false,
+                    url: '@Url.Action("GetProductCodeList")',
+                    type: "GET",
+                    data: { SubCatid: SubCatid },
+                    dataType: 'JSON',
+                    success: function (data) {
+                        var data = JSON.parse(data);
+                        var items = [];
+                        items.push("<option value=''>" + "-- Select --" + "</option>");
+                        for (var i = 0; i < data.length; i++) {
+                            items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                        }
+                        $("#FitemId").html(items.join(' '));
+                        $("#FitemId").selectpicker('refresh');
+                    },
+                });
+            });
+        });
+
+
+
+
+
+
+        var chkgrndatefrom = 0;
+        $('input[name="ChkGRNDateFrom"]').on('click', function () {
+            if ($(this).is(':checked')) {
+                $('input[name="GRNDateFrom"]').prop('disabled', false)
+                $('input[name="ChkGRNDateTo"]').prop('disabled', false)
+
+                chkgrndatefrom = 1;
+                $("#ChkGRNDateFrom").val(chkgrndatefrom);
+
+            }
+            else {
+                $('input[name="GRNDateFrom"]').prop('disabled', true)
+                $('input[name="GRNDateTo"]').prop('disabled', true)
+                $('input[name="ChkGRNDateTo"]').prop('checked', false)
+                $('input[name="ChkGRNDateTo"]').prop('disabled', true)
+
+                chkgrndatefrom = 0;
+            }
+        });
+
+        var chkgrndateto = 0;
+        $('input[name="ChkGRNDateTo"]').on('click', function () {
+            if ($(this).is(':checked')) {
+                $('input[name="GRNDateTo"]').prop('disabled', false)
+                chkgrndateto = 1;
+            }
+            else {
+                $('input[name="GRNDateTo"]').prop('disabled', true)
+                chkgrndateto = 0;
+            }
+        });
+
+        $(function () {
+            $('#search').click(function () {
+                $("#WTDataTable").DataTable().draw();
+            });
+        });
+
+        $(document).ready(function () {
+                $("#WTDataTable").DataTable({
+                    destroy: true,
+                    "processing": true, // for show progress bar
+                    "serverSide": true, // for process server side
+                    "filter": true, // this is for disable filter (search box)
+                    "orderMulti": false, // for disable multiple column at once
+                    "searching": false,
+                    "ajax": {
+                        "url": "@Url.Action("LoadDataGRNList")",
+                        "type": "POST",
+                        "datatype": "json",
+                        "data": function (d) {
+                            return $.extend({}, d, {
+                                "BranchId": $("#cbo_branch :selected").val(),
+                                "SupplierId": $("#cbo_supplier :selected").val(),
+                                // "OrderId": $("#cbo_orderno :selected").val(),
+                                "ProductGRNNo": $("#ProductGRNNo").val(),
+                                "ChallanNo": $("#ChallanNo").val(),
+                                "BillNo": $("#BillNo").val(),
+                                "ProductPONo": $("#ProductPONo").val(),
+                                "ProductName": $("#ProductName").val(),
+                                "ChkGRNDateFromInt": chkgrndatefrom,
+                                "GRNDateFrom": $("#GRNDateFrom").val(),
+                                "ChkGRNDateToInt": chkgrndateto,
+                                "GRNDateTo": $("#GRNDateTo").val(),
+
+                            "FItemCategory_ID": parseInt($("#cbo_categroyid :selected").val()),
+                            "FItemSubCategory_ID": parseInt($("#cbo_subcategroyid :selected").val()),
+                            "FItemId": parseInt($("#FitemId :selected").val()),
+                            });
+                        }
+                    },
+
+                    "columns": [
+                    {
+                        "data": null,
+                        "autoWidth": true,
+                        "render": function (data, type, row, meta) {
+                            if (@Context.Session.GetInt32("allowdel") == 1) {
+                                return '<a href="#" onclick="showJqueryDialog(\'' + data.productGRNId + '\');" title="Delete">' + '<img src="' + '@Url.Content("~/images/delete.png")' + '" /></a>';
+                            } else {
+                                return "";
+                            }
+                        }
+                    },
+                        { "data": "productGRNNo", "name": "ProductGRNNo", "autoWidth": true },
+                        {
+                        "data": "productGRNDate",
+                            "name": "ProductGRNDate",
+                            "autoWidth": true,
+                            render: function (data) {
+                                return moment(data).format('DD/MMM/YYYY');
+                            }
+                        },
+                       { "data": "supplierName", "name": "SupplierName", "autoWidth": true },
+                        { "data": "billNo", "name": "BillNo", "autoWidth": true, },
+                        {
+                            "data": "billDate",
+                            "name": "BillDate",
+                            "autoWidth": true,
+                            render: function (data) {
+                                return moment(data).format('DD/MMM/YYYY');
+                            }
+                        },
+                        { "data": "challanNo", "name": "ChallanNo", "autoWidth": true, },
+                        {
+                            "data": "challanDate",
+                            "name": "ChallanDate",
+                            "autoWidth": true,
+                            render: function (data) {
+                                return moment(data).format('DD/MMM/YYYY');
+                            }
+                        },
+                        { "data": "code", "name": "Code", "autoWidth": true, },
+                        { "data": "name", "name": "Name", "autoWidth": true, },
+                        // { "data": "productSizeName", "name": "ProductSizeName", "autoWidth": true, },
+                        // { "data": "clName", "name": "CLName", "autoWidth": true, },
+                        {
+                            "data": null,
+                            "className": "rightalign",
+                            "render": function (data) {
+                                console.log(data);
+                                return data.grnQty;
+                            }
+                        },
+                    {
+                        "data": null,
+                        "render": function (data, type, row, meta) {
+                            if (data.productGRNQRLogId > 0) {
+                                // Already QR generated → Show print link
+                                return '<a href="' + '@ReportServiceUrl' + 'ProductBarcode/ProductBarcode/ProductGRNBarcodePrint?' +
+                                    'productid=' + data.fItemId +
+                                    '&productGRNChildId=' + data.productGRNChildId +
+                                    '&sourceofqr=8" target="_blank" title="Print Barcode">' +
+                                    '<img src="@Url.Content("~/images/print.png")" />' +
+                                    '</a>';
+                            } else {
+                                // QR not generated → Show Generate button
+                                return `
+                        <button class="btn btn-sm btn-primary" onclick="showJqueryDialogview(${data.productGRNChildId})">
+                            Generate QR
+                        </button>
+                    `;
+                            }
+                        }
+                    },
+
+                    // {
+                    //     "data": null,
+                    //     "orderable": false,
+                    //     "className": "noExl",
+                    //     "render": function (data, type, row) {
+                    //         if (data.productGRNQRLogId > 0) {
+                    //             return '<a href="#" onclick="QRDetails(' + row.productGRNChildId + ');" title="View">View QR</a>';
+                    //     }
+                      
+                    //     else{
+                    //         return `<span class="text-success">-</span>`;
+                    //     }
+                    // }
+                    // },
+                    // {
+                    //     "data": null,
+                    //     "autoWidth": true,
+                    //     "className": "cnteralign",
+                    //     "render": function (data, type, row, meta) {
+                    //         if (data.productGRNQRLogId > 0) {
+                    //             return '<a href="' + '@ReportServiceUrl' + 'ProductBarcode/ProductBarcode/ProductGRNBarcodePrint?' +
+                    //                 'productid=' + data.fItemId +
+                    //                 '&productGRNChildId=' + data.productGRNChildId +
+                    //                 '&sourceofqr=8" target="_blank" title="Print Barcode">' +
+                    //                 '<img src="@Url.Content("~/images/print.png")" />' +
+                    //                 '</a>';
+                    //         }
+                    //         else {
+                    //             return `<span class="text-success">-</span>`;
+                    //         }
+                    //     }
+                    // },
+                    { "data": "productPONo", "name": "ProductPONo", "autoWidth": true },
+                    { "data": "referenceNumber", "name": "ReferenceNumber", "autoWidth": true },
+                    { "data": "remark", "name": "Remark", "autoWidth": true },
+                     { "data": "userName", "name": "UserName", "autoWidth": true }
+                 
+
+
+                ],
+                        "footerCallback": function (row, data, start, end, display) {
+                        var api = this.api();
+                        var quantity = 0;
+                        data.forEach(element => {
+                            quantity += parseFloat(element.grnQty);
+                        });
+                        // Update the footer column with the calculated value
+                            $(api.column(10).footer()).html(quantity);
+                    },
+                    "drawCallback": function (settings) {
+                        if ($('#WTDataTable tbody tr').length === 1) {
+                            $('#WTDataTable tfoot tr').hide();
+                            $('#WTDataTable tfoot th').hide();
+                        } else {
+                            $('#WTDataTable tfoot tr').show();
+                            $('#WTDataTable tfoot th').show();
+                        }
+                    }
+                });
+            
+        });
+    </script>
+}
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+        if ($('#WTDataTable tbody tr').length === 0) {
+            $('#WTDataTable tfoot tr').hide();
+            $('#WTDataTable tfoot th').hide();
+        } else {
+            $('#WTDataTable tfoot tr').show();
+            $('#WTDataTable tfoot th').show();
+        }
+    });
+
+    // function showJqueryDialogview(productPOChildId) {
+    //     var url = '@Url.Action("CreateGRNQR", "ProductGRN")';
+
+    //     $.ajax({
+    //         url: url,
+    //         data: { productPOChildId: productPOChildId },
+    //         type: "GET",
+    //         success: function (result) {
+    //             alert(result);
+    //            // alert("Saved successfully");
+    //             location.reload();
+    //         },
+    //         error: function () {
+    //             alert("Error loading GRN form.");
+    //         }
+    //     });
+    // }
+    // 🔁 Step 1: Declare a global variable
+    var selectedProductPOChildId = null;
+
+    function showJqueryDialogview(productGRNChildId) {
+       // alert(productGRNChildId);
+        selectedProductPOChildId = productGRNChildId; // 🔁 Step 2: Assign the value here
+        console.log("Assigned to var:", selectedProductPOChildId);
+
+        var url = '@Url.Action("RacKList", "ProductGRN")';
+
+        $.ajax({
+            url: url,
+            data: { productGRNChildId: productGRNChildId },
+            type: "GET",
+            success: function (result) {
+                if ($('#grnDialog').length === 0) {
+                    $('body').append('<div id="grnDialog"></div>');
+                }
+
+                $('#grnDialog').html(result).dialog({
+                    title: 'QR Generate',
+                    modal: true,
+                    width: 450,
+                    height: 250,
+                    resizable: false,
+                    draggable: true,
+                    open: function () {
+                        $('#ProductGRNChildId').val(selectedProductPOChildId);
+                    }
+                });
+            },
+            error: function () {
+                alert("Error loading GRN form.");
+            }
+        });
+    }
+
+
+    function QRDetails(productGRNChildId) {
+       // alert(productGRNChildId);
+        $(this).parents('tbody').find('tr').each(function (index, element) {
+            $(element).css('background-color', 'white');
+        });
+        var url = '@Url.Action("QRCodeDetails", "ProductGRN", new { @area = "ProductGRN" })';
+        $("#qrdetails").dialog({
+            title: 'QR Code List',
+            autoOpen: false,
+            resizable: false,
+            height: 500,
+            width: 900,
+            show: { effect: 'drop', direction: "up" },
+            modal: true,
+            draggable: true,
+            open: function (event, ui) {
+                $(this).load(url, { productGRNChildId: productGRNChildId });
+            },
+            close: function (event, ui) {
+                $(this).dialog('close');
+            }
+        });
+        $("#qrdetails").dialog('open');
+        return false;
+    }
+
+
+
+
+
+    function showJqueryDialog(id) {
+        alert(id);
+        $("#dialog-confirm").dialog({
+            resizable: false,
+            height: "auto",
+            width: 400,
+            modal: true,
+            buttons: {
+                "Yes": function (data) {
+                    $.ajax({
+                        cache: false,
+                        url: '@Url.Action("Delete")',
+                        type: "GET",
+                        data: { id: id },
+                        dataType: 'JSON',
+                        success: function (data) {
+                            alert(data);
+                            $("#search").click();
+                        },
+                    });
+                    $(this).dialog("close");
+
+                },
+                Cancel: function () {
+                    $(this).dialog("close");
+                }
+            }
+        });
+    }
+
+</script>
+<div id="dialog-confirm" title="Cancel Confirmation" style="display:none;">
+    <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;"></span>Product GRN will be permanently deleted and cannot be recovered. Are you sure?</p>
+</div>
+<div id="grnDialog"></div>
+<div id="qrdetails"></div>
+<div class="row clearleft-custom flow-offset-1">
+   
+
+    <div class="col-xs-12 col-sm-6 col-lg-3">
+        <div class="thumbnail thumbnail-mod-1 bordernone">
+            <div class="form">
+              
+                <p class="contact">@Html.LabelFor(a => a.FItemCategory_ID)</p>
+                @Html.DropDownListFor(a => a.FItemCategory_ID, new SelectList(Model.FitemCategoryList, "Value", "Text", Model.FItemCategory_ID), "-- Select --", new { id = "cbo_categroyid", @class = "selectpicker show-tick " })
+
+                <p class="contact">@Html.LabelFor(a => a.FItemSubCategory_ID)</p>
+                @Html.DropDownListFor(a => a.FItemSubCategory_ID, new SelectList(Model.FitemSubCategoryList, "Value", "Text", Model.FItemSubCategory_ID), "-- Select --", new { id = "cbo_subcategroyid", @class = "selectpicker show-tick " })
+                <p class="contact">@Html.LabelFor(x => x.FItemId)</p>
+                @Html.DropDownListFor(a => a.FItemId, new SelectList(Model.ProductCodeList, "Value", "Text", Model.FItemId), "-- Select --", new { id = "FitemId", @class = "selectpicker show-tick ", @required = "true" })
+
+            </div>
+        </div>
+    </div>
+
+
+    <div class="col-xs-12 col-sm-6 col-lg-3">
+        <div class="thumbnail thumbnail-mod-1 bordernone">
+            <div class="form">
+              @*   <p class="contact">@Html.LabelFor(a => a.BranchId)</p>
+                @Html.DropDownListFor(a => a.BranchId, new SelectList(Model.BranchList, "Value", "Text", Model.BranchId), "-- Select --", new { @required = "true", id = "cbo_branch", @class = "selectpicker show-tick" })
+ *@
+                <p class="contact">@Html.LabelFor(a => a.SupplierId)</p>
+                @Html.DropDownListFor(a => a.SupplierId, new SelectList(Model.SupplierList, "Value", "Text", Model.SupplierId), "-- Select --", new { @required = "true", id = "cbo_supplier", @class = "selectpicker show-tick" })
+
+
+
+                <p class="contact">@Html.LabelFor(x => x.ChallanNo)</p>
+                @Html.TextBoxFor(x => x.ChallanNo, new { @placeholder = "Challan No like" })
+
+                <p class="contact">@Html.LabelFor(x => x.BillNo)</p>
+                @Html.TextBoxFor(x => x.BillNo, new { @placeholder = "Bill No like" })
+            </div>
+        </div>
+    </div>
+    <div class="col-xs-12 col-sm-6 col-lg-3">
+        <div class="thumbnail thumbnail-mod-1 bordernone">
+            <div class="form">
+
+                <p class="contact">@Html.LabelFor(x => x.ProductGRNNo)</p>
+                @Html.TextBoxFor(x => x.ProductGRNNo, new { @placeholder = "GRN No like" })
+
+                <p class="contact">@Html.LabelFor(a => a.GRNDateFrom) </p>
+                @Html.CheckBoxFor(x => x.ChkGRNDateFrom, new { @class = "chksearch" })
+                @Html.TextBoxFor(a => a.GRNDateFrom, "{0:yyyy-MM-dd}", new { @class = "datesearch", @type = "date", @disabled = "true" })
+
+                <p class="contact">@Html.LabelFor(a => a.GRNDateTo) </p>
+                @Html.CheckBoxFor(x => x.ChkGRNDateTo, new { @class = "chksearch", @disabled = "true" })
+                @Html.TextBoxFor(a => a.GRNDateTo, "{0:yyyy-MM-dd}", new { @class = "datesearch", @type = "date", @disabled = "true" })
+
+            </div>
+        </div>
+    </div>
+    <div class="col-xs-12 col-sm-6 col-lg-3">
+        <div class="thumbnail thumbnail-mod-1 bordernone">
+            <div class="form">
+                <p class="contact">&nbsp;</p>
+                <input type="submit" value="Search" class="" id="search" style="width:28%;" />
+                <input type="submit" value="Excel" class="" id="excel" style="width:29%;" />
+            </div>
+        </div>
+    </div>
+</div>
+
+<table id="WTDataTable" class="table table-striped table-bordered dt-responsive nowrap" width="100%" cellspacing="0">
+    <thead>
+        <tr>
+            <th>Del</th>
+            <th>GRN No.</th>
+            <th>GRN Date</th>
+            <th>Supplier</th>
+            <th>Bill</th>
+            <th>Bill Dt.</th>
+            <th>Challan</th>
+            <th>Challan Dt.</th>
+            <@* th>Order No.</th> *@
+            <th>Code</th>
+            <th>Name</th>
+@*             <th>Size</th>
+            <th>Color</th> *@
+            <th>Qty</th>
+            <th>QR</th>
+           @*  <th>View QR</th> *@
+            <th>PONO</th>
+            <th>Reference Number</th>
+            <th>Remark</th>
+            <th>User Name </th>
+        </tr>
+    </thead>
+    <tbody></tbody>
+    <tfoot>
+        <tr>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th class="rightalign">Total</th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th> 
+
+        </tr>
+    </tfoot>
+</table>
+
+<script src="~/js/table2excel.js" type="text/javascript"></script>
+<script type="text/javascript">
+    $(function () {
+        $("#excel").click(function () {
+            //alert("excel");
+            $(".table").table2excel({
+                filename: "ERPExcel"
+            });
+        });
+    });
+</script>
+
+<link href="~/datatables/css/dataTables.bootstrap4.min.css" rel="stylesheet" />
+<script src="~/datatables/js/jquery.dataTables.min.js"></script>
+<script src="~/datatables/js/dataTables.bootstrap4.min.js"></script>

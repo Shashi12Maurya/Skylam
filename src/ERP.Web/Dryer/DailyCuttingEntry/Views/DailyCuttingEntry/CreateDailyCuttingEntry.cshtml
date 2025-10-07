@@ -1,0 +1,89 @@
+@model ERP.Web.DailyCuttingEntryModel;
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Create Daily Cutting  Entry";
+}
+
+@section Scripts {
+    <script type="text/javascript">
+        $(document).on('keydown', '.noOfSheets ', function (e) { -1 !== $.inArray(e.keyCode, [46, 8, 9, 27, 13, 110, 190]) || (/65|67|86|88/.test(e.keyCode) && (e.ctrlKey === true || e.metaKey === true)) && (!0 === e.ctrlKey || !0 === e.metaKey) || 35 <= e.keyCode && 40 >= e.keyCode || (e.shiftKey || 48 > e.keyCode || 57 < e.keyCode) && (96 > e.keyCode || 105 < e.keyCode) && e.preventDefault() });
+        $(document).ready(function () {
+            $('.selectpicker').selectpicker({
+                liveSearch: true,
+                showSubtext: true
+            });
+        });
+
+        $(function () {
+            $("#cbo_planno").change(function () {
+                var KraftPaperCuttingPlanMasterId = $("#cbo_planno :selected").val();
+                $("#DailyChildTable").html('');
+                $('#loading').show();
+
+                var url = '@Url.Action("KraftPaperCuttingPlanDetails_Partial", "DailyCuttingEntry")';
+                $('#DailyChildTable').load(url, { KraftPaperCuttingPlanMasterId: KraftPaperCuttingPlanMasterId }, function () {
+                    $('#loading').hide();
+                });
+            });
+        });
+
+    </script>
+}
+
+<div class="clear"></div>
+<div class="container containerheight">
+    <div class="row clearleft-custom flow-offset-1">
+        <div class="col-xs-12 col-sm-6 col-lg-4">
+            <div class="thumbnail thumbnail-mod-1">
+                <div class="form">
+                    @Html.HiddenFor(a => a.DailyCuttingEntryMasterId, new { id = "dailyCuttingEntryMasterId" })
+                    @Html.HiddenFor(a => a.EditMode)
+
+                    <p class="contact">
+                        @Html.LabelFor(a => a.CuttingEntryNo)
+                    </p>
+                    @Html.TextBoxFor(a => a.CuttingEntryNo, new { @autocomplete = "off", maxlength = "25", @disabled = "true" })
+
+                    <p class="contact">
+                        @Html.LabelFor(a => a.DailyCuttingEntryDate)
+                    </p>
+                    @Html.TextBoxFor(a => a.DailyCuttingEntryDate, "{0:yyyy-MM-dd}", new { @type = "date" })
+
+                    <p class="contact">
+                        @Html.LabelFor(a => a.ShiftId)
+                    </p>
+                    @Html.DropDownListFor(a => a.ShiftId, new SelectList(Model.ShiftList, "Value", "Text", Model.ShiftId), "-- Select --", new { id = "cbo_shift", @required = "true", @class = "selectpicker show-tick" })
+                    <p class="contact">
+                        @Html.LabelFor(a => a.KraftPaperCuttingPlanMasterId)
+                    </p>
+                    @Html.DropDownListFor(a => a.KraftPaperCuttingPlanMasterId, new SelectList(Model.KraftPaperCuttingPlanNoList, "Value", "Text", Model.KraftPaperCuttingPlanMasterId), "-- Select --", new { id = "cbo_planno", @required = "true", @class = "selectpicker show-tick" })
+
+                    <p class="contact">
+                        @Html.LabelFor(a => a.Remark)
+                    </p>
+                    @Html.TextAreaFor(a => a.Remark, new { @required = "true", autocomplete = "off", row = "3", id = "remark" })
+
+                </div>
+            </div>
+        </div>
+
+       @*  <div class="col-xs-12 col-sm-8 col-lg-8">
+            <div class="thumbnail thumbnail-mod-1">
+                <div class="form">
+                  
+                </div>
+            </div>
+        </div> *@
+    </div>
+</div>
+<div id="DailyChildTable" style="max-width: 60%; ">
+
+</div>
+
+
+<div id="dialog-confirm" title="Remove Confirmation" style="display:none;">
+    <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;"></span>This Row will be Remove. Are you sure?</p>
+</div>
+
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>

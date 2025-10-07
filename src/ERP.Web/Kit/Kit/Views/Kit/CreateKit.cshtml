@@ -1,0 +1,222 @@
+﻿@using Microsoft.AspNetCore.Http
+@model ERP.Web.Areas.Kit.Models.KitModel;
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Create Kit";
+    string ReportServiceUrl = @Context.Session.GetString("crurl");
+}
+
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+
+<div id="loading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+    <p style="position: absolute; top: 30%; left: 45%; color: White;">
+        Loading, please wait...<img src="../../images/ajax-loading.gif" />
+    </p>
+</div>
+<style>
+    .ratewidth {
+        width: 285px !important;
+        border-right: 0px solid;
+        padding-left: 8px !important;
+    }
+
+    .selectwidth {
+        width: 502px !important;
+        border-right: 0px solid;
+    }
+</style>
+@section Scripts {
+}
+
+<script type="text/javascript">
+
+    $(document).on('keydown', ' #Qty', function (e) { -1 !== $.inArray(e.keyCode, [46, 8, 9, 27, 13, 110, 190]) || (/65|67|86|88/.test(e.keyCode) && (e.ctrlKey === true || e.metaKey === true)) && (!0 === e.ctrlKey || !0 === e.metaKey) || 35 <= e.keyCode && 40 >= e.keyCode || (e.shiftKey || 48 > e.keyCode || 57 < e.keyCode) && (96 > e.keyCode || 105 < e.keyCode) && e.preventDefault() });
+
+
+    $(document).ready(function () {
+
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+
+    //$("#cbo_fitemid").change(function () {
+    // alert("kff");
+    //    var data = {
+    //        FItemId: parseInt($("#cbo_fitemid :selected").val()),
+    //    };
+    //    var value = data.FItemId;
+    //    if (value > 0) {
+    //        var url = '@Url.Action("ProductKit_Partial", "Kit")';
+    //        $("#loading").show();
+    //        $.post(url, { FItemId: data.FItemId }, function (result) {
+    //            $("#loading").hide();
+    //            $('#orderdetailsItemsbody').html(result);
+    //        });
+    //    }
+    //});
+    });
+
+    $(function () {
+        $("#cbo_fitemid").change(function () {
+            var FItemId = $("#cbo_fitemid :selected").val();
+            var url = '@Url.Action("ProductKit_Partial", "Kit")';
+            $('#loading').show();
+            $('#kitdata').load(url, { FItemId: FItemId }, function () {
+                $("#loading").hide();
+            });
+            //$('#ddlproducts').load(url);
+        });
+    });
+
+
+</script>
+<script type="text/javascript">
+
+    $(function () {
+        $('#submit').click(function () {
+
+            var isAllValid = true;
+            var Name = $("#KitName").val();
+
+            //if (Name == "") {
+            //    alert("Please Enter Kit Name ");
+            //    $('#KitName').focus().select();
+            //    return;
+            //}
+
+            //var Code = $("#KitCode").val();
+
+            //if (Code == "") {
+            //    alert("Please Enter Kit Code ");
+            //    $('#KitCode').focus().select();
+            //    return;
+            //}
+
+            var Product = $("#cbo_fitemid :selected").val();
+            if (Product <= 0) {
+                alert("Please select Product");
+                return;
+            }
+            var list = [];
+
+            $('#orderdetailsItemstable tbody .mycontainer').each(function (index, ele) {
+
+                var orderItem = {
+                    Qty: parseInt($('.qty', this).val()),
+                    ProductId: parseInt($('.Productid', this).val()),
+                    SNo: 0,
+                };
+                list.push(orderItem);
+
+            });
+
+
+
+            if (isAllValid) {
+                var orderdata = {
+                    KitMasterID: parseInt($('#KitMasterID').val()),
+                    KitChildID: parseInt($('#KitChildID').val()),
+                    SNo: parseInt($('#serialNo').val()),
+                   // KitCode: $('#KitCode').val(),
+                    FItemId: parseInt($('#cbo_fitemid').val()),
+                    KitCode: '-',
+                    KitName: '-',
+                   // KitName: $('#KitName').val(),
+                    Remark: $('#remark').val(),
+                    EditMode: parseInt($('#EditMode').val()),
+                    KitChildModel: list
+                }
+
+                var re = JSON.stringify(orderdata);
+                console.log(re);
+                //alert(re);
+         // return;
+                if (orderdata.KitChildModel.length > 0) {
+                    $(this).val('Please wait...');
+                    $("#loading").show();
+                    $.ajax({
+                        type: 'POST',
+                        url: '@Url.Action("Save")',
+                        data: JSON.stringify(orderdata),
+                        contentType: 'application/json',
+                        success: function (data) {
+                            if (data == "Record Save") {
+
+                                alert('Successfully saved');
+                                list = [];
+                                window.location.href = '@Url.Action("CreateKit", "Kit")';
+                                $("#loading").hide();
+                            }
+                            else if (data == "Record Updated") {
+                                alert('Successfully Updated');
+                                window.location.href = '@Url.Action("CreateKit", "Kit")';
+                            }
+                            $('#submit').val('Save');
+                            $("#loading").hide();
+                        },
+                        error: function (error) {
+                            console.log(error);
+                            $('#submit').val('Save');
+                            $("#loading").hide();
+                        }
+                    });
+                }
+                else {
+                    alert("Please Add Row")
+                }
+            }
+
+        });
+    });
+
+</script>
+<div class="clear"></div>
+<div class="container containerheight">
+    <div class="row clearleft-custom flow-offset-1">
+        <div class="col-xs-12 col-sm-6 col-lg-4">
+            <div class="thumbnail thumbnail-mod-1">
+                <div class="form">
+                 @*   @Html.TextBoxFor(a => a.KitMasterID, new { id = "KitMasterID" })*@
+               @*
+                    @Html.TextBoxFor(a => a.EditMode, new { id = "EditMode" })*@
+                    @Html.HiddenFor(a => a.SNo, new { id = "serialNo" })
+                   @* <p class="contact">
+                        @Html.LabelFor(a => a.KitName)
+                    </p>
+                    @Html.TextBoxFor(a => a.KitName, new {@autocomplete = "off"})
+                    <p class="contact">
+                        @Html.LabelFor(a => a.KitCode)
+                    </p>
+                    @Html.TextBoxFor(a => a.KitCode, new {@autocomplete = "off"})*@
+                    <p class="contact">
+                        @Html.LabelFor(a => a.FItemId)
+                    </p>
+                    @Html.DropDownListFor(a => a.FItemId, new SelectList(Model.ProductList, "Value", "Text", Model.FItemId), "-- Select --", new { id = "cbo_fitemid", @required = "true", @class = "selectpicker show-tick " })
+
+                    <p class="contact">
+                        @Html.LabelFor(a => a.Remark)
+                    </p>
+                    @Html.TextAreaFor(a => a.Remark, new {id="remark", @autocomplete = "off"})
+                </div>
+            </div>
+        </div>
+       
+    </div>
+</div>
+
+<div id="kitdata">
+</div>
+<div>
+    <input id="submit" type="button" value="Save" class="button" />
+</div>
+<div id="dialog-confirm" title="Remove Confirmation" style="display:none;">
+    <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;"></span>This Kit will be permanently deleted and cannot be recovered. Are you sure?</p>
+</div>
+<link href="~/datatables/css/dataTables.bootstrap4.min.css" rel="stylesheet" />
+<script src="~/datatables/js/jquery.dataTables.min.js"></script>
+<script src="~/datatables/js/dataTables.bootstrap4.min.js"></script>
+<script src="~/js/table2excel.js" type="text/javascript"></script>

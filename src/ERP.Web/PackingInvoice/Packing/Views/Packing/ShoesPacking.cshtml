@@ -1,0 +1,353 @@
+﻿@model ERP.Web.Areas.Packing.Models.PackingModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Shoes Packing";
+}
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+@section Scripts {
+    <script type="text/javascript">
+
+        //$(document).on('keydown', '#Barcode, #Qty, .barcode, .packqty, .totalqty', function (e) { -1 !== $.inArray(e.keyCode, [46, 8, 9, 27, 13, 110, 190]) || (/65|67|86|88/.test(e.keyCode) && (e.ctrlKey === true || e.metaKey === true)) && (!0 === e.ctrlKey || !0 === e.metaKey) || 35 <= e.keyCode && 40 >= e.keyCode || (e.shiftKey || 48 > e.keyCode || 57 < e.keyCode) && (96 > e.keyCode || 105 < e.keyCode) && e.preventDefault() });
+
+        $(document).ready(function () {
+            $('#cbo_buyer').focus().select();
+        });
+
+        $(document).on('click', '#lnk', function () {
+            //alert("checked all ");
+            var seename = $('#lnk').text();
+            //alert("seename:" + seename);
+            if (seename === "Select All") {
+                //alert("if");
+                $('.chk').prop("checked", true);
+                $('#lnk').text("Unselect All");
+                $('.table tbody tr').addClass("select");
+            }
+            else {
+                //alert("else");
+                $('.chk').prop("checked", false);
+                $('#lnk').text("Select All");
+                $('.table tbody tr').removeClass("select");
+            }
+            CheckQtyAndCartonNo();
+        });
+
+        $(document).on('click', '.chk', function () {
+            //alert("checked in ");
+            var cartonno = 0;
+            var chkcartonno = 0;
+
+            if ($(this).prop("checked") == true) {
+                $(this).parents('tr').css('background-color', '#b3daf1');
+                //
+
+                //RowAdd(this);
+                cartonno = parseInt($(this).parents('tr').find(".cartonno").text());
+                chkcartonno = 0;
+                $('.table tbody tr').each(function (index, ele) {
+                    chkcartonno = parseInt($(this).find(".cartonno").text());
+                    if (cartonno == chkcartonno) {
+                        $(this).addClass("select");
+                        $(this).removeClass("deselect");
+                    }
+                });
+
+            }
+            else if ($(this).prop("checked") == false) {
+                //alert("Checkbox is unchecked.");
+                //$(this).parents('tr').find(".wpqty").prop('disabled', true);
+                //$(this).parents('tr').find(".wpremark").prop('disabled', true);
+
+                // clicked row
+                //$(this).parents('tbody').find('tr').each(function (index, element) {
+                //    $(element).css('background-color', 'white');
+                //});
+                $(this).parents('tr').css('background-color', '#f5f5f5');
+                //
+
+                //RowDelete(this);
+                cartonno = parseInt($(this).parents('tr').find(".cartonno").text());
+                chkcartonno = 0;
+                $('.table tbody tr').each(function (index, ele) {
+                    chkcartonno = parseInt($(this).find(".cartonno").text());
+                    if (cartonno == chkcartonno) {
+                        //$(this).addClass("deselect");
+                        $(this).removeClass("select");
+                    }
+                });
+
+            }
+            CheckQtyAndCartonNo();
+        });
+
+        function CheckQtyAndCartonNo() {
+            //alert("inside function");
+
+            var ttlqty = 0;
+            var ttlcarton = 0;
+
+            var chkcartonno = 0;
+            var cartonno = 0;
+            var status = 0;
+
+            $('.table tbody tr').each(function (index, ele) {
+                if ($(this).find('.chk').prop("checked") == true) {
+                    ttlcarton = ttlcarton + 1;
+                }
+
+                //chkqty = $(this).text();
+                //if ($(this).text() == "select") {
+                //    ttlqty = ttlqty + parseInt($(this).parents('tr').find(".qty").text());
+                //}
+            });
+
+            $('.table tbody tr.select').each(function (index, ele) {
+                ttlqty = ttlqty + parseInt($(this).find(".qty").text());
+            });
+
+            //alert("noofcarton :" + noofcarton);
+            $('#ttlcarton').text(ttlcarton);
+            //alert("total qty checked :" + ttlqty);
+            $('#ttlqty').text(ttlqty);
+
+        }
+
+        $(function () {
+            $("#cbo_buyer").change(function () {
+                var buyerid = $("#cbo_buyer :selected").val();
+
+                var data = {
+                    BuyerId: $('#cbo_buyer :selected').val()
+                }
+                var url = '@Url.Action("ShoesPacking_Partial", "Packing")';
+                $('#shoescartonlistforpacking').load(url, { search: data, }, function () {
+                });
+
+                @*$.ajax({
+                    cache: false,
+                    url: '@Url.Action("GetOrderNoList")',
+                    type: "GET",
+                    data: { BuyerId: buyerid },
+                    dataType: 'JSON',
+                    success: function (data) {
+                        var data = JSON.parse(data);
+                        var items = [];
+                        items.push("<option value=''>" + "-- Select --" + "</option>");
+                        for (var i = 0; i < data.length; i++) {
+                            items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                        }
+                        $("#cbo_orderno").html(items.join(' '));
+                    },
+                });
+                $('#cbo_orderno').focus().select();*@
+            });
+        });
+         
+        $(function () {
+            $('#submit').click(function () {
+                //alert("save");
+
+                var isAllValid = true;
+
+                var editmode = $('#EditMode').val();
+                //alert(editmode);
+
+                var buyerid = $("#cbo_buyer :selected").val();
+                if (buyerid == undefined || buyerid <= 0) {
+                    alert("Please select Buyer.");
+                    return;
+                }
+
+                var norow = $('.table tbody').html();
+                //alert(norow);
+                if (norow === undefined) {
+                    alert("Please check Buyer.");
+                    return;
+                }
+
+                var totalqty = parseInt($("#ttlqty").text());
+                //alert(totalqty);
+                if (totalqty <= 0) {
+                    alert("Please check Carton");
+                    return;
+                }
+
+                var list = [];
+                $('.table tbody tr.select').each(function (index, ele) {
+                    //if ($(this).prop("checked") == true) {
+                    var childata = {
+                        PackingChildID: 0,
+                        PackingID: 0,
+                        OrderChildId: parseInt($('.orderchildid',this).text()), //parseInt($('.orderchildid', this).text()),
+                        CartonNo: parseInt($('.cartonno', this).text()),
+                        CartonID: 1, //$('.cartonid', this).text(),
+                        PackingQty: parseInt($('.qty', this).text()), //parseInt($('.packingqty', this).text()),
+                        Barcode: $('.barcode', this).text(),
+                        FitemId: parseInt($('.fitemid', this).text()),
+                        ShoesCartonMasterId: parseInt($('.shoescartonmasterid', this).text()),
+                        SNo: parseInt($('.sno', this).text()),
+                        SizeId: parseInt($('.sizeid', this).text()),
+                    }
+                    list.push(childata);
+                    //alert(childata);
+                    //var re = JSON.stringify(childata);
+                    //alert(re);
+                    //}
+                });
+
+                if (isAllValid) {
+                    var masterdata = {
+                        EditMode: $('#EditMode').val(),
+                        PackingID: $('#PackingID').val(),  //0, //
+                        BuyerId: $('#cbo_buyer :selected').val(),
+                        PackingNo: $('#PackingNo').val(),
+                        PackingSerial: $('#PackingSerial').val(),
+                        PackingDate: $('#PackingDate').val(),
+                        TotalPackingQty: parseInt($('#ttlqty').text()), //$('#TotalPackingQty').val(),
+                        TotalCarton: parseInt($('#ttlcarton').text()), //$('#TotalPackingQty').val(),
+
+                        PackingChildModel: list,
+                    }
+                    //var re = JSON.stringify(masterdata);
+                    //alert(re);
+                    //return;
+
+                    $(this).val('Please wait...');
+
+                    $.ajax({
+                        type: 'POST',
+                        url: '@Url.Action("SaveShoesPacking")',
+                        data: JSON.stringify(masterdata),
+                        contentType: 'application/json',
+                        success: function (data) {
+                            if (data == "Record Save") {
+                                alert(data);
+                                window.location.reload();
+                            }
+                                @*if (data.status > 0) {
+                                var id = data.status;
+                                //alert(data.status);
+                                //alert(id);
+                                @*alert('Successfully saved, please take a print');
+                                list = [];
+
+                                $("#submit").hide();
+                                $("#ReadyBoxesID").val(data.status);
+                                $("#printtb").show();
+                                $("#newtb").show();
+                                //window.location.href = '@Url.Action("ReadyBoxes", "Packing")';
+                            }*@
+                            else if (data == "Record Updated") {
+                                alert(data);
+                                window.location.href = '@Url.Action("PackingList", "Packing")';
+                            }
+                            else {
+                                alert('Something went wrong');
+                            }
+                        },
+                        error: function (error) {
+                            console.log(error);
+                            @*window.location.href = '@Url.Action("ReadyBoxes", "Packing")';*@
+                        }
+                    });
+                }
+            });
+        });
+
+        @*$(function () {
+            $('#printtb').click(function () {
+                var id = $('#ReadyBoxesID').val();
+                window.open('@Url.Action("ReadyBoxesPrint", "Packing")?id=' + id, '_blank');
+                // window.location.href = '@Url.Action("ReadyBoxes", "Packing")';
+            });
+        });
+        $(function () {
+            $('#newtb').click(function () {
+                window.location.href = '@Url.Action("ReadyBoxes", "Packing")';
+            });
+        });*@
+
+    </script>
+}
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+    });
+</script>
+<div class="clear"></div>
+@*<strong>List of Ready Boxes</strong>*@&nbsp;&nbsp;&nbsp;&nbsp;
+@Html.ActionLink("Packing List", "PackingList", "Packing", "", new { @class = "btn btn-info" })
+<p></p>
+<div class="clear"></div>
+<div class="container containerheight">
+    <div class="row clearleft-custom flow-offset-1">
+
+        <div class="col-xs-12 col-sm-6 col-lg-4">
+            <div class="thumbnail thumbnail-mod-1">
+                <div class="form">
+                    <div>
+                        @Html.HiddenFor(a => a.PackingID)
+                        @Html.HiddenFor(a => a.PackingSerial)
+                        @Html.HiddenFor(a => a.EditMode)
+                    </div>
+
+                    <p class="contact">
+                        @Html.LabelFor(a => a.PackingNo)
+                    </p>
+                    @Html.TextBoxFor(a => a.PackingNo, new { @disabled = "true" }) 
+
+                    <p class="contact">
+                        @Html.LabelFor(a => a.PackingDate)
+                    </p>
+                    @Html.TextBoxFor(a => a.PackingDate, "{0:yyyy-MM-dd}", new { @type = "date" })
+
+                    @if (Model.EditMode == 1)
+                    {
+                        <p class="contact">
+                            @Html.LabelFor(a => a.BuyerId)
+                        </p>
+                        @Html.DropDownListFor(a => a.BuyerId, new SelectList(Model.BuyerList, "Value", "Text", Model.BuyerId), "-- Select --", new { id = "cbo_buyer", @required = "true", disabled = "disabled" })
+                    }
+                    else
+                    {
+                        <p class="contact">
+                            @Html.LabelFor(a => a.BuyerId)
+                        </p>
+                        @Html.DropDownListFor(a => a.BuyerId, new SelectList(Model.BuyerList, "Value", "Text", Model.BuyerId), "-- Select --", new { id = "cbo_buyer", @required = "true", @class = "selectpicker show-tick " })
+                    }
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xs-12 col-sm-6 col-lg-4">
+            <div class="thumbnail thumbnail-mod-1">
+                <div class="form">
+                    <div>
+                        <label> Total No. of Carton Checked : <span id="ttlcarton">0</span></label><br />
+                        <label> Total No. of Qty : <span id="ttlqty">0</span></label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<div class="clear"></div>
+<div id="shoescartonlistforpacking"></div>
+
+<div>
+    <input id="submit" type="button" value="Save" class="button" />
+    @*<input id="printtb" type="button" value="Print TB" class="button" />
+        <input id="newtb" type="button" value="New TB" class="button" />*@
+</div>
+
+<div id="dialog-confirm" title="Remove Confirmation" style="display:none;">
+    <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;"></span>This Row will be Remove. Are you sure?</p>
+</div>

@@ -1,0 +1,22 @@
+CREATE TABLE DelLog_ProductGRNChild (
+    ProductGRNChildId BIGINT,
+    ProductGRNId BIGINT,
+    ProductPOChildId BIGINT,
+    GRNQty FLOAT,
+    SNo BIGINT,
+    Rate FLOAT,
+    Amount FLOAT,
+    FItemId BIGINT,
+    TaxId INT,
+    IGSTPer FLOAT,
+    IGSTAmt FLOAT,
+    CGSTPer FLOAT,
+    CGSTAmt FLOAT,
+    SGSTPer FLOAT,
+    SGSTAmt FLOAT,
+    AmtAfterTax FLOAT,
+    SizeId INT,
+    ColorId INT,
+    DelUserId INT,
+    DelDate DATETIME
+);

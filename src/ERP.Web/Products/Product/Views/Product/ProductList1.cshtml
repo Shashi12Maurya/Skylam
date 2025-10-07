@@ -1,0 +1,686 @@
+﻿@model ERP.Web.Areas.Product.Models.ProductModel
+@using Microsoft.AspNetCore.Http;
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Product List";
+    string ReportServiceUrl = @Context.Session.GetString("crurl");
+}
+<div id="loading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+    <p style="position: absolute; top: 30%; left: 45%; color: White;">
+        Loading, please wait...<img src="../../images/ajax-loading.gif" />
+    </p>
+</div>
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+
+
+@* For Change Subcatrgory
+    <label>Select Sub Category</label>
+    @Html.DropDownListFor(a => a.BelongTo, new SelectList(Model.FitemSubCategoryList, "Value", "Text", Model.BelongTo), "-- Select --")
+    <input type="button" value="Change" id="change_subcat" class="button"/>*@
+
+@section Scripts {
+    <script type="text/javascript">
+        @*$('#change_subcat').click(function () {
+        var belongto = $("#BelongTo :selected").val();
+        //alert("change_subcat");
+        var ids = {};
+        var t = 0;
+        $('tr td.fitemid').each(function () {
+        var id = "";
+        id = $(this).text();
+        //alert(id);
+        ids[t] = id;
+        t = t + 1;
+        });
+        //alert(ids);
+        $.ajax({
+        cache: false,
+        url: '@Url.Action("ChangeSubCat", "Product")',
+        type: "Post",
+        data: { ids: ids, belongto: belongto },
+        dataType: 'JSON',
+        success: function (response) {
+        window.location.href = '@Url.Action("ProductList", "Product")';
+        }
+        });
+        });*@
+            $(function () {
+                $("#cbo_categroyid").change(function () {
+                    var value = $("#cbo_categroyid :selected").val();
+                    //alert(value);
+                    $.ajax({
+                        cache: false,
+                        url: '@Url.Action("GetSubCategoryList")',
+                        type: "GET",
+                        data: { catid: value },
+                        dataType: 'JSON',
+                        success: function (data) {
+                            var data = JSON.parse(data);
+                            var items = [];
+                            items.push("<option value=''>" + "-- Select --" + "</option>");
+                            for (var i = 0; i < data.length; i++) {
+                                items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                            }
+                            $("#cbo_subcategroyid").html(items.join(' '));
+
+                            $("#cbo_subcategroyid").selectpicker('refresh');
+                        },
+                    });
+                });
+            });
+
+
+        var chkcreatedatefrom = 0;
+        $('input[name="ChkCreateDateFrom"]').on('click', function () {
+            if ($(this).is(':checked')) {
+                $('input[name="CreateDateFrom"]').prop('disabled', false)
+                $('input[name="ChkCreateDateTo"]').prop('disabled', false)
+                chkcreatedatefrom = 1;
+            }
+            else {
+                $('input[name="CreateDateFrom"]').prop('disabled', true)
+                $('input[name="CreateDateTo"]').prop('disabled', true)
+                $('input[name="ChkCreateDateTo"]').prop('checked', false)
+                $('input[name="ChkCreateDateTo"]').prop('disabled', true)
+                chkcreatedatefrom = 0;
+            }
+        });
+
+        var chkcreatedateto = 0;
+        $('input[name="ChkCreateDateTo"]').on('click', function () {
+            if ($(this).is(':checked')) {
+                $('input[name="CreateDateTo"]').prop('disabled', false)
+                chkcreatedateto = 1;
+            }
+            else {
+                $('input[name="CreateDateTo"]').prop('disabled', true)
+                chkcreatedateto = 0;
+            }
+        });
+
+
+        $(function () {
+            $('#search').click(function () {
+                $("#WTDataTable").DataTable().draw();
+            });
+        });
+
+        $(document).ready(function () {
+            $("#WTDataTable").DataTable({
+                aLengthMenu: [
+                    [10, 25, 50, 100, 500, 1000, 2500, 5000, 10000],
+                    [10, 25, 50, 100, 500, 1000, 2500, 5000, 10000]
+                ],
+                "processing": true, // for show progress bar
+                "serverSide": true, // for process server side
+                "filter": true, // this is for disable filter (search box)
+                "orderMulti": false, // for disable multiple column at once
+                "searching": false,
+                "ajax": {
+                    "url": "@Url.Action("LoadData")",
+                    "type": "POST",
+                    "datatype": "json",
+                    "data": function (d) {
+                        return $.extend({}, d, {
+                            "ProductTypeId": parseInt($("#cbo_producttype :selected").val()),
+                            "FItemCategory_ID": parseInt($("#cbo_categroyid :selected").val()),
+                            "FItemSubCategory_ID": parseInt($("#cbo_subcategroyid :selected").val()),
+                            "FItemId": parseInt($("#FitemId :selected").val()),
+                            "BrandId": parseInt($("#cbo_brand :selected").val()),
+                            "ProductStatusId": parseInt($("#cbo_status :selected").val()),
+                            "FinishId": parseInt($("#cbo_finish :selected").val()),
+                            "ThicknessId": parseInt($("#cbo_thickness :selected").val()),
+                            "Code": $("#Code").val(),
+                            "BuyerId": parseInt($("#BuyerId :selected").val()),
+                            "PartyCode": $("#PartyCode").val(),
+                            "ChkCreateDateFromInt": chkcreatedatefrom,
+                            "CreateDateFrom":$('#CreateDateFrom').val(),
+                            "ChkCreateDateToInt":chkcreatedateto,
+                            "CreateDateTo":$('#CreateDateTo').val(),
+                            "MasterCode":$("#cbo_itemcode :selected").text(),
+                            "ColorId":parseInt($("#cbo_color :selected").val()),
+                            "ShortName":$("#ShortName").val(),
+                        });
+                    }
+                },
+                "columns": [
+                    {
+                        "data": "fitemId",
+                        "autoWidth": true,
+                        "render": function (data, type, row, meta) {
+                            if (@Context.Session.GetInt32("allowdel") == 1) {
+                                return '<a href= "#" onclick = "showJqueryDialog(' + row.fitemId + ');"  title="Delete Product"><img src = "' + "@Url.Content("~/images/delete.png")" + '" ></a>';
+                            }
+                            else {
+                                return '';
+                            }
+                        }
+                    },
+
+                    {
+                        "data": null,
+                        "orderable": false,
+
+                        "render": function (data) {
+                            if (@Context.Session.GetInt32("allowedit") == 1) {
+                                var editurl = '@Url.Action("EditProduct", "Product")/' + data.fitemId;
+                                return '<a href="' + editurl + '" target ="_blank" title="Edit Product"><img src = "' + "@Url.Content("~/images/edit.png")" + '" ></a>';
+                            }
+                            else {
+                                return '';
+                            }
+                        }
+                    },
+                    //{
+                    //    "data": null,
+                    //    "orderable": false,
+                    //    "render": function (data, type, row, meta) {
+                    //        return '<a href = "#" onclick = "SampleRM(' + row.fitemId +');" > RM </a>';
+                    //    }
+                    //},
+                    //{
+                    //    "data": null,
+                    //    "orderable": false,
+                    //    "render": function (data) {
+                    //        return '<a href="' + '@ReportServiceUrl' + "Product/Product/ProductPrint/?id=" + data.fitemId + '" target ="_blank"><img src = "' + "@Url.Content("~/images/print.png")" + '" ></a>';
+                    //    }
+                    //},
+                    // {
+                    //     "data": null,
+                    //     "orderable": false,
+                    //     "render": function (data) {
+                    //         var url = '@Url.Action("Upload", "Product")/' + data.fitemId;
+                    //         return '<a href="' + url + '" target ="_blank" title="Upload"><span class="glyphicon glyphicon-paperclip"></span></a>';
+                    //     }
+                    // },
+                    // {
+                    //     "data": null,
+                    //     "orderable": false,
+                    //     "render": function (data, row) {
+                    //         var imageurl = '@Url.Content("~/")' + data.photoPath;
+                    //         return `<a href="#" onclick="showJqueryDialogForPhoto('${data.fitemId}', '${data.code}')">
+                    //                                                                 <img src="${imageurl}" height="30">
+                    //                                                     </a>`;
+                    //     }
+
+                    // },
+
+                    // {
+                    //     "data": null,
+                    //     "orderable": false,
+                    //     "className": "noExl",
+                    //     "render": function (data) {
+                    //         var editurl = '@Url.Action("Part", "Product")/' + data.fitemId;
+                    //         return '<a href="' + editurl + '" target ="_blank" title="Part">Part</a>';
+                    //     }
+                    // },
+                    //{
+                    //    "data": null,
+                    //    "orderable": false,
+                    //    "render": function (data) {
+                    //        return '<a href="' + '@ReportServiceUrl' + "Product/Product/PartPrint/?id=" + data.fitemId + '" target ="_blank" title="Part Print"><img src = "' + "@Url.Content("~/images/print.png")" + '" ></a>';
+                    //    }
+                    //},
+                    //{ "data": "buyerCode", "name": "BuyerCode", "autoWidth": true },
+                    // {
+                    //     "data": null,
+                    //     "orderable": false,
+                    //     "className": "noExl",
+                    //     "render": function (data) {
+                    //         return '<a href= "#" onclick = "showJqueryDialogview(' + data.fitemId + ');" title="View">View</a>';
+                    //     }
+                    // },
+                    { "data": "brandName", "name": "BrandName", "autoWidth": true },
+                    { "data": "productCategoryName", "name": "ProductCategoryName", "autoWidth": true },
+                    { "data": "productSubCategoryName", "name": "ProductSubCategoryName", "autoWidth": true },
+                    { "data": "productStatusName", "name": "ProductStatusName", "autoWidth": true },
+                    {
+                        "data": null,
+                        "orderable": false,
+                        "className": "noExl",
+                        "render": function (data) {
+                            return '<a href= "#" onclick = "showJqueryDialogview(' + data.fitemId + ');" title="View">' + data.code + '</a>';
+                        }
+                    },
+                    //{ "data": "code", "name": "Code", "autoWidth": true },
+                    { "data": "name", "name": "Name", "autoWidth": true },
+                    // { "data": "codeAlias", "name": "CodeAlias", "autoWidth": true },
+                    // { "data": "barcode", "name": "BarCode", "autoWidth": true },
+                    { "data": "uName", "name": "uName", "autoWidth": true },
+                    { "data": "thName", "name": "THName", "autoWidth": true },
+                    { "data": "itemCode", "name": "ItemCode", "autoWidth": true },
+                    { "data": "shortName", "name": "ShortName", "autoWidth": true },
+                    { "data": "numericItemCode", "name": "NumericItemCode", "autoWidth": true },
+                    { "data": "hsnCode", "name": "HSNCode", "autoWidth": true },
+                    {
+                        "data": "mrp", "name": "MRP", "autoWidth": true, "className": "rightalign td-nowrap",
+                        "render": function (data) {
+                            return data.toFixed(2);
+                        }
+                    },
+                    {
+                        "data": "minlevel", "name": "MaxLevel", "autoWidth": true, "className": "rightalign td-nowrap",
+                        "render": function (data) {
+                            return data.toFixed(2);
+                        }
+                    },
+                    {
+                        "data": "maxLevel", "name": "MinLevel", "autoWidth": true, "className": "rightalign td-nowrap",
+                        "render": function (data) {
+                            return data.toFixed(2);
+                        }
+                    },
+                    // { "data": "partyCode", "name": "PartyCode", "autoWidth": true },
+                    { "data": "mfName", "name": "Mfname", "autoWidth": true },
+                    { "data": "clName", "name": "CLName", "autoWidth": true },
+                    // { "data": "productTypeName", "name": "ProductTypeName", "autoWidth": true },
+                    // { "data": "itemWeight", "name": "ItemWeight", "autoWidth": true, "className": "rightalign" },
+
+                    //{
+                    //    "data": "isSizeRun",
+                    //    "autoWidth": true,
+                    //    "render": function (data, type, row, meta) {
+                    //        if (data == 0) {
+                    //            return "For Each Size";
+                    //        }
+                    //        else {
+                    //            return "Size Run";
+                    //        }
+                    //    }
+                    //},
+                    {
+                        "data": "createdDate",
+                        "name": "CreatedDate",
+                        "autoWidth": true,
+                        render: function (data) {
+                            return moment(data).format('DD/MMM/YYYY');
+                        }
+                    },
+                    { "data": "fitemId", "name": "FitemId", "autoWidth": true, "className": "fitemId hidden", },
+
+                ]
+            });
+        });
+    </script>
+}
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+    });
+</script>
+<div class="clear"></div>
+<div class="row clearleft-custom flow-offset-1">
+    <div class="col-xs-12 col-sm-6 col-lg-4">
+        <div class="thumbnail thumbnail-mod-1 bordernone">
+            <div class="form">
+                <p class="contact">
+                    @Html.LabelFor(a => a.BrandId)
+                </p>
+                @Html.DropDownListFor(a => a.BrandId, new SelectList(Model.BrandList, "Value", "Text", Model.BrandId), "-- Select --", new { id = "cbo_brand", @required = "true", @class = "selectpicker show-tick " })
+                @* <p class="contact">@Html.LabelFor(a => a.ProductTypeId)</p>
+                @Html.DropDownListFor(a => a.ProductTypeId, new SelectList(Model.ProductTypeList, "Value", "Text", Model.ProductTypeId), "-- Select --", new { id = "cbo_producttype", @required = "true", @class = "selectpicker show-tick " })*@
+
+                @* <p class="contact">@Html.LabelFor(a => a.BuyerId)</p>
+                @Html.DropDownListFor(a => a.BuyerId, new SelectList(Model.PartyList, "Value", "Text", Model.BuyerId), "-- Select --", new { @class = "selectpicker show-tick" })*@
+               
+                <p class="contact">@Html.LabelFor(a => a.FItemCategory_ID)</p>
+                @Html.DropDownListFor(a => a.FItemCategory_ID, new SelectList(Model.FitemCategoryList, "Value", "Text", Model.FItemCategory_ID), "-- Select --", new { id = "cbo_categroyid", @class = "selectpicker show-tick " })
+
+                <p class="contact">@Html.LabelFor(a => a.FItemSubCategory_ID)</p>
+                @Html.DropDownListFor(a => a.FItemSubCategory_ID, new SelectList(Model.FitemSubCategoryList, "Value", "Text", Model.FItemSubCategory_ID), "-- Select --", new { id = "cbo_subcategroyid", @class = "selectpicker show-tick " })
+                <p class="contact">
+                    @Html.LabelFor(a => a.ThicknessId)
+                </p>
+                @Html.DropDownListFor(a => a.ThicknessId, new SelectList(Model.ThicknessList, "Value", "Text", Model.ThicknessId), "-- Select --", new { id = "cbo_thickness", @class = "selectpicker show-tick" })
+                <p class="contact">
+                    @Html.LabelFor(a => a.ShortName)
+                </p>
+                @Html.TextBoxFor(a => a.ShortName, new { @required = "true", @placeholder = "Short code like" })
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xs-12 col-sm-6 col-lg-4">
+        <div class="thumbnail thumbnail-mod-1 bordernone">
+            <div class="form">
+
+                <p class="contact"><label>Product Code</label></p>
+                @Html.DropDownListFor(a => a.FItemId, new SelectList(Model.ProductCodeList, "Value", "Text", Model.FItemId), "-- Select --", new { id = "FitemId", @class = "selectpicker show-tick ", @required = "true" })
+                @*
+                <p class="contact">@Html.LabelFor(x => x.PartyCode)</p>
+                @Html.TextBoxFor(x => x.PartyCode, new { @placeholder = "Party code like" })*@
+                <p class="contact">
+                    @Html.LabelFor(a => a.ProductStatusId)
+                </p>
+                @Html.DropDownListFor(a => a.ProductStatusId, new SelectList(Model.ProductStatusList, "Value", "Text", Model.ProductStatusId), "-- Select --", new { id = "cbo_status", @class = "selectpicker show-tick" })
+
+                <p class="contact">
+                    @Html.LabelFor(a => a.FinishId)
+                </p>
+                @Html.DropDownListFor(a => a.FinishId, new SelectList(Model.FinishsList, "Value", "Text", Model.FinishId), "-- Select --", new { id = "cbo_finish", @required = "true", @class = "selectpicker show-tick " })
+
+                <p class="contact"><label>Product Code & Name</label></p>
+                @Html.TextBoxFor(x => x.Code, new { @placeholder = "Product code like" })
+
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xs-12 col-sm-6 col-lg-4">
+        <div class="thumbnail thumbnail-mod-1 bordernone">
+            <div class="form">
+
+                <p class="contact">
+                    @Html.LabelFor(a => a.ItemCodeId)
+                </p>
+                @Html.DropDownListFor(a => a.ItemCodeId, new SelectList(Model.ItemCodeList, "Value", "Text", Model.ItemCodeId), "-- Select --", new { id = "cbo_itemcode", @required = "true", @class = "selectpicker show-tick " })
+
+                <p class="contact">
+                    @Html.LabelFor(a => a.Color)
+                </p>
+                @Html.DropDownListFor(a => a.Color, new SelectList(Model.ColorList, "Value", "Text", Model.Color), "-- Select --", new {id="cbo_color", @required = "true", @class = "selectpicker show-tick" })
+
+                <p class="contact">@Html.LabelFor(x => x.CreateDateFrom)</p>
+                @Html.CheckBoxFor(x => x.ChkCreateDateFrom, new { @class = "chksearch" })
+                @Html.TextBoxFor(a => a.CreateDateFrom, "{0:yyyy-MM-dd}", new { @class = "datesearch", @type = "date", @disabled = "true" })
+
+                <p class="contact">@Html.LabelFor(x => x.CreateDateTo)</p>
+                @Html.CheckBoxFor(x => x.ChkCreateDateTo, new { @class = "chksearch", @disabled = "true" })
+                @Html.TextBoxFor(a => a.CreateDateTo, "{0:yyyy-MM-dd}", new { @class = "datesearch", @type = "date", @disabled = "true" })
+                <p class="contact">&nbsp;</p>
+                <input type="submit" value="Search" class="" id="search" style="width:30%;" />
+                @*<p class="contact">&nbsp;</p>*@
+                <input type="submit" value="Excel" class="" id="excel" style="width:30%;" />
+                @*<input type="submit" value="Search" class="" id="search" />*@
+            </div>
+        </div>
+    </div>
+</div>
+@*<div id="list" style="min-height:400px;"></div>*@
+
+<table id="WTDataTable" class="table table-striped table-bordered dt-responsive nowrap" width="100%" cellspacing="0">
+    <thead>
+        <tr>
+            <th>Del</th>
+            <th>Edit</th>
+            @*<th>Upload</th>
+            <th>Photo</th> *@
+            @*<th>Part</th> *@
+            @* <th>Print</th>*@
+            @*  <th>View</th> *@
+            <th>Brand</th>
+            <th>Category</th>
+            <th>SubCategory</th>
+            <th>Status</th>
+            <th>Product Code</th>
+            <th>Product Name</th>
+            @*  <th>Code Alias</th>
+            <th>Barcode</th> *@
+            <th>Unit</th>
+            <th>Thickness</th>
+            <th>Master Code</th>
+            <th>Short Code</th>
+            <th>Numeric Code</th>
+            <th>HSN Code</th>
+            <th class="rightalign">MRP</th>
+            <th class="rightalign">Min Level</th>
+            <th class="rightalign">Max Level</th>
+            @*<th>Party Code</th>*@
+            <th>Finish</th>
+            <th>Color</th>
+            @*<th>Type</th>
+            <th>Weight</th> *@
+            <th>Created Date</th>
+            <th class="hidden"></th>
+        </tr>
+    </thead>
+</table>
+<div id="Details"></div>
+<script src="~/js/table2excel.js" type="text/javascript"></script>
+<script type="text/javascript">
+    $(function () {
+        $("#excel").click(function () {
+            //alert("excel");
+            $(".table").table2excel({
+                filename: "ERPExcel"
+            });
+        });
+    });
+</script>
+
+<link href="~/datatables/css/dataTables.bootstrap4.min.css" rel="stylesheet" />
+<script src="~/datatables/js/jquery.dataTables.min.js"></script>
+<script src="~/datatables/js/dataTables.bootstrap4.min.js"></script>
+<div id="upload" title="Upload Files" style="display:none;">
+    <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;"></span></p>
+</div>
+
+<!--jQuery Modal Div-->
+<div id="dialog-confirm" title="Delete Confirmation" style="display:none;">
+    <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;"></span>This items will be permanently deleted and cannot be recovered. Are you sure?</p>
+</div>
+
+<div id="samplerm"></div>
+
+<div id="part"></div>
+<!-- These methods are invoked at different stages of the AJAX call-->
+<div id="view"></div>
+
+<script type="text/javascript">
+    function showJqueryDialog(id) {
+        $("#dialog-confirm").dialog({
+            resizable: false,
+            height: "auto",
+            width: 400,
+            modal: true,
+            buttons: {
+                "Yes": function (data) {
+                    $.ajax({
+                        cache: false,
+                        url: '@Url.Action("DeleteProduct")',
+                        type: "GET",
+                        data: { id: id },
+                        dataType: 'JSON',
+                        success: function (data) {
+                            alert(data);
+                            $("#search").click();
+                        },
+                    });
+
+                    $(this).dialog("close");
+                    ShowSuccess("Delete Sucessfully.");
+                    window.location.href = "../../Product/Product/ProductList";
+                },
+                Cancel: function () {
+                    $(this).dialog("close");
+                }
+            }
+        });
+    }
+
+
+    function showJavascriptDelete() {
+        var deleteUser = window.confirm('Are you sure you want to delete?');
+        if (deleteUser) {
+            //Logic to delete the item
+            alert('deleted');
+        }
+        else {
+            return false;
+        }
+    }
+
+
+    function uploadfiles(fitemid) {
+        //alert(fitemid);
+
+        var argument = "?id=" + fitemid;
+        var url = '@Url.Action("Upload", "Product")' + argument;
+    @*var url = '@Url.Action("Upload", "Product")';*@
+
+            $("#upload").dialog({
+                title: 'Upload Files',
+                autoOpen: false,
+                resizable: false,
+                height: 550,
+                width: 1250,
+                //data: { id: fitemid },
+                show: { effect: 'drop', direction: "up" },
+                modal: true,
+                draggable: true,
+                open: function (event, ui) {
+                    $(this).load(url);
+                    //$(this).load(url, { id: fitemid });
+                    //$(this).load(url, data, function () { });
+                },
+                close: function (event, ui) {
+                    $(this).dialog('close');
+    @*window.location.href = '@Url.Action("ProductList", "Product")';*@
+                                                                }
+            });
+
+        $("#upload").dialog('open');
+        return false;
+    }
+
+
+
+    function SampleRM(fitemid) {
+        //alert(fitemid);
+
+        var argument = "?fitemid=" + fitemid;
+        var url = '@Url.Action("SampleRM", "Product")' + argument;
+
+        $("#samplerm").dialog({
+            title: 'Sample RM',
+            autoOpen: false,
+            resizable: false,
+            height: 550,
+            width: 1250,
+            show: { effect: 'drop', direction: "up" },
+            modal: true,
+            draggable: true,
+            open: function (event, ui) {
+                $(this).load(url);
+            },
+            close: function (event, ui) {
+                $(this).dialog('close');
+    @*window.location.href = '@Url.Action("ProductList", "Product")';*@
+                                                                }
+        });
+
+        $("#samplerm").dialog('open');
+        return false;
+    }
+    //Upload product photo
+    $(document).on('change', '#fileupload', function () {
+        var input = this;
+        if (input.files && input.files[0]) {
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                $('#image_preview').attr('src', e.target.result);
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+    });
+    function showJqueryDialogForPhoto(fitemid, code) {
+        var url = '@Url.Action("EditProductPhoto", "Product", new { @Area = "Product" })';
+        $("#Details").dialog({
+            title: code,
+            autoOpen: false,
+            resizable: false,
+            height: 500,
+            width: 1000,
+            show: { effect: 'drop', direction: "up" },
+            modal: true,
+            draggable: true,
+            open: function (event, ui) {
+                $(this).load(url, { id: fitemid });
+
+            },
+            close: function (event, ui) {
+                $(this).dialog('close');
+            }
+        });
+        $("#Details").dialog('open');
+        return false;
+    }
+
+    $(document).on("click", "#uploadphoto", function () {
+        event.preventDefault(); // Prevent the default form submission behavior
+        var fileInput = $("#fileupload")[0];
+        var file = fileInput.files[0]; // Get the first selected file (you can handle multiple files if needed)
+        // Get the value of the FitemId field
+        var fitemId = $("#fitemid").val() ? parseInt($("#fitemid").val()) : 0;
+        var formData = new FormData();
+        formData.append("file", file);
+        formData.append("FitemId", fitemId);
+        $.ajax({
+            url: '@Url.Action("UpdateProductPhoto", "Product")', // Replace with the appropriate action URL
+            type: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: function (result) {
+                if (result) {
+                    alert(result);
+                    $("#Details").dialog("close");
+                    $("#search").click();
+                }
+            },
+            error: function (xhr, status, error) {
+                // Handle the error if the request fails
+            }
+        });
+    });
+
+    function showJqueryDialogpart(fitemid) {
+        debugger;
+        var url = '@Url.Action("Part", "Product")';
+        $("#part").dialog({
+            title: 'Part',
+            autoOpen: false,
+            resizable: false,
+            height: 450,
+            width: 930,
+            show: { effect: 'drop', direction: "up" },
+            modal: true,
+            draggable: true,
+            open: function (event, ui) {
+                $(this).load(url, { id: fitemid });
+            },
+            close: function (event, ui) {
+                $(this).dialog('close');
+            }
+        });
+        $("#part").dialog('open');
+        return false;
+    };
+    function showJqueryDialogview(fitemid) {
+        var url = '@Url.Action("view", "Product")';
+        $("#view").dialog({
+            title: 'View',
+            autoOpen: false,
+            resizable: false,
+            height: 450,
+            width: 930,
+            show: { effect: 'drop', direction: "up" },
+            modal: true,
+            draggable: true,
+            open: function (event, ui) {
+                $(this).load(url, { id: fitemid });
+            },
+            close: function (event, ui) {
+                $(this).dialog('close');
+            }
+        });
+        $("#view").dialog('open');
+        return false;
+    };
+</script>

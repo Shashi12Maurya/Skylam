@@ -1,0 +1,496 @@
+﻿@model ERP.Web.Areas.ProductGRN.Models.ProductGRNModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Product PO GRN";
+}
+
+<meta charset="UTF-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="" />
+<meta name="keywords" content="" />
+
+<script src="~/js/1.7.1/jquery.min.js"></script>
+<script src="~/js/1.9.1/jquery-ui.min.js"></script>
+
+@*jquery for clone*@
+<script src="~/js/jquery-2.2.4.min.js"></script>
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+
+<link rel="stylesheet" type="text/css" href="~/css/jquery.multiselect.css" />
+<script src="~/css/jquery.multiselect.js" type="text/javascript"></script>
+
+<div id="loading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+    <p style="position: absolute; top: 30%; left: 45%; color: White;">
+        Loading, please wait...<img src="../../images/ajax-loading.gif" />
+    </p>
+</div>
+
+@section Scripts {
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $('.selectpicker').selectpicker({
+                liveSearch: true,
+                showSubtext: true
+            });
+        });
+
+        $(document).on('keydown', '.grnqtysunit, .grnqtyside , .grnqty , .rate, .mainfactoryqty, .factoryqty, #SH, #Freight, #Other', function (e) { -1 !== $.inArray(e.keyCode, [46, 8, 9, 27, 13, 110, 190]) || (/65|67|86|88/.test(e.keyCode) && (e.ctrlKey === true || e.metaKey === true)) && (!0 === e.ctrlKey || !0 === e.metaKey) || 35 <= e.keyCode && 40 >= e.keyCode || (e.shiftKey || 48 > e.keyCode || 57 < e.keyCode) && (96 > e.keyCode || 105 < e.keyCode) && e.preventDefault() });
+
+        $('#cbo_pono').multiselect({
+            columns: 1,
+            placeholder: 'Select PO No.',
+            search: true
+        });
+
+        $("#cbo_supplier").change(function () {
+            var supplierid = $("#cbo_supplier :selected").val();
+            var grndate = $("#ProductGRNDate").val();
+              var branchid = $("#cbo_branch :selected").val();
+            //alert(supplierid);
+            //alert(grndate);
+             if(branchid == ""){
+                  alert("Please Select Branch")
+                  $('#cbo_branch').focus();
+                  return;
+              }
+            $('#porecord').html('');
+            //$("#loading").show();
+            $.ajax({
+                cache: false,
+                url: '@Url.Action("GetPONoListAgainstDate")',
+                type: "GET",
+                data: { suppid: supplierid, grndate: grndate ,branchid:branchid},
+                dataType: 'JSON',
+                success: function (data) {
+                    var data = JSON.parse(data);
+                    var items = [];
+                    items.push("<option value=''>" + "-- Select --" + "</option>");
+                    for (var i = 0; i < data.length; i++) {
+                        items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                    }
+                    $("#cbo_pono").html(items.join(' '));
+                    $('#cbo_pono').multiselect('reload');
+                    //$("#cbo_pono").selectpicker('refresh');
+                   // $("#loading").hide();
+                },
+            });
+        });
+
+        $(function () {
+            $("#cbo_pono").change(function () {
+                var values =$("#cbo_pono").val();
+                // alert("values-"+values);
+                 $('#productporecord').html('');
+                $("#loading").show();
+                var url = '@Url.Action("CreateProductGRN_Partial", "ProductGRN")';
+                $('#productporecord').load(url, { poids: values }, function () {
+                    $("#loading").hide();
+
+                    $('.rmtable').each(function (index, ele) {
+                        var pochildid = parseInt($('.productpochildid', this).val());
+                        var count = 0;
+                        //alert("pochildid - " + pochildid);
+                        $('.rmtable').each(function (index, ele) {
+                            var childid = parseInt($('.productpochildid', this).val());
+                            //alert("pochildid - " + childid);
+                            if (pochildid == childid) {
+                                count++;
+                                if (count > 1) {
+                                    //alert("Make it blank");
+                                    $(this).closest('div').html('');
+                                }
+                            }
+                        })
+                    })
+
+                });
+            });
+        });
+    </script>
+}
+
+<script type="text/javascript">
+
+    $(function () {
+        Date.prototype.toInputFormat = function () {
+            var yyyy = this.getFullYear().toString();
+            var mm = (this.getMonth() + 1).toString(); // getMonth() is zero-based
+            var dd = this.getDate().toString();
+            return yyyy + "-" + (mm[1] ? mm : "0" + mm[0]) + "-" + (dd[1] ? dd : "0" + dd[0]); // padding
+        };
+    });
+
+function CalTotal() {
+        var TotalQty = 0;
+        $('.grnqty').each(function () {
+            TotalQty += parseFloat($(this).val());
+        });
+        $('#TotalQty').val(TotalQty.toFixed(3));
+
+        var TotalAmount = 0;
+        $('.amount').each(function () {
+            TotalAmount += parseFloat($(this).val());
+        });
+        $('#TotalAmount').val(TotalAmount.toFixed(3));
+
+        var TotalCGSTAmt = 0;
+        $('.cgstamt').each(function () {
+            TotalCGSTAmt += parseFloat($(this).val());
+        });
+        $('#TotalCGSTAmt').val(TotalCGSTAmt.toFixed(3));
+
+        var TotalSGSTAmt = 0;
+        $('.sgstamt').each(function () {
+            TotalSGSTAmt += parseFloat($(this).val());
+        });
+        $('#TotalSGSTAmt').val(TotalSGSTAmt.toFixed(3));
+
+        var TotalIGSTAmt = 0;
+        $('.igstamt').each(function () {
+            TotalIGSTAmt += parseFloat($(this).val());
+        });
+        $('#TotalIGSTAmt').val(TotalIGSTAmt.toFixed(3));
+
+        var TotalTaxAmt = 0;
+        TotalTaxAmt = TotalCGSTAmt + TotalSGSTAmt + TotalIGSTAmt;
+        $('#TotalTaxAmt').val(TotalTaxAmt.toFixed(3));
+        //alert(TotalTaxAmt);
+
+        var TotalAmtAfterTax = 0;
+        TotalAmtAfterTax = TotalTaxAmt + TotalAmount;
+        //alert(TotalAmtAfterTax);
+        $('#TotalAmtAfterTax').val(TotalAmtAfterTax.toFixed(3));
+    }
+
+    $(document).on('blur', '.grnqty, .rate', function () {
+        if ($(this).val().length === 0) {
+            $(this).val('0.00');
+            return;
+        }
+        var current_div = $(this).parents('tr');
+        var grnqty = 0;
+        var rate = 0;
+        var amount = 0;
+        grnqty = parseFloat(current_div.find('.grnqty').val());
+        rate = parseFloat(current_div.find('.rate').val());
+        amount = grnqty * rate;
+        current_div.find('.amount').val(amount.toFixed(3));
+
+        var cgstper = parseFloat(current_div.find('.cgstper').val());
+        //alert(cgstper);
+        var cgstamt = amount * cgstper / 100;
+        //alert(cgstamt);
+        current_div.find('.cgstamt').val(cgstamt.toFixed(2));
+        current_div.find('.sgstamt').val(cgstamt.toFixed(2));
+
+        var igstper = parseFloat(current_div.find('.igstper').val());
+        var igstamt = amount * igstper / 100;
+        current_div.find('.igstamt').val(igstamt.toFixed(2));
+
+        var aftertax = cgstamt + cgstamt + amount;
+        current_div.find('.aftertax').val(aftertax.toFixed(2));
+
+        CalTotal();
+    });
+
+    $(document).on('blur', '.grnqty', function () {
+        if ($(this).val().length === 0) {
+            $(this).val('0.00');
+        }
+        CalTotal();
+    });
+
+    $(document).on('blur', '.grnqtyside', function () {
+        if ($(this).val().length === 0) {
+            $(this).val('0');
+        }
+        CalTotal();
+    });
+
+    $(function () {
+        $('#submit').click(function () {
+            var isAllValid = true;
+            var SupplierId = $("#cbo_supplier :selected").val();
+            if (SupplierId == "") {
+                alert("Please select Supplier.");
+                return;
+            }
+
+            var poId = $("#cbo_pono :selected").val();
+            if (poId == "") {
+                alert("Please select PO No.");
+                return;
+            }
+
+            var billno = $("#BillNo").val();
+            var challanno = $("#ChallanNo").val();
+            if (billno == "" && challanno == "") {
+                alert("Please enter Bill No./ Challan No.");
+                return;
+            }
+            if (billno == "") {
+                billno = "-";
+            }
+            if (challanno == "") {
+                challanno = "-";
+            }
+
+            var TotalQty = parseFloat($('#TotalQty').val());
+            //alert(totalqty);
+            if (TotalQty <= 0) {
+                alert("Please check Total Qty.");
+                return;
+            }
+            var TotalAmount = parseFloat($('#TotalAmount').val());
+            //alert(totalamt);
+            if (TotalAmount <= 0) {
+                alert("Please check Total Amount.");
+                return;
+            }
+
+            //alert("grnqty"+parseFloat($('.grnqty').val()));
+            var list = [];
+            $('.rmtable').each(function (index, ele) {
+                //alert("rmtable");
+                var childdata = {
+                    ProductGRNChildId: 0,
+                    ProductGRNId:0,
+                    ProductPOChildId: parseInt($('.productpochildid', this).val()),
+                    FItemId: parseInt($('.fitemid', this).val()),
+                    GRNQty: parseFloat($('.grnqty', this).val()),
+                    Rate: parseFloat($('.rate', this).val()),
+                    Amount: parseFloat($('.amount', this).val()),
+                    TaxId: parseInt($('.taxid', this).val()),
+
+                    IGSTPer: parseFloat($('.igstper', this).val()),
+                    IGSTAmt: parseFloat($('.igstamt', this).val()),
+
+                    CGSTPer: parseFloat($('.cgstper', this).val()),
+                    CGSTAmt: parseFloat($('.cgstamt', this).val()),
+
+                    SGSTPer: parseFloat($('.sgstper', this).val()),
+                    SGSTAmt: parseFloat($('.sgstamt', this).val()),
+
+                    AmtAfterTax: parseFloat($('.aftertax', this).val()),
+                    SizeId:parseInt($('.sizeid', this).val()),
+                    ColorId:parseInt($('.colorid', this).val()),
+                }
+                list.push(childdata);
+                //alert(childdata);
+                var re = JSON.stringify(childdata);
+                console.log(re);
+                //alert(re);
+                ////return;
+            })
+
+            var consumptionlist = [];
+
+            if (isAllValid) {
+                var masterdata = {
+                    ProductGRNId:parseInt($('#ProductGRNId').val()),
+                    ProductGRNNo:$('#ProductGRNNo').val(),
+                    ProductGRNDate:$('#ProductGRNDate').val(),
+                    BranchId:parseInt($("#cbo_branch :selected").val()),
+                    SupplierId:parseInt($("#cbo_supplier :selected").val()),
+                    BillNo: billno,
+                    BillDate: $('#BillDate').val(),
+                    ChallanNo: challanno,
+                    ChallanDate: $('#ChallanDate').val(),
+                    ReferenceNumber: $('#ReferenceNumber').val(),
+                    VehicleNo: $("#VehicleNo").val(),
+                    DriverName: $("#DriverName").val(),
+                    Remark: $('#Remark').val(),
+                    TotalCGSTAmt: parseFloat($('#TotalCGSTAmt').val()),
+                    TotalSGSTAmt: parseFloat($('#TotalSGSTAmt').val()),
+                    TotalIGSTAmt: parseFloat($('#TotalIGSTAmt').val()),
+                    TotalTaxAmt: parseFloat($('#TotalTaxAmt').val()),
+                    TotalAmtAfterTax: parseFloat($('#TotalAmtAfterTax').val()),
+                    TotalQty: parseFloat($('#TotalQty').val()),
+                    TotalAmount: parseFloat($('#TotalAmount').val()),
+                    ProductGRNChildModel:list,
+                }
+                //alert(masterdata);
+                var result = JSON.stringify(masterdata);
+                console.log(result);
+                //alert(result);
+
+                $(this).val('Please wait...');
+
+                $.ajax({
+                    type: 'POST',
+                    url: '@Url.Action("SaveGRN")',
+                    data: JSON.stringify(masterdata),
+                    contentType: 'application/json',
+                    success: function (data) {
+                        if (data.status) {
+                            alert('Successfully saved.');
+                            window.location.href = '@Url.Action("CreateProductGRN", "ProductGRN")';
+                        }
+                        else {
+                            alert('Error');
+                        }
+                        $('#submit').val('Save');
+                    },
+                    error: function (error) {
+                        console.log(error);
+                        $('#submit').val('Save');
+                    }
+                });
+            }
+        });
+    });
+    $(function () {
+        $("#refreshsupplier").click(function () {
+            $.ajax({
+                cache: false,
+                url: '@Url.Action("RefreshSupplier")',
+                type: "GET",
+                data: {},
+                dataType: 'JSON',
+                success: function (data) {
+                    var data = JSON.parse(data);
+                    var items = [];
+                    items.push("<option value=''>" + "-- Select --" + "</option>");
+                    for (var i = 0; i < data.length; i++) {
+                        items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                    }
+                    $("#cbo_supplier").html(items.join(' '));
+                    $("#cbo_supplier").selectpicker('refresh');
+                },
+            });
+        });
+    });
+
+</script>
+
+<div class="clear"></div>
+
+<div class="container containerheight">
+    <div class="row clearleft-custom flow-offset-1">
+        <div class="col-xs-12 col-sm-6 col-lg-3">
+            <div class="thumbnail thumbnail-mod-1">
+                <div class="form">
+                    @Html.HiddenFor(a => a.EditMode)
+                    @Html.HiddenFor(a => a.ProductGRNId)
+                    @Html.HiddenFor(a => a.ProductGRNSNo)
+                    @Html.HiddenFor(a => a.SessionYear)
+                    @Html.HiddenFor(a => a.EntryDate)
+
+                    <p class="contact">@Html.LabelFor(a => a.ProductGRNNo)</p>
+                    @Html.TextBoxFor(a => a.ProductGRNNo, new { @readonly = "true", })
+
+                    <p class="contact">@Html.LabelFor(a => a.ProductGRNDate)</p>
+                    @if (Model.EditMode == 1)
+                    {
+                        @Html.TextBoxFor(a => a.ProductGRNDate, "{0:yyyy-MM-dd}", new { @type = "date", @disabled = "true" })
+                    }
+                    else
+                    {
+                        @Html.TextBoxFor(a => a.ProductGRNDate, "{0:yyyy-MM-dd}", new { @type = "date" })
+                    }
+              
+                    <p class="contact">
+                        <strong><a href="@Url.Action("CreateSupplier", "Supplier" , new { @area = "Supplier" }) " target='_blank' style="display:inline;">Supplier</a></strong>&nbsp;&nbsp;&nbsp;
+                        <a href="#" id="refreshsupplier" style="display:inline;"><span class="glyphicon glyphicon-refresh "></span></a>
+                    </p>
+
+                    @Html.DropDownListFor(a => a.SupplierId, new SelectList(Model.SupplierList, "Value", "Text", Model.SupplierId), "-- Select --", new { id = "cbo_supplier", @class = "selectpicker show-tick" })
+
+                    @Html.DropDownListFor(a => a.ProductPOId, new SelectList(Model.ProductPONoList, "Value", "Text", Model.ProductPOId), "-- Select --", new { multiple = "multiple", id = "cbo_pono", @class = "" })
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xs-12 col-sm-6 col-lg-3">
+            <div class="thumbnail thumbnail-mod-1">
+                <div class="form">
+                    <p class="contact">@Html.LabelFor(a => a.BranchId)</p>
+                    @Html.DropDownListFor(a => a.BranchId, new SelectList(Model.BranchList, "Value", "Text", Model.BranchId), "-- Select --", new { @required = "true", id = "cbo_branch", @class = "selectpicker show-tick" })
+                    <p class="contact">@Html.LabelFor(a => a.VehicleNo)</p>
+                    @Html.TextBoxFor(a => a.VehicleNo)
+                    <p class="contact">@Html.LabelFor(a => a.ChallanNo)</p>
+                    @Html.TextBoxFor(a => a.ChallanNo, new { })
+                    <p class="contact">@Html.LabelFor(a => a.ChallanDate)</p>
+                    @Html.TextBoxFor(a => a.ChallanDate, "{0:yyyy-MM-dd}", new { @type = "date" })
+                 
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xs-12 col-sm-6 col-lg-3">
+            <div class="thumbnail thumbnail-mod-1">
+                <div class="form">
+                    <p class="contact">@Html.LabelFor(a => a.BillNo)</p>
+                    @Html.TextBoxFor(a => a.BillNo, new { })
+                    <p class="contact">@Html.LabelFor(a => a.BillDate)</p>
+                    @Html.TextBoxFor(a => a.BillDate, "{0:yyyy-MM-dd}", new { @type = "date" })
+
+                    <p class="contact">@Html.LabelFor(a => a.DriverName)</p>
+                    @Html.TextBoxFor(a => a.DriverName)
+                    <p class="contact">@Html.LabelFor(a => a.ReferenceNumber)</p>
+                    @Html.TextBoxFor(a => a.ReferenceNumber)
+                </div>
+            </div>
+        </div>
+        <div class="col-xs-12 col-sm-6 col-lg-3">
+            <div class="thumbnail thumbnail-mod-1">
+                <div class="form">
+
+                    <p class="contact">@Html.LabelFor(a => a.Remark)</p>
+                    @Html.TextAreaFor(a => a.Remark, new { @rows = "4" })
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="productporecord"></div>
+
+<div class="container containerheight">
+    <div class="row clearleft-custom flow-offset-1">
+        <div class="col-xs-12 col-sm-6 col-lg-4"></div>
+
+        <div class="col-xs-12 col-sm-6 col-lg-4">
+            <div class="thumbnail thumbnail-mod-1">
+                <div class="form">
+                    <p class="contact">@Html.LabelFor(a => a.TotalCGSTAmt)</p>
+                    @Html.TextBoxFor(a => a.TotalCGSTAmt, "{0:0.000}", new { @disabled = "true", @class = "rightalign" })
+
+                    <p class="contact">@Html.LabelFor(a => a.TotalSGSTAmt)</p>
+                    @Html.TextBoxFor(a => a.TotalSGSTAmt, "{0:0.000}", new { @disabled = "true", @class = "rightalign" })
+
+                    <p class="contact">@Html.LabelFor(a => a.TotalIGSTAmt)</p>
+                    @Html.TextBoxFor(a => a.TotalIGSTAmt, "{0:0}", new { @disabled = "true", @class = "rightalign" })
+
+                    <p class="contact">@Html.LabelFor(a => a.TotalTaxAmt)</p>
+                    @Html.TextBoxFor(a => a.TotalTaxAmt, "{0:0.000}", new { @disabled = "true", @class = "rightalign" })
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xs-12 col-sm-6 col-lg-4">
+            <div class="thumbnail thumbnail-mod-1">
+                <div class="form">
+
+                    <p class="contact">@Html.LabelFor(a => a.TotalQty)</p>
+                    @Html.TextBoxFor(a => a.TotalQty, "{0:0.000}", new { @disabled = "true", @class = "rightalign" })
+
+                    <p class="contact">@Html.LabelFor(a => a.TotalAmount)</p>
+                    @Html.TextBoxFor(a => a.TotalAmount, "{0:0.000}", new { @disabled = "true", @class = "rightalign" })
+
+                    <p class="contact">@Html.LabelFor(a => a.TotalAmtAfterTax)</p>
+                    @Html.TextBoxFor(a => a.TotalAmtAfterTax, "{0:0.000}", new { @disabled = "true", @class = "rightalign" })
+
+                    <p class="contact">&nbsp;</p>
+                    <input id="submit" type="submit" value="Save" class="button" />
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

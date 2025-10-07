@@ -1,0 +1,830 @@
+﻿@model ERP.Web.Areas.Costing.Models.CostingModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Costing Analysis";
+}
+
+<script src="~/js/1.7.1/jquery.min.js"></script>
+<script src="~/js/1.9.1/jquery-ui.min.js"></script>
+@*<script src="https://code.jquery.com/jquery-2.2.4.min.js"></script>*@
+
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+
+<link rel="stylesheet" type="text/css" href="~/css/jquery.multiselect.css" />
+<script src="~/css/jquery.multiselect.js" type="text/javascript"></script>
+
+<div id="loading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+    <p style="position: absolute; top: 30%; left: 45%; color: White;">
+        Loading, please wait...<img src="../../images/ajax-loading.gif" />
+    </p>
+</div>
+
+@section Scripts {
+    <script type="text/javascript">
+        $('#multipleproductid').multiselect({
+            columns: 1,
+            placeholder: 'Select',
+            search: true
+        });
+        var editcosting = 0;
+        var buttomtext = '';
+
+        $(function () {
+            $("#productcategoryid").change(function () {
+                var value = $("#productcategoryid :selected").val();
+                //alert(value);
+                $.ajax({
+                    cache: false,
+                    url: '@Url.Action("GetProSubCategory")',
+                    type: "GET",
+                    data: { id: value },
+                    dataType: 'JSON',
+                    success: function (data) {
+                        var data = JSON.parse(data);
+                        var items = [];
+                        items.push("<option value=''>" + "-- Select --" + "</option>");
+                        for (var i = 0; i < data.length; i++) {
+                            items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                        }
+                        $("#productsubcategoryid").html(items.join(' '));
+
+                        $("#productsubcategoryid").selectpicker('refresh');
+                    },
+                });
+            });
+        });
+
+        $(function () {
+            $("#productsubcategoryid").change(function () {
+                var belongto = $("#productsubcategoryid :selected").val();
+                $.ajax({
+                    cache: false,
+                    url: '@Url.Action("GetProductList")',
+                    type: "GET",
+                    data: { belongto: belongto },
+                    dataType: 'JSON',
+                    success: function (data) {
+                        var data = JSON.parse(data);
+                        var items = [];
+                        items.push("<option value=''>" + "-- Select --" + "</option>");
+                        for (var i = 0; i < data.length; i++) {
+                            items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                        }
+                        $("#fitemid").html(items.join(' '));
+
+                        $("#fitemid").selectpicker('refresh');
+                    },
+                });
+            });
+        });
+
+        $(function () {
+            $("#fitemid").change(function () {
+                $("#loading").show();
+                var fitemid = $("#fitemid :selected").val();
+                $("#codedetails").html('');
+                $('#costingrm').empty();
+                $.ajax({
+                    cache: false,
+                    url: '@Url.Action("GetProductDetails")',
+                    type: "GET",
+                    data: { fitemid: fitemid },
+                    dataType: 'JSON',
+                    success: function (data) {
+                        var result = JSON.parse(data);
+                        $("#image_preview").attr("src", src);
+                        if (result != null) {
+                            $("#productcolor").val(result.color);
+                            $("#productsize").val(result.sizeId);
+                            $("#PhotoPath").val(result.photoPath);
+                            var src = '@Url.Content("~/")' + result.photoPath;
+                            $("#image_preview").attr("src", src);
+                            var url = '@Url.Action("EditCostingAnalysis")';
+                            $('#costingrm').load(url, { FitemId: fitemid, sizeid: result.sizeId, FormType: 2, colorid: result.color }, function () {
+
+                            });
+                        }
+                        $("#loading").hide();
+                    },
+                });
+
+            });
+        });
+
+        // Copy Costing
+        $(function () {
+            $("#copyproductcategoryid").change(function () {
+                var value = $("#copyproductcategoryid :selected").val();
+                // alert(value);
+                $.ajax({
+                    cache: false,
+                    url: '@Url.Action("GetProSubCategory")',
+                    type: "GET",
+                    data: { id: value },
+                    dataType: 'JSON',
+                    success: function (data) {
+                        var data = JSON.parse(data);
+                        var items = [];
+                        items.push("<option value=''>" + "-- Select --" + "</option>");
+                        for (var i = 0; i < data.length; i++) {
+                            items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                        }
+                        $("#copyproductsubcategoryid").html(items.join(' '));
+                        $("#copyproductsubcategoryid").selectpicker('refresh');
+                    },
+                });
+            });
+        });
+
+        $(function () {
+            $("#copyproductsubcategoryid").change(function () {
+                var belongto = $("#copyproductsubcategoryid :selected").val();
+                $.ajax({
+                    cache: false,
+                    url: '@Url.Action("GetProductMultipleSizeList")',
+                    type: "GET",
+                    data: { belongto: belongto },
+                    dataType: 'JSON',
+                    success: function (data) {
+                        var data = JSON.parse(data);
+                        var items = [];
+                        items.push("<option value=''>" + "-- Select --" + "</option>");
+                        for (var i = 0; i < data.length; i++) {
+                            items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                        }
+                        $("#multipleproductid").html(items.join(' '));
+                        $('#multipleproductid').multiselect('reload');
+                    },
+                });
+            });
+        });
+        $(document).on('click', '#add', function () {
+            //alert("add");
+            //var ritemid = 0;
+            //ritemid = parseInt($('select.cbo_rm', this).val());
+            var ritemid = $('#cbo_rm :selected').val();
+            if (ritemid <= 0) {
+                alert("Please select raw material");
+                return;
+            }
+
+            var qty = 0;
+            qty = parseFloat($('.mainqty').val());
+            if (qty <= 0) {
+                alert("Please check qty");
+                $('.mainqty').focus().select();
+                return;
+            }
+
+            var rate = 0;
+            rate = parseFloat($('.mainrate').val());
+            if (rate <= 0) {
+                alert("Please check rate");
+                $('.mainrate').focus().select();
+                return;
+            }
+
+            var rmid = 0;
+            var mainrmid = 0;
+            mainrmid = parseFloat($('.mainrmid').val());
+            //alert(mainrmid);
+            $('.rmid').each(function () {
+                rmid = parseFloat($(this).val());
+                //alert(rmid);
+                if (mainrmid == rmid) {
+                    //alert(rmid);
+                    return;
+                }
+            });
+
+            var $newRow = $('#mainrow').clone().removeAttr('id');
+
+            //$('.pcs', $newRow).replaceWith($('<input/>', { 'type': 'text', 'value': $('#cbo_subcate :Selected ').text(), 'readonly': 'true', 'class': 'selectwidth' })).addClass('selectwidth');
+            $('.pcs', $newRow).replaceWith($('#cbo_subcate :Selected').text());
+
+            //$('.product', $newRow).replaceWith($('<input/>', { 'type': 'text', 'value': $('#cbo_rm :Selected ').text(), 'readonly': 'true', 'class': 'selectwidth' }));
+            $('.product', $newRow).replaceWith($('#cbo_rm :Selected ').text());
+
+            //Replace add button with remove button
+            $('#add', $newRow).addClass('remove').val('Remove').removeClass('btn-success').addClass('btn-danger');
+
+            //Replace add button with remove button
+            $('#qty', $newRow).addClass('qty').removeClass('mainqty').addClass('selectwidth');
+            $('#unit', $newRow).addClass('unit').removeClass('mainunit');
+            $('#rate', $newRow).addClass('rate').removeClass('mainrate');
+            $('#cwas', $newRow).addClass('cwas').removeClass('maincwas');
+            $('#cafterwas', $newRow).addClass('cafterwas').removeClass('maincafterwas');
+            $('#rmcamount', $newRow).addClass('rmcamount').removeClass('mainrmcamount');
+            $('#bomwas', $newRow).addClass('bomwas').removeClass('mainbomwas');
+            $('#bomafterwas', $newRow).addClass('bomafterwas').removeClass('mainbomafterwas');
+            $('#rmbamount', $newRow).addClass('rmbamount').removeClass('mainrmbamount');
+            $('#ritem_id', $newRow).addClass('rmid').removeClass('mainrmid');
+            $('#iscomponent', $newRow).addClass('iscomponent').removeClass('mainiscomponent');
+            $('#supplierid', $newRow).addClass('suppid').removeClass('mainsuppid').val(0);
+
+            //remove id attribute from new clone row
+            $('#cbo_subcate,#cbo_rm,#ritem_id,#add,#qty,#unit,#rate,#cwas,#cafterwas,#rmcamount,#bomwas,#bomafterwas,#rmbamount,#iscomponent,#supplierid', $newRow).removeAttr('id');
+
+            //append clone row
+            $('#orderdetailsItems').append($newRow);
+
+            //clear select data
+            $('#ritem_id,#qty,#unit,#rate,#cwas,#cafterwas,#rmcamount,#bomwas,#bomafterwas,#rmbamount').val('0');
+            //$('#image_preview').attr('src', '');
+
+            $('#cbo_rm').val("");
+
+            $("#rmproductdesc").html('');
+            CalTotal(0);
+            $('#cbo_subcate').focus();
+
+        });
+
+
+        function CalTotal(IsCurrentRate) {
+            //alert("IsCurrentRate - " + IsCurrentRate);
+            console.log("CalTotal Cal , IsCurrentRate - " + IsCurrentRate);
+            var ohper = 0.00;
+            var ohperamt = 0.00;
+            var ohamt = 0.00;
+            var bomohamt = 0.00;
+
+            var profitper = 0.00;
+            var profitperamt = 0.00;
+            var profitamt = 0.00;
+            var bomprofitamt = 0.00;
+
+            var comper = 0.00;
+            var comperamt = 0.00;
+            var comamt = 0.00;
+            var bomcomamt = 0.00;
+
+            var costinggrandtotal = 0.00;
+            var bomgrandtotal = 0.00;
+
+            var rmcamounttotal = 0.00;
+            var rmbamounttotal = 0.00;
+
+            //$('.rmcamount').each(function () {
+            //    rmcamounttotal += parseFloat($(this).val());
+            //});
+            //$('.rmcamounttotal').val(rmcamounttotal.toFixed(3));
+
+            //$('.rmbamount').each(function () {
+            //    rmbamounttotal += parseFloat($(this).val());
+            //});
+            //$('.rmbamounttotal').val(rmbamounttotal.toFixed(3));
+
+            var rate = 0;
+            var cafterwas = 0;
+            var rmcamount = 0;
+            var bomafterwas = 0;
+            var rmbamount = 0;
+            $('#orderdetailsItems tr.mycontainer').each(function (index, ele) {
+                rate = 0;
+                cafterwas = 0;
+                rmcamount = 0;
+                bomafterwas = 0;
+                rmbamount = 0;
+
+                rate = parseFloat($(this).find('.rate').val());
+                if (IsCurrentRate === 1) {
+                    if ($(this).find('.chk').prop('checked')) {
+                        rate = parseFloat($(this).find('.currrate').val());
+                    }
+                }
+
+                cafterwas = parseFloat($(this).find('.cafterwas').val());
+                rmcamount = cafterwas * rate;
+                rmcamounttotal += rmcamount;
+
+                bomafterwas = parseFloat($(this).find('.bomafterwas').val());
+                rmbamount = bomafterwas * rate;
+                rmbamounttotal += rmbamount;
+
+                if (IsCurrentRate === 0) {
+                    $(this).find('.rmcamount').val(rmcamount);
+                    $(this).find('.rmbamount').val(rmbamount)
+                }
+            });
+
+            var element_total_amount = 0.00;
+            $('.elementamt').each(function () {
+                element_total_amount += parseFloat($(this).val());
+            });
+
+            costinggrandtotal = rmcamounttotal + element_total_amount;
+            bomgrandtotal = rmbamounttotal + element_total_amount;
+
+            ohper = parseFloat($('#ohper').val());
+            if (ohper >= 0 && costinggrandtotal >= 0 && bomgrandtotal >= 0) {
+                ohperamt = (costinggrandtotal * ohper) / 100;
+                ohamt = costinggrandtotal + ohperamt;
+
+                bomohamt = ((bomgrandtotal * ohper) / 100) + bomgrandtotal;
+            }
+
+            profitper = parseFloat($('#profitper').val());
+            if (profitper >= 0 && ohamt >= 0 && bomohamt >= 0) {
+                profitperamt = (ohamt * profitper) / 100;
+                profitamt = ohamt + profitperamt;
+
+                bomprofitamt = ((bomohamt * profitper) / 100) + bomohamt;
+            }
+
+            comper = parseFloat($('#comper').val());
+            if (comper >= 0.00 && profitamt >= 0.00 && bomprofitamt >= 0.00) {
+                comperamt = (profitamt * comper) / 100;
+                comamt = profitamt + comperamt;
+
+                bomcomamt = ((bomprofitamt * comper) / 100) + bomprofitamt;
+            }
+
+            var freight = parseFloat($('#freight').val());
+            //alert(freight);
+
+            var costingprice = comamt + freight;
+            var bomprice = bomcomamt + freight;
+
+            var usdconversionrate = parseFloat($('#usdconversionrate').val());
+            if (usdconversionrate == 0) { usdconversionrate = 1; }
+            var priceinusd = costingprice / usdconversionrate;
+
+            if (IsCurrentRate === 0) {
+                $('.rmcamounttotal').val(rmcamounttotal.toFixed(2));
+                $('.rmbamounttotal').val(rmbamounttotal.toFixed(2));
+
+                $('.element_total_amount').val(element_total_amount.toFixed(2));
+
+                $('.costinggrandtotal').val(costinggrandtotal.toFixed(2));
+                $('.bomgrandtotal').val(bomgrandtotal.toFixed(2));
+
+                $('#ohperamt').val(ohperamt.toFixed(2));
+                $('#ohamt').val(ohamt.toFixed(2));
+                $('#bomohamt').val(bomohamt.toFixed(2));
+
+                $('#profitperamt').val(profitperamt.toFixed(2));
+                $('#profitamt').val(profitamt.toFixed(2));
+                $('#bomprofitamt').val(bomprofitamt.toFixed(2));
+
+                $('#comperamt').val(comperamt.toFixed(2));
+                $('#comamt').val(comamt.toFixed(2));
+                $('#bomcomamt').val(bomcomamt.toFixed(2));
+
+                $('#costingprice').val(costingprice.toFixed(2));
+                $('#bomprice').val(bomprice.toFixed(2));
+
+                $('#costingcurrencyitemdetails tr.mycontainer').each(function (index, ele) {
+                    //alert("in");
+                    var currrate = parseFloat($(this).find('.crate').text());
+                    //alert(currrate);
+                    var fobcif = $(this).find('.fobcif').text();
+                    //alert(fobcif);
+                    //alert(comamt);
+                    //alert(bomcomamt);
+                    //alert(costingprice);
+                    //alert(bomprice);
+                    if (fobcif == "FOB") {
+                        //alert("if");
+                        var camount = comamt / currrate;
+                        var bamount = bomcomamt / currrate;
+
+                        $('.camount', this).text(camount.toFixed(2));
+                        $('.bamount', this).text(bamount.toFixed(2));
+                    }
+                    else {
+                        //alert("else");
+                        var camount = costingprice / currrate;
+                        var bamount = bomprice / currrate;
+
+                        $('.camount', this).text(camount.toFixed(2));
+                        $('.bamount', this).text(bamount.toFixed(2));
+                    }
+                });
+
+                $('.priceinusd').val(priceinusd.toFixed(2));
+            }
+            else {
+
+                $('#currcostingprice').val(costingprice.toFixed(2));
+                $('#currbomprice').val(bomprice.toFixed(2));
+                $('.currpriceinusd').val(priceinusd.toFixed(2));
+            }
+        }
+
+        $(document).on('blur', '#usdconversionrate', function () {
+            if ($(this).val().length === 0) {
+                $(this).val('1');
+            }
+            var usdconversionrate = parseFloat($('#usdconversionrate').val());
+            var costingprice = parseFloat($('#costingprice').val());
+            var priceinusd = costingprice / usdconversionrate;
+            $('.priceinusd').val(priceinusd.toFixed(2));
+        });
+
+        $(document).on('blur', '.mainqty, .mainrate, .maincwas, .mainbomwas, .qty, .rate, .cwas, .bomwas, .mainelementamt, .elementamt, #ohper, #profitper, #comper', function () {
+            if ($(this).val().length === 0) {
+                $(this).val('0.00');
+            }
+        });
+
+        $(document).on('blur', '.mainqty , .mainrate, .maincwas, .mainbomwas', function () {
+            var qty = 0;
+            var rate = 0;
+            var cwas = 0;
+            var cafterwas = 0;
+            var cwasamt = 0;
+            var bomwas = 0;
+            var bomafterwas = 0;
+            var bomwasamt = 0;
+
+            qty = parseFloat($('.mainqty').val());
+            rate = parseFloat($('.mainrate').val());
+            cwas = parseFloat($('.maincwas').val());
+            bomwas = parseFloat($('.mainbomwas').val());
+
+            cafterwas = ((qty * cwas) / 100) + qty;
+            cwasamt = cafterwas * rate;
+
+            bomafterwas = ((qty * bomwas) / 100) + qty;
+            bomwasamt = bomafterwas * rate;
+
+            $('.maincafterwas').val(cafterwas.toFixed(2));
+            $('.mainrmcamount').val(cwasamt.toFixed(2));
+            $('.mainbomafterwas').val(bomafterwas.toFixed(2));
+            $('.mainrmbamount').val(bomwasamt.toFixed(2));
+        });
+
+        $(document).on('blur', '.rate , .cwas , .bomwas', function () {
+            var qty = 0;
+            var rate = 0;
+            var cwas = 0;
+            var cafterwas = 0;
+            var cwasamt = 0;
+            var bomwas = 0;
+            var bomafterwas = 0;
+            var bomwasamt = 0;
+
+            qty = parseFloat($(this).parents('tr').find('.qty').val());
+            //alert(qty);
+            rate = parseFloat($(this).parents('tr').find('.rate').val());
+            //alert(rate);
+            cwas = parseFloat($(this).parents('tr').find('.cwas').val());
+            //alert(cwas);
+            bomwas = parseFloat($(this).parents('tr').find('.bomwas').val());
+            //alert(bomwas);
+
+            cafterwas = ((qty * cwas) / 100) + qty;
+            cwasamt = cafterwas * rate;
+
+            bomafterwas = ((qty * bomwas) / 100) + qty;
+            bomwasamt = bomafterwas * rate;
+
+            $(this).parents('tr').find('.cafterwas').val(cafterwas.toFixed(2));
+            $(this).parents('tr').find('.rmcamount').val(cwasamt.toFixed(2));
+            $(this).parents('tr').find('.bomafterwas').val(bomafterwas.toFixed(2));
+            $(this).parents('tr').find('.rmbamount').val(bomwasamt.toFixed(2));
+            CalTotal(0);
+        });
+
+        $(document).on('blur', '.chk', function () {
+            //alert("currrate call ");
+            CalTotal(1);
+        });
+
+        $(document).on('change', '#cbo_elementcat', function () {
+            var CostingElementID = $("#cbo_elementcat :selected").val();
+            console.log("CostingElementID  " + CostingElementID);
+            $("#costingelementid").val(CostingElementID);
+        });
+
+        $(document).on('blur', '.elementamt , #ohper , #profitper , #comper, #freight', function () {
+            CalTotal(0);
+        });
+
+        $(document).on('click', '#add_element', function () {
+            //alert("add_element");
+            var rmcamounttotal = $('.rmcamounttotal').val();
+            var rmbamounttotal = $('.rmbamounttotal').val();
+            if (rmcamounttotal > 0 && rmbamounttotal > 0) {
+
+                var amt = 0;
+                amt = parseFloat($('.mainelementamt').val());
+                if (amt <= 0) {
+                    alert("Please check Amount");
+                    $('.mainelementamt').focus().select();
+                    return;
+                }
+
+
+                var isduplicate_element = 0;
+                var mainementceid = 0;
+                var tableelementceid = 0;
+                mainementceid = parseInt($('#cbo_elementcat').val());
+                $('.elementceid').each(function () {
+                    tableelementceid = $(this).val();
+
+                    if (tableelementceid == mainementceid) {
+                        isduplicate_element = 1;
+                    }
+                });
+
+                if (isduplicate_element == 1) {
+                    alert("Element already exist.");
+                    $('#cbo_elementcat').focus();
+                    return;
+                }
+
+                var $newRow = $('#elementmainrow').clone().removeAttr('id');
+                $('#cbo_elementcat', $newRow).replaceWith($('#cbo_elementcat :selected').text());
+                $('#costingelementamt', $newRow).addClass('elementamt').removeClass('mainelementamt');
+                $('#costingelementid', $newRow).addClass('elementceid').removeClass('mainelementceid');
+                $('#add_element', $newRow).addClass('elementremove').val('Remove').removeClass('btn-success').addClass('btn-danger');
+                $('#cbo_elementcat, #costingelementid,#add_element,#costingelementamt', $newRow).removeAttr('id');
+                console.log("row copy complete.");
+
+                $('#elementorderdetailsitems').append($newRow);
+
+                //clear select data
+                $('#cbo_elementcat, #costingelementid,#costingelementamt').val('0');
+                //$('#image_preview').attr('src', '');
+
+                CalTotal(0);
+                $('#cbo_elementcat').focus();
+
+            }
+            else {
+                alert('Please select Raw Material');
+                $('#cbo_subcate').focus();
+            }
+
+        });
+
+        $(document).on('click', '.elementremove', function () {
+            //$(this).parents('tr').remove();
+            var old = $(this);
+            $("#dialog-confirm").dialog({
+                resizable: false,
+                height: "auto",
+                width: 400,
+                modal: true,
+                buttons: {
+                    "Yes": function () {
+                        $(this).dialog("close");
+                        old.parents('tr').remove();
+                        CalTotal(0);
+                    },
+                    Cancel: function () {
+                        $(this).dialog("close");
+                    }
+                }
+            });
+        });
+
+        $(function () {
+            $('#submit').click(function () {
+                //alert("save");
+                var rmcamounttotal = parseFloat($('.rmcamounttotal').val());
+                var rmbamounttotal = parseFloat($('.rmbamounttotal').val());
+                //alert(subtotal);
+                if (rmcamounttotal <= 0 && rmbamounttotal <= 0) {
+                    alert('Costing RM Total and BOM RM Total Cannot be zero');
+                    return;
+                }
+                var isAllValid = true;
+                var list = [];
+                var elementlist = [];
+                var CostingCurrencylist = [];
+                $('#orderdetailsItems tbody tr').each(function (index, ele) {
+                    var orderItem = {
+                        CostingRMID: 0,
+                        CostingID: 0,
+                        RItemID: parseInt($('.rmid', this).val()),
+                        RMQty: parseFloat($('.qty', this).val()),
+                        RMPrice: parseFloat($('.rate', this).val()),
+                        CWAS: parseFloat($('.cwas', this).val()),
+                        CAfterWAS: parseFloat($('.cafterwas', this).val()),
+                        RMCAmount: parseFloat($('.rmcamount', this).val()),
+                        BOMWAS: parseFloat($('.bomwas', this).val()),
+                        BOMAfterWas: parseFloat($('.bomafterwas', this).val()),
+                        RMBAmount: parseFloat($('.rmbamount', this).val()),
+                        SerialNo: parseInt(index + 1),
+                        IsComponent: parseInt($('.iscomponent', this).val()),
+                        SupplierId: parseInt($('.suppid', this).val()),
+
+                        IsSizeRM: parseInt($('.issizerm', this).val()),
+                        CostingSizeRMId: parseInt($('.costingsizermid', this).val()),
+                    }
+                    list.push(orderItem);
+                    //alert(list);
+                })
+
+                $('#elementorderdetailsitems tr').each(function (index, ele) {
+                    //alert("inside element loop");
+                    var elementorderItem = {
+                        CostingElID: 0,
+                        CostingID: 0,
+                        CostingElementID: parseInt($('.elementceid', this).val()),
+                        Percent: parseFloat(0),
+                        ElementAmount: parseFloat($('.elementamt', this).val()),
+                        SerialNo: index + 1,
+                    }
+                    elementlist.push(elementorderItem);
+                    //alert(elementlist);
+                    var ele_re = JSON.stringify(elementlist);
+                    console.log(ele_re);
+                })
+                if (isAllValid) {
+                    var masterdata = {
+                        /*EditMode: parseInt($('#EditMode').val()),*/
+                        FormType: 2,
+                        /*CostingID: parseInt($('#CostingID').val()),*/
+                        FitemID: parseInt($("#fitemid :selected").val()),
+                        SizeId: parseInt($("#productsize").val()),
+                        ColorId: parseInt($("#productcolor").val()),
+                        /*MainProductId: parseInt($("#MainProductId :selected").val()),*/
+                        RMTotal: parseFloat($('.rmcamounttotal').val()),
+                        BomRMTotal: parseFloat($('.rmbamounttotal').val()),
+
+                        ElementTotal: parseFloat($('.element_total_amount').val()),
+
+                        GrandTotal: parseFloat($('.costinggrandtotal').val()),
+                        BOMGrandTotal: parseFloat($('.bomgrandtotal').val()),
+
+                        OHPer: parseFloat($('#ohper').val()),
+                        OHPerAmt: parseFloat($('#ohperamt').val()),
+                        OHAmt: parseFloat($('#ohamt').val()),
+                        BomOHAmt: parseFloat($('#bomohamt').val()),
+
+                        ProfitPer: parseFloat($('#profitper').val()),
+                        ProfitPerAmt: parseFloat($('#profitperamt').val()),
+                        ProfitAmt: parseFloat($('#profitamt').val()),
+                        BomProfitAmt: parseFloat($('#bomprofitamt').val()),
+
+                        ComPer: parseFloat($('#comper').val()),
+                        ComPerAmt: parseFloat($('#comperamt').val()),
+                        ComAmt: parseFloat($('#comamt').val()),
+                        BomComAmt: parseFloat($('#bomcomamt').val()),
+
+                        Freight: parseFloat($('#freight').val()),
+
+                        CostingPrice: parseFloat($('#costingprice').val()),
+                        BomCostingPrice: parseFloat($('#bomprice').val()),
+
+                        PriceInUSD: parseFloat($('.priceinusd').val()),
+                        USDConversionRate: parseFloat($('#usdconversionrate').val()),
+
+                        CostingRMModel: list,
+                        CostingElModel: elementlist,
+                        //CostingCurrencyModel: CostingCurrencylist
+                    }
+                    //alert(masterdata);
+                    var re = JSON.stringify(masterdata);
+                    console.log(re);
+                    //alert(re);
+
+                    $(this).val('Please wait...');
+
+                    $.ajax({
+                        type: 'POST',
+                        url: '@Url.Action("Save")',
+                        data: JSON.stringify(masterdata),
+                        contentType: 'application/json',
+                        success: function (data) {
+                            alert(data);
+                            window.location.href = '@Url.Action("CostingAnalysis", "Costing")';
+                            $('#submit').val('Save');
+                        },
+                        error: function (error) {
+                            console.log(error);
+                            $('#submit').val('Save');
+                        }
+                    });
+                }
+            });
+        });
+
+        $(function () {
+            $('#currratecosting').click(function () {
+                var rate = 0;
+                alert("CurrRateCostings call.");
+                $('#orderdetailsItems tr.mycontainer').each(function (index, ele) {
+                    rate = 0;
+                    rate = parseFloat($(this).find('.rate').val());
+                    if ($(this).find('.chk').prop('checked')) {
+                        rate = parseFloat($(this).find('.currrate').val());
+                        $(this).find('.rate').val(rate);
+                    }
+                });
+                CalTotal(0);
+                $('#submit').click();
+            });
+        });
+
+        $(function () {
+            $('#updatecosting').click(function () {
+                //alert("save");
+                var rmcamounttotal = parseFloat($('.rmcamounttotal').val());
+                var rmbamounttotal = parseFloat($('.rmbamounttotal').val());
+                //alert(subtotal);
+                if (rmcamounttotal <= 0 && rmbamounttotal <= 0) {
+                    alert('Costing RM Total and BOM RM Total Cannot be zero');
+                    return;
+                }
+                var isAllValid = true;
+                if (isAllValid) {
+                    var masterdata = {
+                        CostingID: $('#CostingID').val(),
+                        FitemID: $("#fitemid :selected").val(),
+                        SizeId: $("#sizeid :selected").val(),
+                    }
+
+                    $.ajax({
+                        type: 'POST',
+                        url: '@Url.Action("PutCostingWithCurrentRMPrice")',
+                        data: JSON.stringify(masterdata),
+                        contentType: 'application/json',
+                        success: function (data) {
+                            //alert(data);
+                            $("#sizeid").change();
+                        },
+                        error: function (error) {
+                            console.log(error);
+                        }
+                    });
+                }
+            });
+        });
+
+
+        $(document).ready(function () {
+            $('.selectpicker').selectpicker({
+                liveSearch: true,
+                showSubtext: true
+            });
+            $(function () {
+                $.ajax({
+                    cache: false,
+                    url: '@Url.Action("GetProductForCopyCosting")',
+                    type: "GET",
+                    dataType: 'JSON',
+                    success: function (data) {
+                        var data = JSON.parse(data);
+                        var items = [];
+                        items.push("<option value=''>" + "-- Select --" + "</option>");
+                        for (var i = 0; i < data.length; i++) {
+                            items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                        }
+                        $("#multipleproductid").html(items.join(' '));
+                        $('#multipleproductid').multiselect('reload');
+                    },
+                });
+
+            });
+        });
+
+    </script>
+}
+
+
+<div class="clear"></div>
+<div class="containerheight">
+    <div class="row clearleft-custom flow-offset-1">
+        <div class="col-xs-12 col-sm-6 col-lg-4">
+            <div class="thumbnail thumbnail-mod-1">
+                <div class="form">
+                    <div id="hiddenfeilds">
+                        @Html.HiddenFor(a=>a.ColorId,new{id="productcolor"})
+                        @Html.HiddenFor(a=>a.SizeId,new{id="productsize"})
+                        @Html.HiddenFor(a => a.PhotoPath)
+                    </div>
+                    <p class="contact">
+                        @Html.LabelFor(a => a.FitemId)
+                    </p>
+                    @Html.DropDownListFor(a => a.FitemId, new SelectList(Model.ProductCodeList, "Value", "Text", Model.FitemId), "-- Select --", new { @id = "fitemid", @class = "product selectpicker show-tick " })
+                    <p class="contact">
+                        <label>Product Image</label>
+                    </p>
+                    <div style="height:125px; overflow:auto">
+                        <img id="image_preview" src="@Url.Content("~/uploads/productphotos/productphoto.jpg")" alt="Product Image" width="210" height="120" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="costingrm"></div>
+
+<div>
+    <input id="submit" type="button" value="Save Costing" class="button" />
+    <input id="updatecosting" type="button" value="Update Costing With Current RM Price" class="greenrow purpletext" />
+    <input id="currratecosting" type="button" value="Apply Checked Current Rate & Save Costing" class="cancelred" />
+</div>
+
+<div id="dialog-confirm" title="Remove Confirmation" style="display:none;">
+    <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;"></span>This Row will be Remove. Are you sure?</p>
+</div>

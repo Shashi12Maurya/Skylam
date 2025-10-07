@@ -1,0 +1,251 @@
+﻿@model ERP.Web.Areas.Rack.Models.RackModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Edit Rack";
+}
+<script src="~/js/1.7.1/jquery.min.js"></script>
+<script src="~/js/1.9.1/jquery-ui.min.js"></script>
+
+<div id="message-area"></div>
+
+@section Scripts {
+    <script type="text/javascript">
+        prevententertosubmit();
+
+        $(function () {
+            $("#cbo_store").change(function () {
+                var storeid = $("#cbo_store :selected").val();
+                //alert(storeid);
+
+                $.ajax({
+                    cache: false,
+                    url: '@Url.Action("GetStoreList")',
+                    type: "GET",
+                    data: { storeid: storeid },
+                    dataType: 'JSON',
+                    success: function (data) {
+                        //alert(data);
+                        //var re = JSON.stringify(data);
+                        //alert(re);
+
+                        $("#cbo_store").val(data.storename);
+                    },
+                });
+            });
+        });
+
+        $(function () {
+            $(".linecode, .linesno, .racksno").change(function () {
+                Rack();
+            });
+        });
+
+        function Rack() {
+            var linecode = $(".linecode").val();
+            var linesno = $(".linesno").val();
+            //alert(linecode);
+            //alert(linesno);
+
+            var linno = linecode + linesno;
+            $(".lineno").val(linno);
+
+            var racksno = $(".racksno").val();
+            var rackno = linno + "/" + racksno;
+            $(".rackno").val(rackno);
+
+            @*var rackid = $("#RackId").val();
+            $.ajax({
+                cache: false,
+                url: '@Url.Action("CheckDuplicateEdit")',
+                type: "GET",
+                data: { rackno: rackno, rackid: rackid },
+                dataType: 'JSON',
+                success: function (data) {
+                    //var re = JSON.stringify(data);
+                    //alert(re);
+                    if (data == 1) {
+                        alert("Rack No already Exist");
+                        $(".rackno").val('');
+                        return;
+                    }
+                },
+            });*@
+
+            $.ajax({
+                cache: false,
+                url: '@Url.Action("CheckDuplicate")',
+                type: "GET",
+                data: { rackno: rackno },
+                dataType: 'JSON',
+                success: function (data) {
+                    //var re = JSON.stringify(data);
+                    //alert(re);
+                    if (data == 1) {
+                        alert("Rack No already Exist");
+                        $(".rackno").val('');
+                        return;
+                    }
+                },
+            });
+
+        }
+
+        $(function () {
+            $('#submit').click(function () {
+                //alert("save");
+
+                var isAllValid = true;
+                //var editmode = $('#EditMode').val();
+                //alert(editmode);
+
+                var linesno = $(".linesno").val();
+                if (parseInt(linesno) == 0) {
+                    alert("Line Serial No cannot be zero");
+                    return;
+                }
+
+                var racksno = $(".racksno").val();
+                if (parseInt(racksno) == 0) {
+                    alert("Rack Serial No cannot be zero");
+                    return;
+                }
+
+                var rackno = $(".rackno").val();
+                if (rackno == "") {
+                    alert("Rack No cannot be empty");
+                    return;
+                }
+
+                if (isAllValid) {
+                    var masterdata = {
+                        RackId: parseInt($('#RackId').val()),
+                        StoreId: parseInt($('#cbo_store').val()),
+                        LineCode: $('#LineCode').val(),
+                        LineSNo: parseInt($('#LineSNo').val()),
+                        LineNo: $('#LineNo').val(),
+                        RackSNo: parseInt($('#RackSNo').val()),
+                        RackNo: $('#RackNo').val(),
+                        Remark: $('#Remark').val()
+                    }
+                    //alert(masterdata);
+                    //var re = JSON.stringify(masterdata);
+                    //alert(re);
+
+                    //return;
+
+                    $(this).val('Please wait...');
+
+                    $.ajax({
+                        type: 'POST',
+                        url: '@Url.Action("EditRack")',
+                        data: JSON.stringify(masterdata),
+                        contentType: 'application/json',
+                        success: function (data) {
+                            if (data == "Record Updated") {
+                                alert(data);
+                                //here we will clear the form
+                                //list = [];
+                                //$('#orderNo,#orderDate,#description').val('');
+                                //$('#orderdetailsItems').empty();
+                                //$('#RMTotal,#TaxAmount,#SH,#Other,#RoundOff,#NetAmount').val('0');
+                                window.location.href = '@Url.Action("RackList", "Rack")';
+                            }
+                            else {
+                                alert('Error');
+                            }
+                            $('#submit').val('Edit Rack');
+                        },
+                        error: function (error) {
+                            console.log(error);
+                            $('#submit').val('Edit Rack');
+                        }
+                    });
+                }
+            });
+        });
+        $(function () {
+            $("#refreshstore").click(function () {
+                $.ajax({
+                    cache: false,
+                    url: '@Url.Action("RefreshStoreName")',
+                    type: "GET",
+                    data: {},
+                    dataType: 'JSON',
+                    success: function (data) {
+                        var data = JSON.parse(data);
+                        var items = [];
+                        items.push("<option value=''>" + "-- Select --" + "</option>");
+                        for (var i = 0; i < data.length; i++) {
+                            items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                        }
+                        $("#cbo_store").html(items.join(' '));
+                    },
+                });
+            });
+        });
+
+    </script>
+}
+
+<div class="clear"></div>
+<div class="container containerheight">
+    <p>
+        @Html.ActionLink("Rack List", "RackList", "Rack", "", new { @class = "btn btn-info" })
+    </p>
+    <div class="row clearleft-custom flow-offset-1">
+        <div class="col-xs-12 col-sm-6 col-lg-4">
+            <div class="thumbnail thumbnail-mod-1">
+                <div class="form">
+                    <div>
+                        <h3>Rack Details</h3>
+                        @Html.HiddenFor(a => a.RackId)
+                    </div>
+
+                    <p class="contact">
+                        <strong><a href="@Url.Action("CreateStoreMaster", "StoreMaster" , new { @area = "StoreMaster" }) " target='_blank' style="display:inline;">Store Name</a></strong>&nbsp;&nbsp;&nbsp;
+                        <a href="#" id="refreshstore" style="display:inline;"><span class="glyphicon glyphicon-refresh "></span></a>
+                    </p>
+                    @Html.DropDownListFor(a => a.StoreId, new SelectList(Model.StoreList, "Value", "Text", Model.StoreId), "-- Select --", new { id = "cbo_store", @required = "true", })
+
+                    <p class="contact">
+                        @Html.LabelFor(a => a.LineCode)
+                    </p>
+                    @Html.TextBoxFor(a => a.LineCode, new { @required = "true", @class = "linecode", @readonly = "true" })
+
+                    <p class="contact">
+                        @Html.LabelFor(a => a.LineSNo)
+                    </p>
+                    @Html.TextBoxFor(a => a.LineSNo, new { @required = "true", @class = "linesno" })
+
+                    <p class="contact">
+                        @Html.LabelFor(a => a.LineNo)
+                    </p>
+                    @Html.TextBoxFor(a => a.LineNo, new { @required = "true", @readonly = "true", @class = "lineno" })
+
+                    <p class="contact">
+                        @Html.LabelFor(a => a.RackSNo)
+                    </p>
+                    @Html.TextBoxFor(a => a.RackSNo, new { @required = "true", @class = "racksno" })
+
+                    <p class="contact">
+                        @Html.LabelFor(a => a.RackNo)
+                    </p>
+                    @Html.TextBoxFor(a => a.RackNo, new { @required = "true", @readonly = "true", @class = "rackno" })
+
+                    <p class="contact">
+                        @Html.LabelFor(a => a.Remark)
+                    </p>
+                    @Html.TextAreaFor(a => a.Remark, new { autocomplete = "off", rows = "4" })
+
+                    <p class="contact">
+                        <label>&nbsp;</label>
+                    </p>
+                    <input id="submit" type="submit" value="Edit Rack" />
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+

@@ -1,0 +1,39 @@
+﻿@using ERP.Domain.Entities;
+@model List<ViewRequisitionMasterList>
+@{
+    int rowNumber = 1;
+}
+    <table id="WTDataTable" class="table table-bordered dt-responsive" width="100%" cellspacing="0">
+        <thead>
+        <tr class="sb">
+                <th>S.No.</th>
+                <th>Requisition Date</th>
+                <th>Requisition No</th>
+                <th>Requested By</th>
+                <th>Branch</th>
+                <th>Work Plan No.</th>
+                <th class="hidden"></th>
+                <th class="hidden"></th>
+                <th class="hidden"></th>
+            </tr>
+        </thead>
+        <tbody>
+
+            @foreach (var onerow in Model)
+            {
+               <tr>
+                    <td>@(rowNumber++)</td>
+                    <td class="">@onerow.WPRequisitionDate.ToString("dd/MMM/yyyy")</td>
+                    <td class=""><a href="#" class="requisition">@onerow.WPRequisitionNo</a></td>
+                    <td class="">@onerow.UserName</td>
+                    <td class="">@onerow.BranchCode</td>
+                    <td class="">@onerow.PlanNo</td>
+                    <td class="wprequisitionid hidden">@onerow.WPRequisitionMasterId</td>
+                    <td class="branchid hidden">@onerow.BranchId</td>
+                    <td class="planid hidden">@onerow.PlanId</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+

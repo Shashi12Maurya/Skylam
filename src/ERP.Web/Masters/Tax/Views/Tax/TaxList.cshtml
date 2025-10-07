@@ -1,0 +1,41 @@
+﻿@model ERP.Domain.Entities.TaxDetails
+
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Tax List";
+}
+<p>
+    @Html.ActionLink("Create New Tax", "CreateTax", "Tax", "", new { @class = "btn btn-info" }) 
+</p>
+@*@Html.AjaxGrid(Url.Action("TaxList_Partial"))*@
+
+<div id="WTList"> </div>
+
+@section Scripts {
+    <script type="text/javascript">
+
+        $(document).ready(function () {
+            var url = '@Url.Action("TaxList_Partial")';
+            $('#WTList').load(url, function () {
+                $("#WTDataTable").DataTable({
+
+                });
+            });
+        });
+
+        //$(document).on('keyup', '.grid-search', function () {
+        //    //alert("query");
+        //    $('.mvc-grid').mvcgrid({
+        //        query: 'search=' + this.value,
+        //        reload: true
+        //    });
+
+        //});
+
+    </script>
+}
+
+<link href="~/datatables/css/dataTables.bootstrap4.min.css" rel="stylesheet" />
+<script src="~/datatables/js/jquery.dataTables.min.js"></script>
+<script src="~/datatables/js/dataTables.bootstrap4.min.js"></script>

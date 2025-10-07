@@ -1,0 +1,73 @@
+﻿@model List<ERP.Web.Areas.GRN.Models.GRNModel>
+
+<script type="text/javascript">
+
+</script>
+
+<div class="form">
+    <div class="details">
+        <table class="table table-responsive">
+            <thead>
+                <tr>
+                    <td class="selectwidth tableheading">Raw Material</td>
+                    <td class="ratewidth tableheading">PO Qty (S.Unit)</td>
+                    <td class="ratewidth tableheading">Receive Qty (S.Unit)</td>
+                    <td class="ratewidth tableheading">Balance (S.Unit)</td>
+                    <td class="ratewidth tableheading">Batch/Lot No.</td>
+                    <td class="ratewidth tableheading">GRN Qty (S.Unit)</td>
+                    <td class="ratewidth tableheading">GRN Qty (F.Unit)</td>
+                    <td class="ratewidth tableheading">&nbsp;</td>
+                    <td class="ratewidth tableheading">GRN Qty (Side/Roll)</td>
+                    <td class="ratewidth tableheading">Rate</td>
+                    <td class="ratewidth tableheading">Amount</td>
+                </tr>
+            </thead>
+        </table>
+        <table class="table table-responsive" id="orderdetailsItems">
+            <tbody>
+                @if (Model != null)
+                {
+                    @Html.HiddenFor(m => m[0].BranchId, new { @class = "branchid" })
+                    @for (int i = 0; i < Model.Count; i++)
+                    {
+                        <tr class="mycontainer">
+                            <td class="selectwidth">@Html.DisplayTextFor(m => m[i].RMCode) <br> @Html.DisplayTextFor(m => m[i].RMName)</td>
+                            <td class="ratewidth">@Html.DisplayTextFor(m => m[i].POQty)</td>
+                            <td class="ratewidth">@Html.TextBoxFor(m => m[i].ReceivedGRNQty, "{0:0.000}", new { @class = "balance ratewidth", @disabled = "true" })</td>
+                            <td class="ratewidth">@Html.TextBoxFor(m => m[i].Balance, "{0:0.000}", new { @class = "balance ratewidth", @disabled = "true" })</td>
+                            @if (Model[i].IsBatchOfRM == 1)
+                            {
+                                <td class="ratewidth">@Html.TextBoxFor(m => m[i].LotNo, new { @class = "lotno ratewidth" })</td>
+                            }
+                            else
+                            {
+                                <td class="ratewidth">@Html.TextBoxFor(m => m[i].LotNo, new { @class = "lotno ratewidth", @disabled = "true" })</td>
+                            }
+
+                            @if (Model[i].Balance <= 0)
+                            {
+                                <td class="ratewidth">@Html.TextBoxFor(m => m[i].GRNQtySuppUnit, "{0:0.000}", new { @class = "grnqtysunit ratewidth", @disabled="true" }) </td>
+                                <td class="ratewidth">@Html.TextBoxFor(m => m[i].GRNQty, "{0:0.000}", new { @class = "grnqty ratewidth", @disabled = "true" }) </td>
+                            }
+                            else
+                            {
+                                <td class="ratewidth">@Html.TextBoxFor(m => m[i].GRNQtySuppUnit, "{0:0.000}", new { @class = "grnqtysunit ratewidth" }) </td>
+                                <td class="ratewidth">@Html.TextBoxFor(m => m[i].GRNQty, "{0:0.000}", new { @class = "grnqty ratewidth" }) </td>
+                            }
+                            <td class="ratewidth">@Html.DisplayTextFor(m => m[i].CostUnit)</td>
+                            <td class="ratewidth">@Html.TextBoxFor(m => m[i].GRNQtySide, "{0:0}", new { @class = "grnqtyside ratewidth" }) </td>
+                            <td class="ratewidth">@Html.TextBoxFor(m => m[i].Rate, "{0:0.000}", new { @class = "rate ratewidth", @readonly = "true" })</td>
+                            <td class="ratewidth">@Html.TextBoxFor(m => m[i].Amount, "{0:0.000}", new { @class = "amount ratewidth", @readonly = "true" }) </td>
+                            @Html.HiddenFor(m => m[i].POChildID, new { @class = "pochildid" })
+                            @*@Html.HiddenFor(m => m[i].RItem_ID, new { @class = "ritemid" })*@
+                            @Html.HiddenFor(m => m[i].ConversionFactor, new { @class = "conv" })
+
+
+                            @*<td class="ratewidth"><input type="button" value="Remove" style="width:80px" class="btn  remove btn-danger" /></td>*@
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

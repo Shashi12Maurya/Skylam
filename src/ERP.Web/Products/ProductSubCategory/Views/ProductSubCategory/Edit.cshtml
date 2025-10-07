@@ -1,0 +1,152 @@
+﻿@model ERP.Web.Areas.ProductSubCategory.Models.ProductSubCategoryModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Edit Product Sub Category";
+}
+<br />
+
+<div id="message-area"></div>
+
+<script type="text/javascript">
+    function ShowSuccess(data) {
+        window.location.href = "../../ProductSubCategory/List";
+        alert(data);
+    }
+
+    function HideForm() {
+        //When the form is submitted, we hide the form
+        $("#form-area").hide();
+    }
+
+    function ShowFailure(data) {
+        alert(data);
+        //In the case that the AJAX call fails to communicate with the server
+        //(e.g. the user's internet connection cuts out), we should display a message to that effect
+        $('#message-area').html("<div class='alert alert-danger'><strong>Error!</strong>The server could not be contacted and your message has not been sent. Please check your internet connection and try again later.</div>");
+    }
+    $(document).ready(function () {
+        // Initialize the value based on the checkbox state
+        updateCheckboxValue($('#ChkIsTexture').is(':checked'));
+
+        $('#ChkIsTexture').change(function () {
+            var isChecked = this.checked;
+            updateCheckboxValue(isChecked);
+        });
+    });
+
+    function updateCheckboxValue(isChecked) {
+        $('#DispatchWithQRValue').val(isChecked ? 1 : 0);
+    }
+
+
+    function ShowSuccess(data) {
+        $(".container").find("input:text").val('');
+        $(".container").find("textarea").val('');
+        alert(data);
+    }
+</script>
+
+@section Scripts {
+    <script type="text/javascript">
+        prevententertosubmit();
+
+        $(function () {
+            $("#cbo_cate").change(function () {
+                var catid = $("#cbo_cate :selected").val();
+                var text = $("#cbo_cate :selected").text();
+                if (text.startsWith("-"))
+                    catid = 0;
+                $("#ProductCategoryID").val(catid);
+                //alert(catid);
+            });
+        });
+    </script>
+}
+<script type="text/javascript">
+    function readfile(input) {
+        if (input.files && input.files[0]) {
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                $('#image_preview').attr('src', e.target.result);
+            }
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+</script> 
+
+@*<form asp-controller="ProductSubCategory" asp-action="EditProductSubCategory" data-ajax="true" data-ajax-success="ShowSuccess" data-ajax-failure="ShowFailure" data-ajax-method="POST">*@
+<form asp-controller="ProductSubCategory" asp-action="Edit" enctype="multipart/form-data" method="post">
+    @Html.ValidationSummary(true)
+    <div class="clear"></div>
+    <div class="container">
+        <div class="row clearleft-custom flow-offset-1">
+            <div class="col-xs-12">
+                <div class="thumbnail thumbnail-mod-1">
+                    <div class="form">
+                        <div>
+                            <h3>@Html.ActionLink("Product SubCategory List", "List", "ProductSubCategory")</h3>
+                        </div>
+                        <div>
+                            <h2>Edit Product SubCategory</h2>
+                        </div>
+
+                        <p class="contact">
+                            <label>Category</label>
+                            @Html.HiddenFor(a => a.ProductSubCategoryID)
+                            @Html.HiddenFor(a => a.ProductCategoryID)
+                            @Html.HiddenFor(a => a.CatLevel)
+                            @Html.HiddenFor(a => a.SubCatImagePath)
+                        </p>
+                        @Html.DropDownListFor(a => a.Belongto, new SelectList(Model.ProductCategoryList, "Value", "Text", Model.Belongto), "-- Select --", new { id = "cbo_cate", @required = "true", })
+
+                        <p class="contact">
+                            <label> SubCategory Name </label>
+                        </p>
+                        @Html.TextBoxFor(a => a.ProductSubCategoryName, new { @required = "true", autocomplete = "off", maxlength = "50" })
+
+                        <p class="contact">
+                            <label>Short  Code </label>
+                        </p>
+                        @Html.TextBoxFor(a => a.ProductShortCode, new { @required = "true", autocomplete = "off", maxlength = "50" })
+                        
+                        @*<p class="contact">
+                                <label>Start With  </label>
+                            </p>
+                            @Html.TextBoxFor(a => a.ProductStartWith, new { @required = "true", autocomplete = "off", Type = "number" })*@
+
+                        <p class="contact">
+                            <label>Remark</label>
+                        </p>
+                        @Html.TextAreaFor(a => a.Description, new { autocomplete = "off", rows = "4", maxlength = "100" })
+
+                        <p class="contact">@Html.LabelFor(a => a.SubCatImagePath)</p>
+                        <div style="height:150px; overflow:auto">
+                            <input type="file" onchange="readfile(this);" id="file" name="file" multiple />
+                            <img id="image_preview" src="@Url.Content("~/" +Model.SubCatImagePath)" alt="your image" width="200" height="100" />
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 2px;">
+                            <p class="contact" style="margin:0;"><label>Dispatch With QR</label></p>
+                            <input type="checkbox" name="ChkIsTexture" id="ChkIsTexture" style="margin:1px -26px 7px -6px;" @(Model.DispatchWithQR == 1 ? "checked" : "") />
+                            <input type="hidden" id="DispatchWithQRValue" name="DispatchWithQR" value="@(Model.DispatchWithQR)" />
+                        </div>
+                        <p class="contact">
+                            @Html.LabelFor(x => x.QRPrefix)
+                        </p>
+                        @Html.TextBoxFor(a => a.QRPrefix, new { autocomplete = "off", maxlength = "100" })
+                 
+                    <p class="contact">
+                        @Html.LabelFor(x => x.CouponValue)
+                    </p>
+                    @Html.TextBoxFor(a => a.CouponValue, new { autocomplete = "off", maxlength = "100" })
+                    <p class="contact">
+                            <label>&nbsp;</label>
+                        </p>
+                        <input id="Submit1" type="submit" value="Edit Product SubCategory" />
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+

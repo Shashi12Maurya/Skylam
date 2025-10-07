@@ -1,0 +1,58 @@
+﻿@using ERP.Domain.Entities;
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Pack List";
+}
+
+
+<div id="WTList"> </div>
+<div id="packdetails"></div>
+
+@section Scripts {
+    <script type="text/javascript">
+
+        $(document).ready(function () {
+            var url = '@Url.Action("PackList_Partial")';
+            $('#WTList').load(url, function () {
+                $("#WTDataTable").DataTable({
+
+                });
+            });
+        });
+      
+        $(document).on('click', '.packdetails', function () {
+            var packmasterid = parseInt($(this).parents('tr').find('.packmasterid').text());
+            // var MFID = parseInt($(this).parents('tr').find('.mfid').text());
+            // var THID = parseInt($(this).parents('tr').find('.thid').text());
+          // alert(ritemId)
+            var url = '@Url.Action("PackDetailsList_Partial", "Pack")';
+
+            $("#packdetails").dialog({
+                title: 'Pack Details',
+                autoOpen: false,
+                resizable: false,
+                height: 500,
+                width: 800,
+                show: { effect: 'drop', direction: "up" },
+                modal: true,
+                draggable: true,
+                open: function (event, ui) {
+                    // $(this).load(url, { MFID: MFID, THID: THID });
+                    $(this).load(url, { packmasterid: packmasterid });
+                },
+                close: function (event, ui) {
+                    $(this).dialog('close');
+                }
+            });
+
+            $("#packdetails").dialog('open');
+            return false;
+        
+        });
+    </script>
+}
+
+<link href="~/datatables/css/dataTables.bootstrap4.min.css" rel="stylesheet" />
+<script src="~/datatables/js/jquery.dataTables.min.js"></script>
+<script src="~/datatables/js/dataTables.bootstrap4.min.js"></script>
+

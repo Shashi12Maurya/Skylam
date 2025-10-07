@@ -1,0 +1,18 @@
+﻿@using ERP.Domain.Entities;
+@model ERP.Domain.Entities.APIPostResponse
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Excel Upload Corrections";
+}
+
+<h4 class="redtext">Please correct excel file as per below message.</h4>
+<table class="table">
+@foreach(var v in Model._lstExcelWarningClass)
+{
+    <tr>
+        <td>
+                @v.Message
+        </td>
+    </tr>
+}
+</table>E

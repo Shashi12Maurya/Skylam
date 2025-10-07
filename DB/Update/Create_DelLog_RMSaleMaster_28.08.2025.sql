@@ -1,0 +1,21 @@
+CREATE TABLE DelLog_RMSaleMaster
+(
+    RMSaleMasterId BIGINT NOT NULL,
+    BranchId BIGINT NOT NULL,
+    BuyerId BIGINT NOT NULL,
+    RMSaleNo NVARCHAR(50) NULL,
+    RMSaleSNo BIGINT NOT NULL,
+    RMSaleDate DATETIME NOT NULL,
+    NetAmount FLOAT NOT NULL,
+    TotalIGST FLOAT NOT NULL,
+    TotalCGST FLOAT NOT NULL,
+    TotalSGST FLOAT NOT NULL,
+    TotalAmountAfterTax FLOAT NOT NULL,
+    Amtwords NVARCHAR(500) NULL,
+    SessionYear NVARCHAR(20) NULL,
+    EntryDate DATETIME NOT NULL,
+    UserId INT NOT NULL,
+
+    DelUserId INT NOT NULL,
+    DelDate DATETIME NOT NULL
+);

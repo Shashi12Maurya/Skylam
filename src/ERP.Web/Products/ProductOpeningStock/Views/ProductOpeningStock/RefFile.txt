@@ -1,0 +1,10 @@
+﻿SourceOfQRId		SourceOfQRType
+1					OP
+2					Return
+3					ERP PRD
+4					Daily QC
+5					Folder PRD
+6					EdgeBand PRD
+7					ACR PRD
+8					GRN List
+9					Folder Carton

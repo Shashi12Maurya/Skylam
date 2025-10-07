@@ -1,0 +1,55 @@
+﻿@using ERP.Domain.Entities;
+@model IEnumerable<ViewWorkPlanChild>
+@{
+    int rowNumber = 1;
+}
+
+<table id="WTDataTable" class="table table-striped table-bordered dt-responsive nowrap" width="100%" cellspacing="0">
+    <thead>
+        <tr>
+            <th>S.No.</th>
+            <th>Photo</th>
+            <th>Code</th>
+            <th>Name</th>
+            <th>Color</th>
+            <th>Size</th>
+        
+            <th>Qty</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (ViewWorkPlanChild onerow in Model)
+        {
+            <tr>
+
+                <td> @(rowNumber++)</td>
+                <td><a href='@Url.Content("~/" + onerow.PhotoPath)' target='_blank'><img src="@Url.Content("~/" + onerow.PhotoPath)" width='20' height='20'></a></td>
+                <td class="code td-nowrap"> @onerow.Code</td>
+                <td class="name td-nowrap"> @onerow.Name</td>
+                <td class="color"> @onerow.CLName</td>
+                <td class="size"> @onerow.ProductSizeName</td>
+                <td class="rightalign"> @onerow.PlanQty</td>
+            </tr>
+        }
+    </tbody>
+</table>
+<h4>Total Workplan Qty. : @Model.Sum(x => x.PlanQty)</h4>
+@*@(Html
+    .Grid(Model)
+    .Build(columns =>
+    {
+        columns.Add(model => 0).RenderedAs(model => (rowNumber++).ToString());
+        columns.Add(model => $"<a href='../../{model.PhotoPath}' target='_blank' ><img src=" + @Url.Content("~/" + model.PhotoPath) + " width='20' height='20' ></a>").Encoded(false);
+        columns.Add(model => model.Code).Titled("Code");
+        columns.Add(model => model.Name).Titled("Name");
+        columns.Add(model => model.CLName).Titled("Color");
+        columns.Add(model => model.ProductSizeName).Titled("Size");
+        columns.Add(model => model.PlanQty).Titled("Qty");
+        //columns.Add(model => model.LabourCharges).Titled("Charges");
+        //columns.Add(model => model.Instruction1).Titled("Instruction1");
+        //columns.Add(model => model.Instruction2).Titled("Instruction2");
+    })
+    .Css("table-hover")
+    .Empty("No data found")
+)
+<h4>Total Workplan Qty. : @Model.Sum(x=> x.PlanQty)</h4>*@

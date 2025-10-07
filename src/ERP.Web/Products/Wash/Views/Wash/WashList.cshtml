@@ -1,0 +1,29 @@
+﻿@model ERP.Domain.Entities.WashDetails
+
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "List Wash";
+}
+
+<p>
+    <strong>Wash List  &nbsp;&nbsp;&nbsp;&nbsp;  </strong> @Html.ActionLink("Create New Wash", "CreateWash", "Wash") &nbsp;&nbsp;&nbsp; Search &nbsp;&nbsp;<input class="grid-search" />
+</p>  
+
+@*<div> 
+</div>*@ 
+
+@*@Html.AjaxGrid(Url.Action("WashList_Partial"))*@
+
+@section Scripts {
+    <script type="text/javascript">
+
+        $(document).on('keyup', '.grid-search', function () {
+            //alert("query");
+            $('.mvc-grid').mvcgrid({
+                query: 'search=' + this.value,
+                reload: true
+            });
+        });
+    </script>
+}

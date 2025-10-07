@@ -1,0 +1,42 @@
+﻿@using ERP.Domain.Entities;
+@using Microsoft.AspNetCore.Http;
+@model IEnumerable<ViewSalesMenMonthly>
+@if (Model.Count() > 0)
+{
+    <table id="SalesMenMonthlyDetails" class="table  table-bordered" width="250%" cellspacing="0">
+
+        <thead>
+            <tr>
+                <th>Factory</th>
+                <th>Sales Men</th>
+                <th>Month</th>
+                <th>Year</th>
+                <th>Total Qty.</th>
+                <th>Total Amount</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (ViewSalesMenMonthly onerow in Model)
+            {
+                <tr>
+                    <td> @onerow.FactoryName</td>
+                    <td> @onerow.SalesPersonName </td>
+                    <td class=""> @onerow.OrderMonthName  </td>
+                    <td class=""> @onerow.OrderYear  </td>
+                    <td class="rightalign "> @onerow.TotalQty</td>
+                    <td class="rightalign "> @onerow.TotalAmount</td>
+                </tr>
+            }
+            <tr>
+                <td colspan="4" class="text-right">Total : </td>
+                <td class="rightalign">@Model.Sum(x => x.TotalQty)</td>
+                <td class="rightalign">@Model.Sum(x => x.TotalAmount)</td>
+          
+            </tr>
+        </tbody>
+    </table>
+}
+else
+{
+    <h4>No Pack found!!</h4>
+}

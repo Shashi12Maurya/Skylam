@@ -1,0 +1,88 @@
+﻿@model ERP.Web.Areas.Dryer.Models.DryerModel
+@using Microsoft.AspNetCore.Http;
+@{
+    int RowNumber = 1;
+}
+
+<div class="form" style="padding:0px;margin:0px;">
+    <table id="WTDataTable" class="table table-bordered dt-responsive tablecompact" width="100%" cellspacing="0" style="width:100%;">
+        <thead>
+            <tr>
+                <th>SNo.</th>
+                <th>Master Code</th>
+                <th>Requred</th>
+                <th>Plan</th>
+                <th>RC</th>
+                <th>Add</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.ViewOrderForDryerPlan.Count() > 0 )
+            {
+                @foreach (var onerecord in Model.ViewOrderForDryerPlan)
+                {
+                    <tr class="">
+                        <td class="td-nowrap cnteralign">@(@RowNumber++)</td>
+                        <td class="mastercode">@onerecord.MasterCode</td>
+                        <td class="balQtyForDryerPlan">@onerecord.BalanceQtyForDryerPlan</td>
+                        <td><input type="text" class="dryerplanqty rightalign" value="" placeholder="Enter Qty" style="width: 80px;height: 26px;" /> </td>
+                        <td> @Html.DropDownListFor(a => @Model.RCId, new SelectList(@Model.RCList, "Value", "Text", @Model.RCId), new { @class = "cbo_rc ratewidth" }) </td>
+                        <td class="add"><a href="javascript:void(0);" class="btn btn-sm btn-success" ><b>+</b></a></td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="5" class="text-center">No data available</td>
+                </tr>
+            }
+        </tbody>
+
+    </table>
+</div>
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+    });
+</script>
+<style>
+    .tablecompact th,
+    .tablecompact td {
+        text-align: center;
+        padding: 2px 3px !important; /* Reduced padding */
+        line-height: 1.2; /* Reduced line-height */
+        font-size: 12px !important;
+    }
+
+
+        .tablecompact td input[type="text"] {
+            width: 100%;
+            font-size: 12px !important;
+        }
+
+    .tablecompact select {
+        width: 100%;
+        font-size: 12px !important;
+    }
+
+    .tablecompact td a {
+        font-size: 14px !important;
+        padding: 5px;
+    }
+
+    .tablecompact .btn {
+        font-size: 12px !important;
+        padding: 3px 7px;
+    }
+
+    .tablecompact td {
+        height: 30px;
+        overflow: hidden;
+    }
+</style>
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>

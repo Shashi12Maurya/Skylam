@@ -1,0 +1,22 @@
+﻿@using ERP.Domain.Entities;
+@model IEnumerable<ERP.Web.Areas.TankDippingModel>
+
+@if (Model != null && Model.Any())
+{
+    <table id="WTDataTable" class="table table-bordered nowrap" width="100%" cellspacing="0">
+        <tbody>
+            @foreach (var onerow in Model)
+            {
+                <tr class="font12">
+                    <td class="td-nowrap">@onerow.CompositionType (kg)</td>
+                    <td class="rightalign form"><input value="@onerow.Opening" class="opening rightalign" /> </td>
+                    <td class="td-nowrap hidden compositiontypeid">@onerow.CompositionTypeId</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <p>No data available.</p>
+}

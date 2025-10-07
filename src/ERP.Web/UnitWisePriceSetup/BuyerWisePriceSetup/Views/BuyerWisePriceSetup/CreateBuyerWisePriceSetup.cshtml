@@ -1,0 +1,158 @@
+﻿@model ERP.Web.BuyerWisePriceSetupModel;
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Buyer Wise Price Setup";
+}
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+<style>
+</style>
+@section Scripts {
+    <script type="text/javascript">
+        $(document).on('keydown', '.buyerpricetxt,.discounttxt', function (e) { -1 !== $.inArray(e.keyCode, [46, 8, 9, 27, 13, 110, 190]) || (/65|67|86|88/.test(e.keyCode) && (e.ctrlKey === true || e.metaKey === true)) && (!0 === e.ctrlKey || !0 === e.metaKey) || 35 <= e.keyCode && 40 >= e.keyCode || (e.shiftKey || 48 > e.keyCode || 57 < e.keyCode) && (96 > e.keyCode || 105 < e.keyCode) && e.preventDefault() });
+        function loadBuyerWisePriceSetupPartial() {
+             var unitId = $('#cbo_location :selected').val() || 0;
+             var buyerId = $('#cbo_buyer :selected').val() || 0;
+             // alert(unitId +","+buyerId);
+                $.get('@Url.Action("_CreateBuyerWisePriceSetup", "BuyerWisePriceSetup")', { UnitId: unitId, BuyerId: buyerId }, function (data) {
+                    $('#priceTableContainer').html(data);
+                });
+        }
+
+        $(document).ready(function () {
+            $('.selectpicker').selectpicker({
+                liveSearch: true,
+                showSubtext: true
+            });
+            loadBuyerWisePriceSetupPartial();
+        });
+
+        // Trigger partial load on dropdown changes
+        $('#cbo_buyer, #cbo_location').change(function () {
+            loadBuyerWisePriceSetupPartial();
+        });
+
+           $('#buyerWisePriceForm').submit(function (e) {
+            e.preventDefault();
+
+            var dataToPost = [];
+            var buyerId = $('#cbo_buyer :selected').val() || 0;
+            if(buyerId ==0){
+                alert("please select Buyer!");
+                return;
+            }
+            $('.pricesetup-matrix-row').each(function () {
+                var row = $(this);
+                var subCategoryId = row.find('.subCatId').val();
+                var newPrice = row.find('.buyerpricetxt').val();
+                var defaultprice = row.find('.defaultprice').text();
+                var oldprice = row.find('.oldprice').text();
+                var unitLocationId = row.find('.unitLocationId').val();
+                var discountprice = row.find('.discountprice').text();
+
+                if (newPrice) {
+                    dataToPost.push({
+                        UnitLocationId: parseInt(unitLocationId),
+                        BuyerId: parseInt(buyerId),
+                        SubCategoryId: parseInt(subCategoryId),
+                        DefaultPrice: parseFloat(defaultprice),
+                        OldPrice: parseFloat(oldprice),
+                        NewPrice: parseFloat(newPrice),
+                        DiscountPrice: parseFloat(discountprice),
+                        EffectiveFrom: $("#effectivedate").val()
+                    });
+                     // console.log(dataToPost);
+                }
+            });
+            console.log(dataToPost);
+            // return;
+            if (dataToPost.length === 0) {
+                alert("Please enter at least one price.");
+                return;
+            }
+
+            $.ajax({
+                url: '@Url.Action("PostBuyerWisePriceSetup", "BuyerWisePriceSetup")',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(dataToPost),
+                success: function (response) {
+                    alert("Prices saved successfully.");
+                     location.reload();
+                },
+                error: function (xhr, status, error) {
+                    alert("An error occurred while saving prices.");
+                    console.error(xhr.responseText);
+                }
+            });
+        });
+
+        // $(document).on('keyup', '.buyerpricetxt', function () {
+        //     var buyerId = $('#cbo_buyer :selected').val() || 0;
+
+        //     if (!buyerId) {
+        //         alert("Please select a Buyer first.");
+        //         $('#BuyerId').focus();
+        //         $(this).val(''); // Clear the price input
+        //         return;
+        //     }
+        // });
+
+        $(document).on("input", ".discounttxt", function () {
+            let $row = $(this).closest("tr");
+            var buyerId = $('#cbo_buyer :selected').val() || 0;
+
+            if (!buyerId) {
+                alert("Please select a Buyer first.");
+                $('#BuyerId').focus();
+                $(this).val(''); // Clear the price input
+                return;
+            }
+            let defaultprice = parseFloat($row.find(".defaultprice").text()) || 0;
+            let discountPercent = parseFloat($(this).val()) || 0;
+            // Calculate New Price using percentage
+            let newPrice = (defaultprice - discountPercent);
+            // Update New Price textbox
+            $row.find(".buyerpricetxt").val(newPrice);
+
+            // Validation: price should not go below 1
+            if (newPrice <= 0) {
+                alert("Discount too high. Price cannot be zero or negative.");
+                $(this).val(""); // clear discount
+                newPrice = defaultprice; // reset to default price
+            }
+        });
+
+
+    </script>
+    }
+<div class="row g-3 align-items-end mb-4">
+    <div class="col-md-1">
+        <label class="form-label">Unit :</label>
+    </div>
+    <div class="col-md-3">
+        @Html.DropDownListFor(a => a.UnitLocationId, new SelectList(Model.UnitLocationList, "Value", "Text", Model.UnitLocationId), "-- Select --", new { @required = "true", @class = "form-select selectpicker show-tick", id = "cbo_location" })
+    </div>
+    <div class="col-md-1">
+        <label class="form-label">Buyer : </label>
+    </div>
+    <div class="col-md-3">
+        @Html.DropDownListFor(a => a.BuyerId, new SelectList(Model.BuyerList, "Value", "Text", Model.BuyerId), "-- Select --", new { @required = "true", @class = "form-select selectpicker show-tick", id = "cbo_buyer" })
+    </div>
+    <div class="col-md-1">
+        <label class="form-label">Effective from:</label>
+    </div>
+    <div class="col-md-3">
+        @Html.TextBoxFor(a => a.EffectiveDate, "{0:yyyy-MM-dd}", new { @type = "date", @class = "form-control", id = "effectivedate" })
+    </div>
+</div>
+
+<form id="buyerWisePriceForm" class="mt-4">
+    @Html.AntiForgeryToken()
+    <div id="priceTableContainer">
+        @Html.Partial("_CreateBuyerWisePriceSetup", Model)
+    </div>
+
+    <button type="submit" class="btn btn-success mt-3">Save Prices</button>
+</form>

@@ -1,0 +1,281 @@
+﻿@model ERP.Web.Areas.Dryer.Models.DryerModel
+@using Microsoft.AspNetCore.Http;
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = " Dryer Plan";
+    string ReportServiceUrl = @Context.Session.GetString("crurl");
+}
+
+<div id="loading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+    <p style="position: absolute; top: 30%; left: 45%; color: White;">
+        Loading, please wait...<img src="../../images/ajax-loading.gif" />
+    </p>
+</div>
+
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+        $("#dryerplandiv").hide();
+    });
+</script>
+@section Scripts {
+    <script type="text/javascript">
+        $(document).on('keydown', '.dryerplanqty', function (e) { -1 !== $.inArray(e.keyCode, [46, 8, 9, 27, 13, 110, 190]) || (/65|67|86|88/.test(e.keyCode) && (e.ctrlKey === true || e.metaKey === true)) && (!0 === e.ctrlKey || !0 === e.metaKey) || 35 <= e.keyCode && 40 >= e.keyCode || (e.shiftKey || 48 > e.keyCode || 57 < e.keyCode) && (96 > e.keyCode || 105 < e.keyCode) && e.preventDefault() });
+           $(function () {
+               $('#cbo_itemcode').change(function () {
+                   LoadData();
+               });
+           });
+
+           $(function () {
+               $('#search').click(function () {                    
+                   LoadData();
+               });
+           });
+
+          function LoadData() {
+               var data = { MasterCode: $("#cbo_itemcode :selected").text() };
+               console.log(JSON.stringify(data));
+               $("#loading").show();
+               var URL = '@Url.Action("DryerPlan_Partial", "DryerPlan")';
+               $.post(URL, data, function (response) {
+                   $('#dryerplandiv').html(response);
+                   $("#dryerplandiv").show();
+                   $("#loading").hide();
+               });
+           }
+
+           function CalTotal() {
+               var total = 0;
+               $('#dryerPlanAddedRowDiv table tbody tr').each(function() {
+                    // Parse the quantity from the cell with class 'dryerqty'
+                    var qty = parseInt($(this).find('.dryerqty').text()) || 0;
+                    total += qty;
+               });
+               $('#totalqty').val(total);
+           }
+
+           $(document).on('click', '.add', function(){
+               var $row = $(this).closest('tr');
+               var masterCode = $row.find('.mastercode').text();
+               var qty = parseInt($row.find('.dryerplanqty').val());
+                var availableQty = parseInt($row.find('.balQtyForDryerPlan').text());
+               var rcid = $row.find('.cbo_rc option:selected').val();
+               var rctext = $row.find('.cbo_rc option:selected').text();
+
+               if(isNaN(qty) || qty <= 0){
+                   alert("Quantity must be greater than 0!");
+                   return;
+               }
+
+               // Check if a row with same masterCode and qty exists with a different RC.
+               var duplicateFound = false;
+               var invalidRow = false;
+               $('#dryerPlanAddedRowDiv table tbody tr').each(function(){
+                   var existingMasterCode = $(this).find('.mastercode').text();
+                   var existingQty = parseInt($(this).find('.dryerqty').text());
+                   var existingRc = $(this).find('td.rcid').text();
+
+                   if(existingMasterCode === masterCode && existingQty === qty && existingRc === rcid){
+                       duplicateFound = true;
+                       return false; // break out of each loop
+                   }
+                 if(existingMasterCode === masterCode && existingRc === rcid && existingQty !== qty){
+                       alert("A record with the same master code and RC already exists with a different quantity!");
+                       invalidRow = true;
+                       return false; // Exit loop
+                  }
+               });
+
+               if(duplicateFound){
+                   alert("A record with the same master code and RC  already exists!");
+                   return;
+               }
+                if(invalidRow){
+                    return;
+                }
+
+                // NEW VALIDATION:
+                // Sum all added quantities for the same master code and compare with the available quantity.
+                var sumAdded = 0;
+                $('#dryerPlanAddedRowDiv table tbody tr').each(function(){
+                    var existingMasterCode = $(this).find('.mastercode').text();
+                    if(existingMasterCode === masterCode){
+                        sumAdded += parseInt($(this).find('.dryerqty').text()) || 0;
+                    }
+                });
+                if(sumAdded + qty > availableQty){
+                    alert("Total added quantity for " + masterCode + " exceeds available quantity (" + availableQty + ")!");
+                    return;
+                }
+
+               // Check if the table exists in dryerPlanAddedRowDiv; if not, create it.
+               if ($('#dryerPlanAddedRowDiv table').length === 0) {
+                           var tableHtml = `<h4 style="margin-top: -29px;">Plan List</h2>
+                       <table class="table table-bordered dt-responsive font12 tablecompact">
+                           <thead>
+                               <tr>
+                                   <th>Master Code</th>
+                                   <th>Quantity</th>
+                                   <th class="hidden">RC Id</th>
+                                   <th>RC</th>
+                                   <th>Action</th>
+                               </tr>
+                           </thead>
+                           <tbody></tbody>
+                       </table>`;
+                   $('#dryerPlanAddedRowDiv').html(tableHtml);
+               }
+
+               // Append new row to the table body with a Remove button.
+               var newRow = `<tr>
+                               <td class="mastercode">${masterCode}</td>
+                               <td class="rightalign dryerqty">${qty}</td>
+                               <td class="hidden rcid">${rcid}</td>
+                               <td>${rctext}</td>
+                               <td><a href="javascript:void(0);" class="remove-row btn btn-sm btn-danger" style="height:19px;padding-top: 0px;"><b>X</b></a></td>
+                             </tr>`;
+               $('#dryerPlanAddedRowDiv table tbody').append(newRow);
+                       // Remove the "hidden" class from the save button container if at least one row exists.
+               if ($('#dryerPlanAddedRowDiv table tbody tr').length > 0) {
+               //$('#submit,#totalqty').removeClass('hidden');
+               $('#dryerqtydiv').removeClass('hidden');
+           }
+            CalTotal();
+            $row.find('.dryerplanqty').val('');
+            $row.remove();
+           });
+           $(document).on('click', '.remove-row', function(){
+               $(this).closest('tr').remove();
+               // Optionally, if no rows remain, hide the save button again.
+           if ($('#dryerPlanAddedRowDiv table tbody tr').length === 0) {
+              //$('#submit,#totalqty').removeClass('hidden');
+              $('#dryerqtydiv').removeClass('hidden');
+           }
+            CalTotal();
+                 
+           });
+
+         $(document).on('click', '#submit', function(){
+            // alert($('#dryerPlanAddedRowDiv table tbody tr').length);
+            // Build the master model object. Adjust property values as required.
+            var dryertypeid=parseInt($("#cbo_dryertype :selected").val());
+            if(isNaN(dryertypeid) || dryertypeid == 0){
+                alert("Please Select Dryer Type!");
+                return;
+            }
+            var dryerPlanMaster = {
+                EditMode: 0,
+                DryerPlanMasterId: 0,
+                SNo: 1,
+                ShiftId: parseInt(0),
+                DryerPlanNo:"-",
+                Remark: "-",
+                TotalQty: parseFloat($("#totalqty").val()),
+                DryerTypeId: parseInt($("#cbo_dryertype :selected").val()),
+                DryerPlanChildModel: []
+            };
+        if ($('#dryerPlanAddedRowDiv table tbody tr').length === 0) {
+            alert("Please add at least one row!");
+            return;
+        }
+        else
+        {
+            $('#dryerPlanAddedRowDiv table tbody tr').each(function(){
+            var child = {
+                Master_Code: $(this).find('.mastercode').text(),
+                NoOfSheets:parseFloat($(this).find('.dryerqty').text()),
+                Remarks:"-",
+                OrderID:0,
+                ItemID: 0,
+                RCId:parseInt($(this).find('.rcid').text()),
+            };
+            dryerPlanMaster.DryerPlanChildModel.push(child);
+        });
+            console.log(dryerPlanMaster);
+        }
+
+            // Make the AJAX POST call with the master and child data.
+            $.ajax({
+                url: '@Url.Action("Save", "DryerPlan")',
+                type: 'POST',
+                contentType: 'application/json; charset=utf-8',
+                data: JSON.stringify(dryerPlanMaster),
+                success: function(response) {
+                    // The response is expected to be JSON.
+                    // Adjust handling based on the structure of your response.
+                    if(response.status == 200){
+                        alert("Plan saved successfully.");
+                         window.location.href = '@Url.Action("DryerPlan", "DryerPlan")';
+                    } else {
+                        alert("Error saving plan: " + (response.message || "Unknown error"));
+                    }
+                },
+                error: function(err) {
+                    alert("AJAX error: " + err.statusText);
+                }
+            });
+        });
+    </script>
+}
+
+<div class="row clearleft-custom flow-offset-1">
+    <div class="col-xs-12 col-sm-4 col-lg-3">
+        <div class="thumbnail thumbnail-mod-1 bordernone">
+            <div class="form">
+                <p class="contact">@Html.LabelFor(a => a.DryerPlanNo)</p>
+                @Html.TextBoxFor(a => a.DryerPlanNo, new { @disabled = "true" })
+                <p class="contact">@Html.LabelFor(a => a.DryerPlanDate)</p>
+                @Html.TextBoxFor(a => a.DryerPlanDate, "{0:yyyy-MM-dd}", new { @class = "", @type = "date", @disabled = "true" })
+                <p class="contact">@Html.LabelFor(a => a.DryerTypeId)</p>
+                @Html.DropDownListFor(a => a.DryerTypeId, new SelectList(Model.DryerTypeList, "Value", "Text", Model.DryerTypeId), "-- Select --", new { id = "cbo_dryertype", @required = "true", @class = "selectpicker show-tick" })
+                <div style="display: flex; align-items: center;">
+                    <p class="contact" style="margin-right: 39px;">@Html.LabelFor(a => a.MasterCode)</p>
+                    @Html.DropDownListFor(a => a.MasterCode, new SelectList(Model.ItemCodeList, "Value", "Text", Model.MasterCode), "-- Select --", new { id = "cbo_itemcode", @required = "true", @class = "selectpicker show-tick", style = "margin-right: 10px;" })
+                    <input type="submit" value="GO" class="" id="search" style="width:15%;margin-left: 10px;" />
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-sm-4">
+        <div id="dryerplandiv" style="border:groove;height: 350px; overflow-y: auto; overflow-x: hidden; width: 100%;"></div>
+    </div>
+    <div class="col-sm-4">
+        <div id="dryerPlanAddedRowDiv">
+            @* Your appended table rows will appear here *@
+        </div>
+        <!-- Right-aligned container for total quantity and Save button -->
+        <div class="text-right form" style="margin-top: 10px;">
+            <div id="dryerqtydiv" class="hidden">
+            <p class="contact">@Html.LabelFor(a => a.TotalQty)</p>
+            @Html.TextBoxFor(x => x.TotalQty, new { id = "totalqty", @class = "rightalign ", @disabled = "true", @style = "width: 100px;" })
+            <input id="submit" type="button" value="Save" class="button " />
+            </div>
+        </div>
+    </div>
+</div>
+<script src="~/js/table2excel.js" type="text/javascript"></script>
+<script type="text/javascript">
+    $(function () {
+        $("#excel").click(function () {
+            $(".table").table2excel({
+                filename: "ERPExcel"
+            });
+        });
+    });
+</script>
+
+<link href="~/datatables/css/dataTables.bootstrap4.min.css" rel="stylesheet" />
+<script src="~/datatables/js/jquery.dataTables.min.js"></script>
+<script src="~/datatables/js/dataTables.bootstrap4.min.js"></script>

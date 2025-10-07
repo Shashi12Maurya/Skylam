@@ -1,0 +1,122 @@
+﻿@model ERP.Web.Areas.ReceiveOrder.Models.ReceiveOrderModel;
+@using Microsoft.AspNetCore.Http;
+@{
+    int rowNumber = 1;
+    int ChildrowNumber = 1;
+}
+<script>
+    // function updateRackIDInSubChildren(selectElement, fitemId) {
+    //     var selectedRackId = selectElement.value;
+    //     var parentRow = selectElement.closest('tr.mainchild'); 
+    //     var subChildRows = parentRow.querySelectorAll('#subChildrenTable tbody tr');
+    //     parentRow.setAttribute('data-selected-rackid', selectedRackId);
+    //     subChildRows.forEach(function (row) {
+    //         var rackIdCell = row.querySelector('.subChild_RackID');
+    //         if (rackIdCell) {
+    //             rackIdCell.innerHTML = selectedRackId;
+    //         }
+    //     });
+    // }
+</script>
+<table id="childcheckedtable" width="63%" class="table table-striped table-bordered dt-responsive nowrap" cellspacing="0">
+    <thead>
+        <tr>
+            <th class="td-nowrap">SNo.</th>
+            <th class="td-nowrap">Order No</th>
+            <th class="td-nowrap">Code</th>
+            <th class="td-nowrap">Doc Qty</th>
+            <th class="td-nowrap selectwidth">Rack No.</th>
+            <th class="hidden"></th>
+        </tr>
+    </thead>
+    <tbody id="childcheckedtablebody">
+        @foreach (var onerow in Model.ViewDispatchForReceiveOrder.Select(x => new { x.Code, x.OrderNo, x.FitemId, x.Quantity, x.DispatchMasterId, x.OrderMasterId }).GroupBy(x => new { x.OrderMasterId, x.FitemId }))
+        {
+            <tr class="mainchild">
+                <td>@(rowNumber++)</td>
+                <td class="td-nowrap orderno">@onerow.First().OrderNo</td>
+                <td class="td-nowrap code">@onerow.First().Code</td>
+                <td class="rightalign totalqty">@onerow.Sum(x=>x.Quantity)</td>
+
+                <td class="selectwidth">
+                   @*  @Html.DropDownListFor(a => @Model.RackID, new SelectList(Model.RackNoList, "Value", "Text", Model.RackID), "-- Select --", new { @class = "mainrack largeinputwidth", onchange = "updateRackIDInSubChildren(this, '@onerow.FitemId')" }) *@
+                    @Html.DropDownListFor(a => @Model.RackID, new SelectList(Model.RackNoList, "Value", "Text", Model.RackID), "-- Select --", new { @class = "cbo_rack largeinputwidth selectpicker" })
+                </td>
+                <td class="td-nowra hidden">
+                    <table id="subChildrenTable" class="table table-bordered dt-responsive nowrap" width="100%" cellspacing="0" style="margin-top: 20px;">
+                        <thead>
+                        <th class="td-nowrap">QR Code</th>
+                        <th class="td-nowrap">Grade Code</th>
+                        <th class="td-nowrap">Qty</th>
+                        <th class="">Batch No.</th>
+                        <th class="td-nowrap">Op Stock Date</th>
+                        <th class="td-nowrap">Verified Date</th>
+                        <th class="td-nowrap">PRDQR</th>
+                        <th class="">Presss</th>
+                        <th class="">Delite</th>
+                        <th class="">SNo</th>
+                        <th class="">Reason</th>
+                        <th class="">VerifiedBy</th>
+                        <th class="">ErrorCode</th>                       
+                        <th class="">Batch SNo.</th>
+                        <th class="">Batch Prefix</th>
+                        <th class="">PRDId</th>
+                        <th class="">SourceOfQR</th>
+                        <th class="">Verify</th>
+                        </thead>
+                        <tbody class="subChildrenTableBody">
+                            @foreach (var subChild in @Model.ViewDispatchForReceiveOrder.Where(x=>x.FitemId == @onerow.First().FitemId && x.OrderMasterId == @onerow.First().OrderMasterId))
+                            {
+                                <tr class="subchild">
+                                    <td class="qrcode">@subChild.QRCode</td>
+                                    <td class="gradecode">@subChild.GradeCode</td>
+                                    <td class="quantity">@subChild.Quantity</td>                                                                    
+                                    <td class="batchno">@subChild.BatchNo</td>
+                                    <td class="productopStockEntryDate td-nowrap">@subChild.ProductOpStockEntryDate.ToString("dd/MM/yyy")</td>
+                                    <td class="verifiedDate td-nowrap">@subChild.VerifiedDate.ToString("dd/MM/yyy")</td>
+                                    <td class="prdQR">@subChild.PRDQR</td>                                                                    
+                                    <td class="press">@subChild.Presss</td>                                                                    
+                                    <td class="delite">@subChild.Delite</td>                                                                    
+                                    <td class="sno">@subChild.SNo</td>                                                                    
+                                    <td class="reason">@subChild.Reason</td>                                                                    
+                                    <td class="verifiedby">@subChild.VerifiedBy</td>                                                                    
+                                    <td class="errorcodeId">@subChild.ErrorCodeId</td>
+                                    <td class="batchSNo">@subChild.BatchSNo</td>
+                                    <td class="batchPrefix">@subChild.BatchPrefix</td>
+                                    <td class="prdId">@subChild.PRDId</td>
+                                    <td class="sourceOfQR">@subChild.SourceOfQR</td>
+                                    <td class="verify">@subChild.Verify</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </td>
+                <td class="td-nowrap hidden fitemid">@onerow.First().FitemId</td>
+            </tr>
+        }
+        <tr>
+            <th>Total</th>
+            <th></th>
+            <th></th>
+            <th class="rightalign SumOfTotalQty">@Model.ViewDispatchForReceiveOrder.Sum(x => x.Quantity)</th>
+            <th></th>
+        </tr>
+    </tbody>
+</table>
+
+<style>
+    .table {
+        width: 63%;
+    }
+</style>
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+    });
+</script>
+
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>

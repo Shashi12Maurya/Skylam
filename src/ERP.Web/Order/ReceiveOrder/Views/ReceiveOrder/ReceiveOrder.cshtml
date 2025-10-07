@@ -1,0 +1,279 @@
+﻿@model ERP.Web.Areas.ReceiveOrder.Models.ReceiveOrderModel;
+@using Microsoft.AspNetCore.Http;
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Receive Order";
+    string ReportServiceUrl = @Context.Session.GetString("crurl");
+    int SNo = 1;
+}
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+<link rel="stylesheet" type="text/css" href="~/css/jquery.multiselect.css" />
+<script src="~/css/jquery.multiselect.js" type="text/javascript"></script>
+<div id="loading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+    <p style="position: absolute; top: 30%; left: 45%; color: White;">
+        Loading, please wait...<img src="../../images/ajax-loading.gif" />
+    </p>
+</div>
+<script type="text/javascript">
+    $(document).ready(function () {
+
+        $("#cbo_dispatch").change(function () {
+            var CompCode = $("#cbo_factory :selected").text();
+            var data = {
+                DispatchMasterId: parseInt($("#cbo_dispatch :selected").val()),
+            };
+            var value = data.DispatchMasterId;
+            if (value > 0) {
+                var url = '@Url.Action("Dispatch_Partial", "ReceiveOrder")';
+                $("#loading").show();
+                $.post(url, { DispatchMasterId: data.DispatchMasterId, CompCode: CompCode }, function (result) {
+                    $("#loading").hide();
+                    $('#RecvOrder').html(result);
+                });
+            }
+        });
+
+        $("#cbo_factory").change(function () {
+            var CompCode = $("#cbo_factory :selected").text();
+            var factoryid = $("#cbo_factory :selected").val();
+            //alert(factoryid);
+            // alert(CompCode);
+            if (CompCode.trim().length > 0) {
+                $.ajax({
+                    cache: false,
+                    url: '@Url.Action("DispatchForDepo", "ReceiveOrder")',
+                    type: "GET",
+                    data: { CompCode: CompCode, factoryid: factoryid },
+                    dataType: 'json',
+                    success: function (result) {
+                        //  alert(result);
+                        //console.log(result);
+                        data = result;
+                        // var data = JSON.parse(result);
+                        //console.log(data);
+                        var items = [];
+                        items.push("<option value=''>" + "-- Select --" + "</option>");
+                        for (var i = 0; i < data.length; i++) {
+                            items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                        }
+
+                        $("#cbo_dispatch").html(items.join(' '));
+                        $("#cbo_dispatch").selectpicker('refresh');
+                    },
+                });
+            }
+        });
+    });
+
+    $(document).on('change', '.qty-input', function () {
+        var recvQty = $(this).val();
+        var qty = $(this).parents('tr').find('.Quantity').text();
+        var Receiveqty = parseFloat(recvQty);
+        var originalQty = parseFloat(qty);
+
+        if (Receiveqty > originalQty) {
+            alert("Receive qty cannot be greater than Qty");
+            return;
+        }
+    });
+
+    $(function () {
+        $('#submit').click(function () {
+            var isAllValid = true;
+            // var FactoryId = parseInt($("#cbo_factory").val());
+            // var FactoryText = $("#cbo_factory option:selected").text();
+            // if (isNaN(FactoryId) || FactoryId === 0) {
+            //     alert("Please select a Factory Name.");
+            //     $('#cbo_factory').focus();
+            //     return false;
+            // }
+             $("#loading").show();
+            var DispatchId = parseInt($("#cbo_dispatch :selected").val());
+            if (isNaN(DispatchId)) {
+                alert("Please select Dispatch Name");
+                $('#cbo_dispatch').focus();
+                return;
+            }
+
+            var rackstatus = 0;
+            var list = [];
+            $('#childcheckedtablebody tr.mainchild').each(function (index, ele) {
+                var SubChildlist = [];
+                var FitemId = $(this).find('.fitemid').text();
+                var TotalQty = $(this).find('.totalqty').text();
+                var Code = $(this).find('.code').text();
+                var rackid = parseInt($('.cbo_rack :selected', this).val());
+                if (isNaN(rackid) || rackid == 0) {
+                    rackstatus = 1;
+                }
+
+                var subChildrenTableBody = $(this).find('.subChildrenTableBody');
+                subChildrenTableBody.find('tr.subchild').each(function (subIndex, subEle) {
+                    var QRCode = $(subEle).find('.qrcode').text();
+                    var GradeCode = $(subEle).find('.gradecode').text();
+                    var Quantity = $(subEle).find('.quantity').text();
+                    var batchno = $(subEle).find('.batchno').text();
+                    var productopStockEntryDate = $(subEle).find('.productopStockEntryDate').text().trim();
+                    var verifiedDate = $(subEle).find('.verifiedDate').text().trim();
+                    var prdQR = $(subEle).find('.prdQR').text();
+                    var press = $(subEle).find('.press').text();
+                    var delite = $(subEle).find('.delite').text();
+                    var sno = (subIndex + 1);
+                    var reason = $(subEle).find('.reason').text();
+                    var verifiedby = $(subEle).find('.verifiedby').text();
+                    var errorcodeId = $(subEle).find('.errorcodeId').text();
+                    var batchSNo = $(subEle).find('.batchSNo').text();
+                    var batchPrefix = $(subEle).find('.batchPrefix').text();
+                    var prdId = $(subEle).find('.prdId').text();
+                    var sourceOfQR = $(subEle).find('.sourceOfQR').text();
+                    var verify = $(subEle).find('.verify').text();
+                    var orderItem1 = {
+                        GradeCode: GradeCode,
+                        QRCode: QRCode,
+                        DocQuantity: parseInt(Quantity) || 0,
+                        RackID: parseInt(rackid),
+                        FitemId: parseInt(FitemId) || 0,
+                        BatchNo: batchno,
+                        ProductOpStockEntryDate: productopStockEntryDate,
+                        VerifiedDate: verifiedDate,
+                        PRDQR: prdQR,
+                        Presss: press,
+                        Delite:parseInt(delite),
+                        SNo: parseInt(sno),
+                        Reason: reason,
+                        VerifiedBy: parseInt(verifiedby),
+                        ErrorCodeId: parseInt(errorcodeId),
+                        BatchSNo: parseInt(batchSNo),
+                        BatchPrefix: batchPrefix,
+                        PRDId: parseInt(prdId),
+                        SourceOfQR: parseInt(sourceOfQR),
+                        Verify: parseInt(verify),
+                    };
+                    SubChildlist.push(orderItem1);
+                });
+
+                var orderItem = {
+                    RecvQty: 0,
+                    DocQuantity: parseInt(TotalQty) || 0,
+                    RackID: parseInt(rackid) || 0,
+                    FitemId: parseInt(FitemId) || 0,
+                    SubChildren: SubChildlist
+                };
+                list.push(orderItem);
+            });
+
+            if (rackstatus == 1) {
+                alert("Please check Rack.");
+                return;
+            }
+            if (isAllValid)
+            var orderdata = 0;
+            var SumOfTotalQty = 0;
+            // $('#childcheckedtablebody tr').each(function (index, ele) {
+            //     SumOfTotalQty = $(this).find('.SumOfTotalQty').text();
+            //     console.log(SumOfTotalQty);
+            // });
+            SumOfTotalQty= $('#childcheckedtablebody tr').find('.SumOfTotalQty').text();
+            console.log(SumOfTotalQty);
+            var totalrecv = 0;
+            var difference = 0;
+            var DispatchNo = $("#cbo_dispatch :selected").text();
+
+            orderdata = {
+                // FactoryId: parseInt(FactoryId),
+                FactoryId: parseInt(2),
+                ID: 1,
+                TotalDocQty: parseFloat(SumOfTotalQty),
+                TotalRecv: parseFloat(totalrecv),
+                DispatchNo: (DispatchNo),
+                DifferIfAny: parseFloat(difference),
+                DispatchMasterId: parseInt(DispatchId),
+                ReceiveOrderChildModel: list
+            }
+            var re = JSON.stringify(orderdata);
+            console.log(re);
+           // return;
+          
+            if (orderdata.ReceiveOrderChildModel.length > 0) {
+                $(this).val('Please wait...');
+                $(this).prop('disabled', true);
+                $(this).addClass('disabled-button');
+
+                $.ajax({
+                    type: 'POST',
+                    url: '@Url.Action("Save")',
+                    data: JSON.stringify(orderdata),
+                    contentType: 'application/json',
+                    success: function (result) {
+                        if (result == "Record Save") {
+                            alert('Successfully saved');
+                            //here we will clear the form
+                            list = [];
+                            window.location.href = '@Url.Action("ReceiveOrder", "ReceiveOrder")';
+                        }
+                        else {
+                            alert(result);
+                        }
+                        $("#loading").hide();
+                        $('#submit').val('Save');
+                    },
+                    error: function (error) {
+                        //console.log(error);
+                        $('#submit').val('Save');
+                    }
+                });
+            }
+            else {
+                alert("Please Add Row")
+            }
+            });
+        });
+</script>
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+    });
+</script>
+<div class="container containerheight">
+    <div class="row clearleft-custom flow-offset-1">
+        <div class="col-xs-12 col-sm-6 col-lg-4">
+            <div class="thumbnail thumbnail-mod-1">
+                <div class="form">
+                    @* <p class="contact">
+                    @Html.LabelFor(a => a.ID)
+                    </p>
+                    @Html.DropDownListFor(a => a.ID, new SelectList(Model.CompanyList, "Value", "Text", Model.ID), "-- Select --", new { id = "company", @required = "true", @class = "selectpicker show-tick" })
+                    *@
+                   @*  <p class="contact">
+                        @Html.LabelFor(a => a.FactoryId)
+                    </p>
+                    @Html.DropDownListFor(a => a.FactoryId, new SelectList(Model.FactoryList, "Value", "Text", Model.FactoryId), "-- Select --", new { id = "cbo_factory", @required = "true", @class = "selectpicker show-tick " }) *@
+
+                    <p class="contact">
+                        @Html.LabelFor(a => a.DispatchMasterId)
+                    </p>
+                    @Html.DropDownListFor(a => a.DispatchMasterId, new SelectList(Model.DispatchNoList, "Value", "Text", Model.DispatchMasterId), "-- Select --", new { id = "cbo_dispatch", @class = "selectpicker show-tick ", @required = "true" })
+
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+<link href="~/datatables/css/dataTables.bootstrap4.min.css" rel="stylesheet" />
+<script src="~/datatables/js/jquery.dataTables.min.js"></script>
+<script src="~/datatables/js/dataTables.bootstrap4.min.js"></script>
+
+<!--jQuery Modal Div-->
+<div id="RecvOrder" width="40px"></div>
+<div>
+    <input id="submit" type="button" value="Save" class="button" />
+</div>

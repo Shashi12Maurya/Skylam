@@ -1,0 +1,256 @@
+﻿@model ERP.Web.Areas.PO.Models.POModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "PO Scheduling";
+    int rowNumber = 1;
+}
+<!-- These methods are invoked at different stages of the AJAX call-->
+<script type="text/javascript">
+    $(function () {
+        Date.prototype.toInputFormat = function () {
+            var yyyy = this.getFullYear().toString();
+            var mm = (this.getMonth() + 1).toString(); // getMonth() is zero-based
+            var dd = this.getDate().toString();
+            return (dd[1] ? dd : "0" + dd[0]) + "-" + (mm[1] ? mm : "0" + mm[0]) + "-" + yyyy; // padding
+        };
+        $(document).on('click', '.add', function () {
+            var currtable = $(this).parents('.childtable').find('tbody');
+            //alert("in");
+            //$(this).parents('tbody').find('tr').each(function (index, element) {
+            //    $(element).css('background-color', 'white');
+            //});
+            //$(this).parents('tr').css('background-color', '#b3daf1');
+            //
+            var branchcode = $(this).parents('tr').find('#cob_branch :selected').text();
+            var branchid = parseInt($(this).parents('tr').find('.schedulebranch').val());
+            var scheduleqty = parseFloat($(this).parents('tr').find('.scheduleqty').val());
+            var qty = parseFloat($(this).parents('tr').find('.qty').text());
+            var unit = $(this).parents('tr').find('.unit').text();
+            var schedulehiddendate = $(this).parents('tr').find('.scheduledate').val();
+            var scheduledate = new Date($(this).parents('tr').find('.scheduledate').val()).toInputFormat();
+            var ritemid = parseInt($(this).parents('tr').find(".rmid").text());
+            var supplierid = parseInt($(this).parents('tr').find(".suppid").text());
+            var pochildid = parseInt($(this).parents('tr').find(".pocid").text());
+            var ritem_status = 0;
+            // alert(qty);
+            if (scheduleqty > 0) {
+                if (scheduleqty > qty) {
+                    alert("Schedule Qty is Greater than Qty");
+                    return;
+                }
+                var tableissueqty = 0;
+                var totalissueqty = 0;
+                var tablebranchid = 0;
+                var tableritemid = 0;
+                currtable.find('tr').each(function () {
+
+                    tableritemid = parseInt($('.ritemid', this).text());
+                    // alert(tableritemid);
+                    tablebranchid = parseInt($('.branchid', this).text());
+                   var tablescheduledate = $('.scheduledate', this).text();
+                    if (tableritemid == ritemid) {
+                        tableissueqty = parseFloat($('.scheduleqty', this).text());
+                        totalissueqty += tableissueqty;
+                        // alert(totalissueqty);
+                    }
+                    if (tableritemid == ritemid && tablebranchid == branchid && tablescheduledate == schedulehiddendate){
+                        ritem_status=1;
+                    }
+                });
+                if (ritemid == tableritemid && qty < parseFloat(totalissueqty + scheduleqty)) {
+                    alert("Schedule Qty Over for this Scheduling.");
+                    return;
+                }
+                if (ritem_status >0) {
+                    alert("Already Schedule Qty exists on this Date.");
+                    return;
+                }
+                currtable.append('<tr class="mycontainer"><td class="selectwidth">' + branchcode + '</td><td class="ratewidth rightalign scheduleqty">' + scheduleqty.toFixed(3) + '</td><td class=" ratewidth">' + scheduledate + '</td><td class=" ratewidth hidden scheduledate">' + schedulehiddendate + '</td><td class="unitwidth ritemid hidden">' + ritemid + '</td><td class="unitwidth supplierid hidden">' + supplierid + '</td><td class="unitwidth pochildid hidden">' + pochildid + '</td><td class="unitwidth branchid hidden">' + branchid + '</td><td><input type="button" value="Del" style="width:80px;color:white" class="btn remove btn-danger" /></td></tr>');
+            }
+            else {
+                alert("Please Check Schedule Qty");
+                return;
+            }
+            $(this).parents('tr').find('.scheduleqty').val('0.00');
+        });
+        //wpitems
+
+
+    });
+
+    $(function () {
+        //remove button click event
+        $(document).on('click', '.remove', function () {
+            //$(this).parents('tr').remove();
+            //CalTotal();
+            var old = $(this).parents('tr.mycontainer');
+            $("#dialog-confirm").dialog({
+                resizable: false,
+                height: "auto",
+                width: 400,
+                modal: true,
+                buttons: {
+                    "Yes": function () {
+                        $(this).dialog("close");
+                        old.remove();
+                        //CalTotal();
+                    },
+                    Cancel: function () {
+                        $(this).dialog("close");
+                    }
+                }
+            });
+        });
+    });
+    $(function () {
+
+        $('#submit').click(function () {
+            var list = [];
+            $('#WTDataTable tbody tr').each(function (index, ele) {
+                $('.childtable tbody tr', this).each(function (index, ele) {
+                    var data = {
+                        POChildID: parseInt($('.pochildid', this).text()),
+                        RitemId: parseInt($('.ritemid', this).text()),
+                        ScheduleQty: parseFloat($('.scheduleqty', this).text()),
+                       ScheduleDate: $('.scheduledate', this).text(),
+                        SupplierId: parseInt($('.supplierid', this).text()),
+                        BranchId: parseFloat($('.branchid', this).text()),
+                        SNo: parseInt(index + 1),
+                    }
+                    list.push(data);
+                    var re = JSON.stringify(data);
+                    console.log(re);
+                    // alert(re);
+                });
+            });
+            $.ajax({
+                type: 'POST',
+                url: '@Url.Action("SaveSchedule")',
+                data: JSON.stringify(list),
+                contentType: 'application/json',
+                success: function (data) {
+                    if (data.status == 200) {
+                        alert(data.massage);
+                        window.location.href = '@Url.Action("POList", "PO")';
+                    }
+                    else {
+                        alert('Error');
+                    }
+                },
+                error: function (error) {
+                    console.log(error);
+                    $('#submit').val('Save');
+                }
+            });
+
+        });
+    });
+</script>
+<div class="form">
+    <table id="WTDataTable" class="table table-striped table-bordered dt-responsive nowrap" width="100%" cellspacing="0">
+        <thead>
+
+            <tr>
+                <th colspan="2">PONO</th>
+                <td colspan="2">@Model.PONO</td>
+            </tr>
+            <tr>
+                <th colspan="2">PO Date</th>
+                <td colspan="2">@Model.PODate.ToString("dd/MMM/yyyy")</td>
+            </tr>
+            <tr>
+                <th colspan="2">Delivery Date</th>
+                <td colspan="2">@Model.Dldate.ToString("dd/MMM/yyyy")</td>
+            </tr>
+            <tr>
+                <th colspan="2">Supplier</th>
+                <td colspan="2">@Model.SupplierName</td>
+            </tr>
+            <tr>
+                <th>S.No.</th>
+                <th>RM Code</th>
+                <th>RM Name</th>
+                <th>FQty</th>
+                <th>Unit</th>
+                <th>Rate</th>
+                <th>Amount</th>
+                <th>
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var onerow in Model.POChildModel)
+            {
+                <tr class="mainrow">
+                    <td>@(rowNumber++)</td>
+                    <td class="rmcode">@onerow.RMCode</td>
+                    <td class="rmfullname">@onerow.Full_Name</td>
+                    <td class="rightalign qty">@onerow.Qty.ToString("0.000")</td>
+                    <td class="unit">@onerow.Unit</td>
+
+                    <td class="rightalign">@onerow.Rate.ToString("0.000")</td>
+                    <td class="rightalign">@onerow.Amount.ToString("0.000")</td>
+                    <td>
+                        <table class="table table-bordered dt-responsive nowrap childtable" width="100%" cellspacing="0">
+                            <thead>
+                                <tr>
+
+                                    <th class="ratewidth">Branch</th>
+                                    <th class="ratewidth">Qty</th>
+                                    <th class="unitwidth">Date</th>
+                                    <th class="ratewidth">&nbsp;</th>
+                                </tr>
+                                <tr>
+
+                                    <td class="ratewidth">
+                                        @Html.DropDownListFor(a => a.BranchId, new SelectList(Model.BranchList, "Value", "Text", Model.BranchId), "-- Select --", new {@id="cob_branch", @required = "true",@class = "schedulebranch ratewidth" })
+                                    </td>
+                                    <td><input type="text" class="rightalign scheduleqty ratewidth" value="0.000" /></td>
+                                    <td class="selectwidth">
+                                        @Html.TextBoxFor(a => a.PODate, "{0:yyyy-MM-dd}", new { @type = "date", @class = "scheduledate selectwidth" })
+                                    </td>
+                                    <td><input type="button" value="Add" style="width:80px;color:white" class="btn btn-success add" /></td>
+                                    <td class="rmid hidden">@onerow.RItem_Id</td>
+                                    <td class="suppid hidden">@onerow.SupplierId</td>
+                                    <td class="pocid hidden">@onerow.POChildID</td>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (onerow.PORMSechdulingModel != null)
+                                {
+                                    @foreach (var onerowchild in onerow.PORMSechdulingModel.Where(x => x.POChildId == @onerow.POChildID))
+                                    {
+                                        <tr class="mycontainer">
+
+                                            <td class="ratewidth">@onerowchild.BranchCode</td>
+                                            <td class="ratewidth rightalign scheduleqty">@onerowchild.ScheduleQty.ToString("0.000")</td>
+                                            <td class="ratewidth">@onerowchild.ScheduleDate.ToString("dd-MM-yyyy")</td>
+                                            <td class="ratewidth scheduledate hidden">@onerowchild.ScheduleDate.ToString("yyyy-MM-dd")</td>
+                                            <td><input type="button" value="Del" style="width:80px;color:white" class="btn remove btn-danger" /></td>
+                                            <td class="ritemid hidden">@onerowchild.RitemId</td>
+                                            <td class="supplierid hidden">@onerowchild.SupplierId</td>
+                                            <td class="pochildid hidden">@onerowchild.POChildId</td>
+                                            <td class="branchid hidden">@onerowchild.BranchId</td>
+                                        </tr>
+
+                                    }
+                                }
+
+                            </tbody>
+                        </table>
+                    </td>
+
+                </tr>
+            }
+
+        </tbody>
+    </table>
+    <input id="submit" type="button" value="Save" class="button" />
+</div>
+
+
+
+<div id="dialog-confirm" title="Remove Confirmation" style="display:none;">
+    <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;"></span>Are you sure?</p>
+</div>
+

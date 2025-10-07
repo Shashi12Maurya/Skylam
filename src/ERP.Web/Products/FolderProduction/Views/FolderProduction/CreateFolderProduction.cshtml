@@ -1,0 +1,173 @@
+﻿@model ERP.Web.Areas.FolderProduction.Models.FolderProductionModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Folder Production";
+}
+
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+
+<div id="message-area"></div>
+
+@section Scripts {
+    <script type="text/javascript">
+        $(document).on('keydown', '#qty,#entryqty', function (e) { -1 !== $.inArray(e.keyCode, [46, 8, 9, 27, 13, 110, 190]) || (/65|67|86|88/.test(e.keyCode) && (e.ctrlKey === true || e.metaKey === true)) && (!0 === e.ctrlKey || !0 === e.metaKey) || 35 <= e.keyCode && 40 >= e.keyCode || (e.shiftKey || 48 > e.keyCode || 57 < e.keyCode) && (96 > e.keyCode || 105 < e.keyCode) && e.preventDefault() });
+
+        prevententertosubmit();
+    </script>
+}
+
+<script type="text/javascript">
+
+
+
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+        $("#qty").val("");
+
+    });
+    $(document).on('blur change', '#entryqty,#qty', function () {
+        var NOOfFolder = parseFloat($('#qty').val());
+        var NoOfFolderEntry = parseFloat($('#entryqty').val());
+
+        if (isNaN(NOOfFolder) || isNaN(NoOfFolderEntry) || NoOfFolderEntry === 0) {
+            console.log("Invalid input values.");
+            return;
+        }
+        var NoOfCarten = NOOfFolder / NoOfFolderEntry;
+        NoOfCarten = NoOfCarten;
+        $('#NoOfCarten').val(NoOfCarten);
+    });
+    $(function () {
+        $('#Submit').click(function () {
+            var NOOfFolder = 0;
+            NOOfFolder = parseInt($('#qty').val());
+            if (NOOfFolder <= 0) {
+                alert("Please check NO Of Folder");
+                $('#qty').focus().select();
+                return;
+            }
+            var NoOfFolderEntry = parseInt($('#entryqty').val());
+
+            if (NoOfFolderEntry <= 0) {
+                alert("Please check No Of Folder Entry");
+                $('#entryqty').focus().select();
+                return;
+            }
+            var Remark = $("#Remark").val();
+            if (Remark == "") {
+                alert("Please enter Remark");
+                $('#Remark').focus();
+                return;
+            }
+            var Rack = $("#cbo_rack :selected").val();
+            if (Rack <= 0) {
+                alert("Please select Rack");
+                return;
+            }
+
+            var Product = $("#cbo_product :selected").val();
+            if (Product <= 0) {
+                alert("Please select Product");
+                return;
+            }
+
+            var packItem = {
+                RackID: parseInt($("#cbo_rack :selected").val()),
+                ProductId: parseInt($("#cbo_product :selected").val()),
+                FolderProductionDate: $("#FolderProductionDate").val(),
+                NOOfFolder: parseInt($("#qty").val()),
+                NoOfFolderEntry:0,// parseInt($("#entryqty").val()),
+                NoOfCarten:0,// parseInt($("#NoOfCarten").val()),
+                Remark: $("#Remark").val(),
+            }
+
+
+            console.log(packItem);
+
+            $(this).val('Please wait...');
+            // return;
+            $.ajax({
+                type: 'POST',
+                url: '@Url.Action("Save")',
+                data: JSON.stringify(packItem),
+                dataType: "json",
+                contentType: 'application/json; charset=utf-8',
+                success: function (result) {
+                    alert(result);
+                    window.location.href = '@Url.Action("CreateFolderProduction", "FolderProduction")';
+
+                    $('#submit').val('Save');
+                },
+                error: function (error) {
+                    console.log(error);
+                    $('#submit').val('Save');
+                }
+            });
+
+        });
+    });
+
+</script>
+
+ @Html.ValidationSummary(true)
+
+    <div class="clear"></div>
+    <div class="container containerheight">
+        <div class="row clearleft-custom flow-offset-1">
+            <div class="col-xs-12 col-sm-6 col-lg-4">
+                <div class="thumbnail thumbnail-mod-1" style="max-width: 477px;">
+                    <div class="form">
+                        <div>
+                            <h2>Folder Production</h2>
+                            @Html.HiddenFor(a => a.ProductOpStockId)
+                        </div>
+                        <p class="contact">
+                            @Html.LabelFor(a => a.FolderProductionDate)
+                        </p>
+                        @Html.TextBoxFor(a => a.FolderProductionDate, "{0:yyyy-MM-dd}", new { @type = "date" })
+
+                        <p class="contact">
+                            @Html.LabelFor(a => a.ProductId)
+                        </p>
+                        @Html.DropDownListFor(a => a.ProductId, new SelectList(Model.ProductList, "Value", "Text", Model.ProductId), "-- Select --", new { id = "cbo_product", @required = "true", @class = "selectpicker show-tick " })
+
+                        <p class="contact">
+                            @Html.LabelFor(a => a.RackID)
+                        </p>
+                        @Html.DropDownListFor(a => @Model.RackID, new SelectList(Model.RackNoList, "Value", "Text", Model.RackID), "-- Select --", new { id = "cbo_rack", @class = "selectpicker show-tick "  })
+
+
+                        <p class="contact">
+                            @Html.LabelFor(a => a.NOOfFolder)
+                        </p>
+                        @Html.TextBoxFor(a => a.NOOfFolder, new { id = "qty",  autocomplete = "off" })
+
+                        @* <p class="contact">
+                            @Html.LabelFor(a => a.NoOfFolderEntry)
+                        </p>
+                        @Html.TextBoxFor(a => a.NoOfFolderEntry, new { id = "entryqty",  autocomplete = "off" })*@
+
+                        @* <p class="contact">
+                            @Html.LabelFor(a => a.NoOfCarten)
+                        </p>
+                        @Html.TextBoxFor(a => a.NoOfCarten, new { autocomplete = "off", @disabled = "true" })*@
+
+                        <p class="contact">
+                            <label>Remark</label>
+                        </p>
+                        @Html.TextAreaFor(a => a.Remark, new { @required = "true", autocomplete = "off", row = "3" })
+
+                        <p class="contact">
+                            <label>&nbsp;</label>
+                        </p>
+                        <input id="Submit" type="submit" value="Save" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+

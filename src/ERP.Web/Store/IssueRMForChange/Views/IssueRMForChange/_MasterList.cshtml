@@ -1,0 +1,133 @@
+﻿@using ERP.Domain.Entities;
+@using Microsoft.AspNetCore.Http;
+@model IEnumerable<ViewIssueRMForChangeMaster>
+@{
+    int rowNumber = 1;
+    string ReportServiceUrl = @Context.Session.GetString("crurl");
+}
+
+<table id="WTDataTable" class="table table-striped table-bordered dt-responsive nowrap" width="100%" cellspacing="0">
+    <thead>
+        <tr>
+            <th class="rmchangeid hidden">IssueRMChangeID</th>
+            <th class="edit_del_width">Print</th>
+            <th>Branch</th>
+            <th>JW No.</th>
+            <th>RM List</th>
+            <th>Date</th>
+            <th>Supplier</th>
+            <th>Code</th>
+            <th>RM</th>
+            <th>JW Qty.</th>
+            <th>Remark</th>
+            <th class="edit_del_width">Delete</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (ViewIssueRMForChangeMaster onerow in Model)
+        {
+            var lnk = @ReportServiceUrl + "IssueRMForChange/IssueRMForChange/PrintJW/" + onerow.IssueRMChangeID;
+            <tr>
+                <td class="edit_del_width"><a href="@lnk" target="_blank"> <img src="@Url.Content("~/images/print.png") " title='Print'></a></td>
+                <td class="td-nowrap">@onerow.BranchName</td>
+                <td class="td-nowrap">@onerow.IssueRMChangeNo</td>
+                <td class="details td-nowrap"> <a href='javascript:void(0)'>View RM</a></td>
+                <td class="td-nowrap">@onerow.IssueRMChangeDate.ToString("dd/MMM/yyyy")</td>
+                <td class="td-nowrap">@onerow.SupplierName</td>
+                <td>@onerow.Code</td>
+                <td>@onerow.Name</td>
+                <td class="rightalign">@onerow.JWQty &nbsp; @onerow.USName</td>
+                <td> @onerow.Remark</td>
+                <td class="rmchangeid hidden">@onerow.IssueRMChangeID</td>
+                @if (@Context.Session.GetInt32("userid") == 1)
+                {
+                    @if (@onerow.SNo == 1 && @onerow.IsComplete == 0)
+                    {
+                        <td><a href='#'> <img src=@Url.Content("~/images/delete.png") onclick=showJqueryDialog(@onerow.IssueRMChangeID);></a></td>
+                    }
+                    else
+                    {
+                        <td>&nbsp;</td>
+                    }
+                }
+            </tr>
+        }
+    </tbody>
+</table>
+
+<div id="WPDetails"></div>
+
+<div id="dialog-confirm" title="Confirmation" style="display:none;">
+    <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;  "></span>Are you sure?</p>
+</div>
+
+<script type="text/javascript">
+    function showJqueryDialog(id) {
+        $("#dialog-confirm").dialog({
+            resizable: false,
+            height: "auto",
+            width: 400,
+            modal: true,
+            buttons: {
+                "Yes": function () {
+                    $.ajax({
+                        cache: false,
+                        url: '@Url.Action("DeleteIssueRMChange")',
+                        type: "GET",
+                        data: { issuermchangeid: id },
+                        dataType: 'JSON',
+                        success: function (data) {
+                        },
+                    });
+
+                    $(this).dialog("close");
+                    window.location.href = '@Url.Action("List", "IssueRMForChange")';
+                },
+                Cancel: function () {
+                    $(this).dialog("close");
+                }
+            }
+        });
+    }
+
+    function showJqueryDialogForCancel(id) {
+        //alert("abc");
+        $("#dialog-confirm").dialog({
+            resizable: false,
+            height: "auto",
+            width: 400,
+            modal: true,
+            buttons: {
+                "Yes": function () {
+                    $.ajax({
+                        cache: false,
+                        url: '@Url.Action("IsComplete")',
+                        type: "GET",
+                        data: { id: id },
+                        dataType: 'JSON',
+                        success: function (data) {
+                        },
+                    });
+                    $(this).dialog("close");
+                    window.location.href = '@Url.Action("List", "IssueRMForChange")';
+                },
+                Cancel: function () {
+                    $(this).dialog("close");
+                }
+            }
+        });
+    }
+
+    $(document).on('click', '.details', function () {
+        var id = parseInt($(this).parents('tr').find(".rmchangeid").text());
+        $('#JWDetails').html('');
+        var url = '@Url.Action("List_Partial", "IssueRMForChange")';
+        $('#JWDetails').load(url, { IssueRMChangeID: id });
+    });
+
+    $(document).ready(function () {
+        $('[data-toggle="tooltip"]').tooltip();
+    });
+
+</script>
+

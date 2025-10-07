@@ -1,0 +1,257 @@
+﻿@model ERP.Web.Areas.ProductCategory.Models.ProductIssueToSampleModel
+@{
+    Layout = "~/Views/Shared/_MobLayout.cshtml";
+    ViewData["Title"] = "Product Issue To Sample";
+}
+
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<div id="message-area"></div>
+
+@section Scripts {
+    <script type="text/javascript">
+        prevententertosubmit();
+
+        $(document).ready(function () {
+            $('#ToName').val('Sample');
+            // $("#QRCode").on('change', function () {
+            $('#QRCode').change(function () {
+                var Value = $(this).val();
+                if (!Value || Value === "0") {
+                    return;
+                }
+                // var ToName = $("#ToName").val();
+                // if (ToName == "" || ToName == null) {
+                //     alert("Please enter ToName");
+                //     $("#QRCode").val('');
+                //     $("#ToName").focus();
+                //     return;
+                // }
+                if (QRCode === "") {
+                    $(".poerrormsg").html('<span class="text-danger">Please enter a QR Code.</span>');
+                    $("#loading").hide();
+                    return;
+                }
+                $(".poerrormsg").html("");
+                $("#loading").show();
+                var ToName = '-';
+                var Remark = $("#Remark").val();
+                var Quantity = 1;
+                var ProductIssuetToSampleDate = $("#ProductIssuetToSampleDate").val();
+                var ProductId = $("#ProductId").val();
+                var IssueType = $("input[name='IssueType']:checked").val(); // 1 for Sample, 2 for Production
+
+                var masterdata = {
+                    QRCode: Value,
+                    ToName: ToName,
+                    Remark: Remark,
+                    Quantity: Quantity,
+                    ProductId: parseInt(ProductId),
+                    ProductIssuetToSampleDate: ProductIssuetToSampleDate,
+                    IssueType: parseInt(IssueType)
+                };
+
+
+                $("#loading").show();
+                console.log("Data to be sent:", masterdata);
+
+                $.ajax({
+                    type: 'POST',
+                    url: '@Url.Action("SaveProductIssueToSample")',
+                    data: JSON.stringify(masterdata),
+                    contentType: 'application/json',
+                    success: function (data) {
+                        console.log("Response data:", data);
+                        var result = JSON.parse(data);
+                        $(".poerrormsg").html(""); 
+                        if (result.statusCode === 200) {
+                            $(".poerrormsg").html('<span class="text-success"> Record saved successfully!</span>');
+                            $("#QRCode").val('');
+                            setTimeout(function () {
+                                $(".poerrormsg").html(''); 
+                            }, 2000);
+                        } else if (result.statusCode === 400) {
+                            $(".poerrormsg").html('Not available In Stock!');
+                            $("#QRCode").val(''); 
+                            setTimeout(function () {
+                                $(".poerrormsg").html(''); 
+                            }, 2000);
+                        } else {
+                            $(".poerrormsg").html('Invalid QRCode!');
+                            $("#QRCode").val('');
+                            setTimeout(function () {
+                                $(".poerrormsg").html(''); 
+                            }, 2000);
+                        }
+                        $("#loading").hide();
+                        $("#QRCode").focus();
+                    },
+                    error: function (error) {
+                        console.error("AJAX error:", error);
+                        alert("An error occurred while saving the record.");
+                        $("#loading").hide();
+                        $("#QRCode").focus(); 
+                    }
+
+                });
+            });
+        });
+    </script>
+}
+
+@Html.ValidationSummary(true)
+
+<div class="clear"></div>
+<div class="container containerheight">
+    <div class="row clearleft-custom flow-offset-1">
+        <div class="col-xs-12 col-sm-6 col-lg-4">
+            <div class="thumbnail thumbnail-mod-1">
+                <div class="form">
+                    <div>
+                        @Html.HiddenFor(a => a.ProductIssuetToSampleId)
+                        @Html.HiddenFor(a => a.ProductId)
+                    </div>
+                    <p class="contact">
+                        @Html.LabelFor(a => a.IssueType)
+                    </p> <div class="issue-inline-container">
+
+                        <label for="sample" class="radio-label">Sample</label>
+                        <div style="width:10px">
+                            @Html.RadioButtonFor(model => model.IssueType, "1", new { id = "sample" })
+                          
+                        </div>
+
+                        <label for="production" class="radio-label">Production</label>
+                        <div>
+                            @Html.RadioButtonFor(model => model.IssueType, "2", new { id = "production" })
+                        
+                        </div>
+                    </div>
+
+
+
+                    @*  <p class="contact">
+                        @Html.LabelFor(a => a.ToName)
+                    </p>
+                    @Html.TextBoxFor(a => a.ToName, new { id = "ToName", autocomplete = "off", @required = "true" })
+ *@
+                    <p class="contact">
+                        <label for="Remark">Remark</label>
+                    </p>
+                    @Html.TextAreaFor(a => a.Remark, new { id = "Remark", autocomplete = "off", rows = "4", maxlength = "100" })
+
+                    <p class="contact">
+                        @Html.LabelFor(a => a.Quantity)
+                    </p>
+                    @Html.TextBoxFor(a => a.Quantity, new { id = "Quantity", Value = "1", disabled = "disabled", @class = "form-control", autocomplete = "off" })
+
+                    <p class="contact">
+                        <label for="QRCode">Scan QR Code</label>
+                        <span style="margin-left:5px"><img src="@Url.Content("~/images/qr-code.png")" style="width:18px;" alt="QR Code Icon" /></span>
+                    </p>
+                    @Html.TextBoxFor(a => a.QRCode, new { id = "QRCode", autocomplete = "off" })
+                    <div>
+                        <label class="poerrormsg" style="color:red"></label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<style>
+    .text-danger {
+        color: red;
+        font-weight: bold;
+    }
+
+    .text-success {
+        color: green;
+        font-weight: bold;
+    }
+
+    
+
+    .issue-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .option-title {
+        font-weight: 500;
+        font-size: 14px;
+        margin: 0;
+    }
+
+
+
+    .issue-inline-container {
+        display: flex;
+        gap: 30px; /* space between options */
+        align-items: center;
+        margin-bottom: 10px;
+    }
+
+    .radio-option {
+        display: flex;
+        align-items: center;
+        gap: 6px; /* space between radio and label */
+    }
+
+    .radio-label {
+        padding: 4px 10px;
+        border-radius: 4px;
+        border: 1px solid transparent;
+        transition: 0.2s;
+        font-size: 13px;
+        cursor: pointer;
+    }
+
+        .radio-label.active {
+            background-color: #d4edda;
+            color: #155724;
+            border-color: #28a745;
+        }
+
+        .radio-label.inactive {
+            background-color: #f1f1f1;
+            color: #6c757d;
+            border-color: #ccc;
+            opacity: 0.8;
+        }
+
+    input[type="radio"] {
+        display: none;
+    }
+</style>
+
+
+<script>
+    $(document).ready(function () {
+        function updateLabelStyles() {
+            $("input[name='IssueType']").each(function () {
+                var radioId = $(this).attr("id");
+                var label = $("label[for='" + radioId + "']");
+                if ($(this).is(":checked")) {
+                    label.addClass("active").removeClass("inactive");
+                } else {
+                    label.removeClass("active").addClass("inactive");
+                }
+            });
+        }
+
+        updateLabelStyles();
+
+        $("input[name='IssueType']").on("change", function () {
+            updateLabelStyles();
+        });
+
+        $(".radio-label").on("click", function () {
+            var radioId = $(this).attr("for");
+            $("#" + radioId).prop("checked", true).trigger("change");
+        });
+    });
+</script>
+

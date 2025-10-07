@@ -1,0 +1,162 @@
+﻿@using ERP.Domain.Entities;
+@using Microsoft.AspNetCore.Http
+@model IEnumerable<ViewBuyerInstruction>
+@{ int rowNumber = 1;}
+
+<table id="WTDataTable" class="table table-striped table-bordered dt-responsive nowrap" width="100%" cellspacing="0">
+    <thead>
+        <tr>
+            <th>SNo.</th>
+            @if(Context.Session.GetInt32("ReportType") == 1){
+             <th>Edit</th>
+             }
+             else{                        
+                 <td class="hidden"></td>                                             
+             }    
+            <th>Buyer</th>
+            <th>Instruction</th>
+             <th>Photo</th>
+            <th>Apply From</th>
+            <th>Instruction Refrence</th>
+            <th>Status</th>
+            @if(Context.Session.GetInt32("ReportType") == 1){
+            <th>Undo</th>
+            <th>Delete</th>
+            }
+            else{
+            <td class="hidden"></td>
+            <td class="hidden"></td>                        
+            }           
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var onerow in Model)
+        {
+           @if(onerow.ActiveStatus == 1){
+            <tr>
+            <td>@(rowNumber++)</td>
+            @if(Context.Session.GetInt32("ReportType") == 1)
+            {
+              <td><a href="@Url.Action("EditBuyerinstruction", "Buyer", new { id = onerow.BuyerInstructionId })"> <img src="@Url.Content("~/images/edit.png")" title='Edit Buyer Instruction'></a></td>
+            }
+            else{
+                <td class="hidden"></td>
+            }                
+            <td class="code"> @onerow.BuyerCode</td>
+            <td class="color"> @onerow.Instruction</td>
+            <td><a href='@Url.Content("~/" + onerow.InstructionDocument)' target='_blank'><img src="@Url.Content("~/" + onerow.InstructionDocument)" width='30' class="zoom"></a></td>
+            <td> @onerow.ApplyDate.ToString("dd/MMM/yyyy")</td>
+            <td class="orderqty"> @onerow.InstructionRefrence</td>
+            <td>Active</td>      
+            @if(Context.Session.GetInt32("ReportType") == 1){
+             <td class=""> <a href='javascript:void(0);' onclick='showJqueryDialogForUndo(@onerow.BuyerInstructionId);'> <img src="@Url.Content("~/images/undo.png")" data-toggle='tooltip' data-placement='bottom' title='Undo'> </a></td>
+             <td class=""><a href='#'><img src="@Url.Content("~/images/delete.png")" title='Delete Buyer Instruction' onclick=showJqueryDialog(@onerow.BuyerInstructionId);> </a></td>
+             }
+            else{
+                <td class="hidden"></td>                        
+                <td class="hidden"></td>
+                }           
+            <td class="hidden"> @onerow.BuyerInstructionId</td>
+            <td class="hidden"> @onerow.buyerId </td>
+        </tr>
+       }
+       else{
+         <tr class="loginfail">
+          <td>@(rowNumber++)</td>
+          @if(Context.Session.GetInt32("ReportType") == 1){
+            <td><a href="@Url.Action("EditBuyerinstruction", "Buyer", new { id = onerow.BuyerInstructionId })"> <img src="@Url.Content("~/images/edit.png")" title='Edit Buyer Instruction'></a></td>
+            }
+             else{
+
+              <td class="hidden"></td>
+              }
+            <td class="code"> @onerow.BuyerCode</td>
+            <td class="color"> @onerow.Instruction</td>
+            <td><a href='@Url.Content("~/" + onerow.InstructionDocument)' target='_blank'><img src="@Url.Content("~/" + onerow.InstructionDocument)" width='30' class="zoom"></a></td>
+            <td> @onerow.ApplyDate.ToString("dd/MMM/yyyy")</td>
+            <td class="orderqty"> @onerow.InstructionRefrence</td>                
+            <td>InActive</td>
+             @if(Context.Session.GetInt32("ReportType") == 1)
+             {
+                <td class=""> <a href='javascript:void(0);' onclick='showJqueryDialogForUndo(@onerow.BuyerInstructionId);'> <img src="@Url.Content("~/images/undo.png")" data-toggle='tooltip' data-placement='bottom' title='Undo'> </a></td>
+                <td class=""><a href='#'><img src="@Url.Content("~/images/delete.png")" title='Delete Buyer Instruction' onclick=showJqueryDialog(@onerow.BuyerInstructionId);> </a></td>
+             }
+             else{
+                 <td class="hidden"></td>                        
+                  <td class="hidden"></td>
+              }           
+            <td class="hidden"> @onerow.BuyerInstructionId</td>
+            <td class="hidden"> @onerow.buyerId </td>
+        </tr>
+            }
+      
+        }
+    </tbody>
+</table>
+
+<div id="dialog-confirm" title="Delete Confirmation" style="display:none;">
+    <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;  "></span>This items will be permanently deleted and cannot be recovered. Are you sure?</p>
+</div>
+
+<script type="text/javascript">
+    function showJqueryDialog(id) {
+        $("#dialog-confirm").dialog({
+            resizable: false,
+            height: "auto",
+            width: 400,
+            modal: true,
+            buttons: {
+                "Yes": function () {
+                    $.ajax({
+                        cache: false,
+                        url: '@Url.Action("DeleteBuyerInstruction")',
+                        type: "GET",
+                        data: { id: id },
+                        dataType: 'JSON',
+                        success: function (data) {
+                             $('#search').click();
+                        },
+                    });
+                    $(this).dialog("close");
+                   
+                },
+                Cancel: function () {
+                    $(this).dialog("close");
+                }
+            }
+        });
+    }
+</script>
+
+<div id="dialog-restore" title="Status Confirmation" style="display:none;">
+    <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;"></span>Status will be Change. Are you sure?</p>
+</div>
+
+<script type="text/javascript">
+    function showJqueryDialogForUndo(id) {
+        $("#dialog-restore").dialog({
+            resizable: false,
+            height: "auto",
+            width: 400,
+            modal: true,
+            buttons: {
+                "Yes": function () {
+                    $.ajax({
+                        cache: false,
+                        url: '@Url.Action("PutActiveStatus")',
+                        type: "GET",
+                        data: { id: id },
+                        dataType: 'JSON',
+                        success: function (data) {
+                             $('#search').click();
+                        },
+                    });
+                    $(this).dialog("close");
+                },
+                Cancel: function () {
+                    $(this).dialog("close");
+                }
+            }
+        });
+    }
+</script>

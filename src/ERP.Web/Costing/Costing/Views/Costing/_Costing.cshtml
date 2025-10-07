@@ -1,0 +1,261 @@
+﻿@model ERP.Web.Areas.Costing.Models.CostingModel
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+    });
+</script>
+
+<div class="container">
+    <ul class="nav nav-tabs">
+        <li class="active"><a data-toggle="tab" href="#tab1">RM Details</a></li>
+        <li><a data-toggle="tab" href="#tab2">Element Details</a></li>
+    </ul>
+
+    <div class="tab-content" style="border:groove; height:auto; overflow:auto;">
+        <div id="tab1" class="tab-pane active">
+            <div class="form">
+
+                <div id="orderItems">
+                    <table class="table table-responsive" id="orderdetailsItems">
+                        <thead>
+                            <tr>
+                                <td class="td-nowrap tableheading">SNo.</td>
+                                <td class="selectwidth tableheading">RM Category</td>
+                                <td class="selectwidth tableheading">RM Sub Category</td>
+                                <td class="selectwidth tableheading">Raw Material</td>
+                                <td class="ratewidth tableheading">Qty</td>
+                                <td class="ratewidth tableheading">Unit</td>
+                                <td class="ratewidth tableheading">Costing Rate</td>
+
+                                <td class="ratewidth tableheading cancelred">Supplier Rate</td>
+                                <td class="ratewidth tableheading">&nbsp;</td>
+
+                                <td class="ratewidth tableheading">C WAS</td>
+                                <td class="ratewidth tableheading">C After WAS</td>
+                                <td class="ratewidth tableheading">RM C Amount</td>
+                                <td class="ratewidth tableheading">BOM WAS</td>
+                                <td class="ratewidth tableheading">BOM After Was</td>
+                                <td class="ratewidth tableheading">RMB Amount</td>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                        @if (Model.CostingRMModel != null)
+                        {
+                            @for (int i = 0; i < Model.CostingRMModel.Count; i++)
+                            {
+                                if (Model.CostingRMModel[i].IsSizeRM == 0)
+                                {
+                                    <tr class="mycontainer">
+                                        <td class="sno"> @Convert.ToInt16(i + 1) </td>
+                                        <td class="selectwidth">@Html.DisplayFor(m => m.CostingRMModel[i].RMCategory, new { @class = "inputwidth" })</td>
+                                        <td class="selectwidth">@Html.DisplayFor(m => m.CostingRMModel[i].RMSubCategory, new { @class = "inputwidth" })</td>
+                                        <td class="selectwidth">@Html.DisplayFor(m => m.CostingRMModel[i].Name, new { @class = "inputwidth" })</td>
+                                        <td class="ratewidth">@Html.TextBoxFor(m => m.CostingRMModel[i].RMQty, new { @disabled = "true", @class = "qty inputwidth rightalign" })</td>
+                                        <td class="ratewidth">@Html.TextBoxFor(m => m.CostingRMModel[i].Unit, new { @disabled = "true", @class = "unit inputwidth" })</td>
+                                        <td class="ratewidth">@Html.TextBoxFor(m => m.CostingRMModel[i].RMPrice, "{0:0.00}", new { @class = "rate inputwidth rightalign" })</td>
+
+                                        <td class="ratewidth cancelred">@Html.TextBoxFor(m => m.CostingRMModel[i].CurrentPrice, "{0:0.00}", new { @disabled = "true", @class = "currrate inputwidth rightalign greenrow" })</td>
+                                        <td class="ratewidth "><input type="checkbox" value="0" class="chk" /></td>
+
+                                        <td class="ratewidth">@Html.TextBoxFor(m => m.CostingRMModel[i].CWAS, "{0:0.00}", new { @class = "cwas inputwidth rightalign" })</td>
+                                        <td class="ratewidth">@Html.TextBoxFor(m => m.CostingRMModel[i].CAfterWAS, "{0:0.00}", new { @disabled = "true", @class = "cafterwas inputwidth rightalign" })</td>
+                                        <td class="ratewidth">@Html.TextBoxFor(m => m.CostingRMModel[i].RMCAmount, "{0:0.00}", new { @disabled = "true", @class = "rmcamount inputwidth rightalign" })</td>
+                                        <td class="ratewidth">@Html.TextBoxFor(m => m.CostingRMModel[i].BOMWAS, "{0:0.00}", new { @class = "bomwas inputwidth rightalign" })</td>
+                                        <td class="ratewidth">@Html.TextBoxFor(m => m.CostingRMModel[i].BOMAfterWas, "{0:0.00}", new { @disabled = "true", @class = "bomafterwas inputwidth rightalign" })</td>
+                                        <td class="ratewidth">@Html.TextBoxFor(m => m.CostingRMModel[i].RMBAmount, "{0:0.00}", new { @disabled = "true", @class = "rmbamount inputwidth rightalign" })</td>
+                                        @Html.HiddenFor(m => m.CostingRMModel[i].RItemID, new { @class = "rmid" })
+                                        @Html.HiddenFor(m => m.CostingRMModel[i].IsComponent, new { @class = "iscomponent" })
+                                        @Html.HiddenFor(m => m.CostingRMModel[i].SupplierId, new { @class = "suppid" })
+
+                                        @Html.HiddenFor(m => m.CostingRMModel[i].IsSizeRM, new { @class = "issizerm" })
+                                        @Html.HiddenFor(m => m.CostingRMModel[i].CostingSizeRMId, new { @class = "costingsizermid" })
+                                    </tr>
+                                }
+                                else
+                                {
+                                    <tr class="mycontainer shoeqtybgcolor">
+                                        <td class="sno"> @Convert.ToInt16(i + 1) </td>
+                                        <td class="selectwidth">@Html.DisplayFor(m => m.CostingRMModel[i].RMCategory, new { @class = "inputwidth" })</td>
+                                        <td class="selectwidth">@Html.DisplayFor(m => m.CostingRMModel[i].RMSubCategory, new { @class = "inputwidth" })</td>
+                                        <td class="selectwidth">@Html.DisplayFor(m => m.CostingRMModel[i].Name, new { @class = "inputwidth" })</td>
+                                        <td class="ratewidth">@Html.TextBoxFor(m => m.CostingRMModel[i].RMQty, new { @disabled = "true", @class = "qty inputwidth rightalign" })</td>
+                                        <td class="ratewidth">@Html.TextBoxFor(m => m.CostingRMModel[i].Unit, new { @disabled = "true", @class = "unit inputwidth" })</td>
+                                        <td class="ratewidth">@Html.TextBoxFor(m => m.CostingRMModel[i].RMPrice, "{0:0.00}", new { @class = "rate inputwidth rightalign" })</td>
+
+                                        <td class="ratewidth cancelred">@Html.TextBoxFor(m => m.CostingRMModel[i].CurrentPrice, "{0:0.00}", new { @disabled = "true", @class = "currrate inputwidth rightalign greenrow" })</td>
+                                        <td class="ratewidth"><input type="checkbox" value="0" class="chk" /></td>
+
+                                        <td class="ratewidth">@Html.TextBoxFor(m => m.CostingRMModel[i].CWAS, "{0:0.00}", new { @class = "cwas inputwidth rightalign" })</td>
+                                        <td class="ratewidth">@Html.TextBoxFor(m => m.CostingRMModel[i].CAfterWAS, "{0:0.00}", new { @disabled = "true", @class = "cafterwas inputwidth rightalign" })</td>
+                                        <td class="ratewidth">@Html.TextBoxFor(m => m.CostingRMModel[i].RMCAmount, "{0:0.00}", new { @disabled = "true", @class = "rmcamount inputwidth rightalign" })</td>
+                                        <td class="ratewidth">@Html.TextBoxFor(m => m.CostingRMModel[i].BOMWAS, "{0:0.00}", new { @class = "bomwas inputwidth rightalign" })</td>
+                                        <td class="ratewidth">@Html.TextBoxFor(m => m.CostingRMModel[i].BOMAfterWas, "{0:0.00}", new { @disabled = "true", @class = "bomafterwas inputwidth rightalign" })</td>
+                                        <td class="ratewidth">@Html.TextBoxFor(m => m.CostingRMModel[i].RMBAmount, "{0:0.00}", new { @disabled = "true", @class = "rmbamount inputwidth rightalign" })</td>
+                                        @Html.HiddenFor(m => m.CostingRMModel[i].RItemID, new { @class = "rmid" })
+                                        @Html.HiddenFor(m => m.CostingRMModel[i].IsComponent, new { @class = "iscomponent" })
+                                        @Html.HiddenFor(m => m.CostingRMModel[i].SupplierId, new { @class = "suppid" })
+
+                                        @Html.HiddenFor(m => m.CostingRMModel[i].IsSizeRM, new { @class = "issizerm" })
+                                        @Html.HiddenFor(m => m.CostingRMModel[i].CostingSizeRMId, new { @class = "costingsizermid" })
+                                    </tr>
+                                }
+                            }
+                        }
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab2" class="tab-pane">
+            <div class="form">
+                <div class="details">
+                    <table class="table table-responsive pull-right">
+                        <tr>
+                            <td class="selectwidth tableheading">@Html.LabelFor(a => a.CostingElementID)</td>
+                            <td class="ratewidth tableheading">@Html.LabelFor(a => a.CostingElementAmt)</td>
+                            <td class="selectwidth"> &nbsp;</td>
+                            <td class="selectwidth"> &nbsp;</td>
+                            <td class="selectwidth"> &nbsp;</td>
+                        </tr>
+                        <tr class="mycontainer" id="elementmainrow">
+                            <td class="selectwidth">
+                                @Html.DropDownListFor(a => a.CostingElementID, new SelectList(Model.CElementCategoryList, "Value", "Text", Model.CostingElementID), "-- Select --", new { id = "cbo_elementcat", @required = "true", @class = "elementpcs inputwidth" })
+                            </td>
+                            <td class="ratewidth">
+                                @Html.TextBoxFor(a => a.CostingElementAmt, new {id= "costingelementamt", @required = "true", @class = "mainelementamt inputwidth rightalign" })
+                            </td>
+                            <td class="selectwidth">
+                                @Html.HiddenFor(a => a.CostingElementID, new { id = "costingelementid", @class = "mainelementceid " })
+                                <input type="button" id="add_element" value="Add" style="width:80px" class="btn btn-success" />
+                            </td>
+                            <td class="selectwidth"> </td>
+                            <td class="selectwidth"> </td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div id="elementorderItems">
+                    <table class="table table-responsive" id="elementorderdetailsitems">
+                        <tbody></tbody>
+                        @if (Model.CostingElModel != null)
+                        {
+                            @for (int i = 0; i < Model.CostingElModel.Count; i++)
+                            {
+                                <tr class="mycontainer">
+                                    @Html.HiddenFor(m => m.CostingElModel[i].CostingElementID, new { @class = "elementceid" })
+                                    <td class="selectwidth">@Html.DisplayFor(m => m.CostingElModel[i].CostingElementName)</td>
+                                    <td class="ratewidth">@Html.TextBoxFor(m => m.CostingElModel[i].ElementAmount, "{0:0.00}", new { @required = "true", @class = "elementamt inputwidth rightalign" })</td>
+                                    <td class="selectwidth"><input type="button" value="Remove" style="width:80px" class="btn elementremove btn-danger" /></td>
+                                    <td class="selectwidth"> </td>
+                                    <td class="selectwidth"> </td>
+                                </tr>
+                            }
+                        }
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="form">
+        <table id="elementtotal" class="pull-right">
+            <tr>
+                <td>@Html.LabelFor(a => a.RMCAmountTotal)</td>
+                <td>@Html.TextBoxFor(a => a.RMCAmountTotal, "{0:0.00}", new { @disabled = "true", @class = "rmcamounttotal amountwidth rightalign" })</td>
+                <td></td>
+                <td></td>
+                <td>@Html.LabelFor(a => a.RMBAmountTotal)</td>
+                <td>@Html.TextBoxFor(a => a.RMBAmountTotal, "{0:0.00}", new { @disabled = "true", @class = "rmbamounttotal amountwidth rightalign" })</td>
+            </tr>
+            <tr>
+                <td>@Html.LabelFor(a => a.ElementTotal)</td>
+                <td>@Html.TextBoxFor(a => a.ElementTotal, "{0:0.00}", new { @disabled = "true", @class = "amountwidth element_total_amount rightalign" })</td>
+            </tr>
+            <tr>
+                <td>@Html.LabelFor(a => a.GrandTotal)</td>
+                <td>@Html.TextBoxFor(a => a.GrandTotal, "{0:0.00}", new { @disabled = "true", @class = "amountwidth costinggrandtotal rightalign" })</td>
+                <td></td>
+                <td></td>
+                <td>@Html.LabelFor(a => a.BOMGrandTotal)</td>
+                <td>@Html.TextBoxFor(a => a.BOMGrandTotal, "{0:0.00}", new { @disabled = "true", @class = "amountwidth bomgrandtotal rightalign" })</td>
+            </tr>
+            <tr>
+                <td>@Html.LabelFor(a => a.OHPer)</td>
+                <td>@Html.TextBoxFor(a => a.OHPer, "{0:0.00}", new { @class = "amountwidth rightalign", id = "ohper", autocomplete = "off" })</td>
+                <td>@Html.TextBoxFor(a => a.OHPerAmt, "{0:0.00}", new { @disabled = "true", @class = "amountwidth rightalign", id = "ohperamt" })</td>
+                <td>@Html.TextBoxFor(a => a.OHAmt, "{0:0.00}", new { @disabled = "true", @class = "amountwidth rightalign", id = "ohamt" })</td>
+                <td></td>
+                <td>@Html.TextBoxFor(a => a.BomOHAmt, "{0:0.00}", new { @disabled = "true", @class = "amountwidth rightalign", id = "bomohamt" })</td>
+            </tr>
+            <tr>
+                <td>@Html.LabelFor(a => a.ProfitPer)</td>
+                <td>@Html.TextBoxFor(a => a.ProfitPer, "{0:0.00}", new { @class = "amountwidth rightalign", id = "profitper", autocomplete = "off" })</td>
+                <td>@Html.TextBoxFor(a => a.ProfitPerAmt, "{0:0.00}", new { @disabled = "true", @class = "amountwidth rightalign", id = "profitperamt" })</td>
+                <td>@Html.TextBoxFor(a => a.ProfitAmt, "{0:0.00}", new { @disabled = "true", @class = "amountwidth rightalign", id = "profitamt" })</td>
+                <td></td>
+                <td>@Html.TextBoxFor(a => a.BomProfitAmt, "{0:0.00}", new { @disabled = "true", @class = "amountwidth rightalign", id = "bomprofitamt" })</td>
+            </tr>
+            <tr>
+                <td>@Html.LabelFor(a => a.ComPer)</td>
+                <td>@Html.TextBoxFor(a => a.ComPer, "{0:0.00}", new { @class = "amountwidth rightalign", id = "comper", autocomplete = "off" })</td>
+                <td>@Html.TextBoxFor(a => a.ComPerAmt, "{0:0.00}", new { @disabled = "true", @class = "amountwidth rightalign", id = "comperamt" })</td>
+                <td>@Html.TextBoxFor(a => a.ComAmt, "{0:0.00}", new { @disabled = "true", @class = "amountwidth rightalign", id = "comamt" })</td>
+                <td></td>
+                <td>@Html.TextBoxFor(a => a.BomComAmt, "{0:0.00}", new { @disabled = "true", @class = "amountwidth rightalign", id = "bomcomamt" })</td>
+            </tr>
+            <tr>
+                <td>@Html.LabelFor(a => a.Freight)</td>
+                <td>@Html.TextBoxFor(a => a.Freight, "{0:0.00}", new { @class = "amountwidth rightalign", id = "freight", autocomplete = "off" })</td>
+                <td>@Html.LabelFor(a => a.CostingPrice)</td>
+                <td>@Html.TextBoxFor(a => a.CostingPrice, "{0:0.00}", new { @disabled = "true", @class = "amountwidth rightalign", id = "costingprice" })</td>
+                <td>@Html.LabelFor(a => a.BOMPrice)</td>
+                <td>@Html.TextBoxFor(a => a.BOMPrice, "{0:0.00}", new { @disabled = "true", @class = "amountwidth rightalign", id = "bomprice" })</td>
+            </tr>
+            <tr>
+                <td></td>
+                <td></td>
+                <td>@Html.LabelFor(a => a.USDConversionRate)</td>
+                <td>@Html.TextBoxFor(a => a.USDConversionRate, "{0:0.00}", new {id= "usdconversionrate", @class = "amountwidth rightalign" })</td>
+                <td>@Html.LabelFor(a => a.PriceInUSD)</td>
+                <td>@Html.TextBoxFor(a => a.PriceInUSD, "{0:0.00}", new { id= "priceinusd",@class = "amountwidth priceinusd rightalign" })</td>
+            </tr>
+
+            @*------------------Current rate section*@
+            <tr>
+                <td></td>
+                <td></td>
+                <td><label>CostingPrice(Sugg Rate)</label></td>
+                <td>@Html.TextBoxFor(a => a.CostingPrice, "{0:0.00}", new { @disabled = "true", @class = "amountwidth rightalign greenrow", id = "currcostingprice" })</td>
+                <td><label>BOMPrice(Sugg Rate)</label></td>
+                <td>@Html.TextBoxFor(a => a.BOMPrice, "{0:0.00}", new { @disabled = "true", @class = "amountwidth rightalign greenrow", id = "currbomprice" })</td>
+            </tr>
+            <tr>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td><label>Price in USD (Sugg Rate)</label></td>
+                <td>@Html.TextBoxFor(a => a.PriceInUSD, "{0:0.00}", new {  @disabled = "true", @class = "amountwidth currpriceinusd rightalign greenrow" })</td>
+            </tr>
+            <tr>
+                <td></td>
+                <td></td>
+                <td><label>Current USD Rate</label></td>
+                <td>@Html.TextBoxFor(a => a.CurrentUSDRate, "{0:0.00}", new {  @disabled = "true", @class = "amountwidth currentusdrate rightalign cancelred" })</td>
+
+                <td><label>Current USD Value</label></td>
+                <td>@Html.TextBoxFor(a => a.CurrentUSDValue, "{0:0.00}", new {  @disabled = "true", @class = "amountwidth currentusdvalue rightalign cancelred" })</td>
+            </tr>
+        </table>
+    </div>
+</div>
+
+
+
+
+

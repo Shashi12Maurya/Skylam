@@ -1,0 +1,50 @@
+﻿@using ERP.Domain.Entities;
+@model List<ViewBalanceOrderWithSumQty>
+@{
+    int rowNumber = 1;
+    int totalQty = 0;
+    double totalAmount = 0;
+}
+
+@if (Model != null)
+{
+    <div style="height: 400px; overflow-y: auto; overflow-x: hidden; top: 0px;">
+   
+    <table id="updatedOrderDataTable" class="table table-bordered dt-responsive nowrap" width="100%" cellspacing="0" style="top:0px;">
+        <thead style="position: sticky; top: -2px;">
+            <tr>
+                <th class="">S No.</th>
+                <th class="">Party Name,Location</th>
+                <th class="">Order Date</th>
+                <th class="">Quantity</th>
+                <th class="">Value</th>
+                <th class="">Dispatch Date</th>
+                <th class="">Voucher Number</th>
+                <th class="">Brand</th>
+                <th class="">Category</th>
+                <th class="">Order By</th>
+                <th class="">Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var onerow in @Model)
+            {
+                <tr>
+                    <td>@(rowNumber++)</td>
+                    <td>@onerow.BuyerName</td>
+                    <td>@onerow.OrderDate.ToString("dd/MMM/yyyy")</td>
+                    <td class="rightalign">@onerow.OrderQty</td>
+                    <td class="rightalign">@onerow.OrderAmount.ToString("0.00")</td>
+                    <td>-</td>
+                    <td>@onerow.OrderNo</td>
+                    <td>@onerow.BrandName</td>
+                    <td>@onerow.ProductCategoryName</td>
+                    <td>@onerow.EmployeeName</td>
+                    <td>-</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    </div>
+}
+

@@ -1,0 +1,28 @@
+﻿@model ERP.Domain.Entities.CurrencyDetails
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Currency List";
+}
+<p>
+    @Html.ActionLink("Create New Currency", "CreateCurrency", "Currency", "", new { @class = "btn btn-info" })
+</p>
+<div id="WTList"> </div>
+
+@section Scripts {
+    <script type="text/javascript">
+
+        $(document).ready(function () {
+            var url = '@Url.Action("CurrencyList_Partial")';
+            $('#WTList').load(url, function () {
+                $("#WTDataTable").DataTable({
+
+                });
+            });
+        });
+
+    </script>
+}
+
+<link href="~/datatables/css/dataTables.bootstrap4.min.css" rel="stylesheet" />
+<script src="~/datatables/js/jquery.dataTables.min.js"></script>
+<script src="~/datatables/js/dataTables.bootstrap4.min.js"></script>

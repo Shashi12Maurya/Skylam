@@ -1,0 +1,51 @@
+﻿
+@using ERP.Domain.Entities;
+@model IEnumerable<ViewIssueRMForChangeMaster>
+@*@(Html
+                .Grid(Model)
+                .Build(columns =>
+                {
+                    columns.Add(model => $"<a href='javascript:void(0)' >Recv</a>").Encoded(false).Css("recv");
+                    columns.Add(model => $" <a href = 'javascript:void(0)' data-toggle='tooltip' data-placement='bottom' title='Click to view details.'> Details </a>").Titled("").Css("details").Encoded(false);
+                    columns.Add(model => model.IssueRMChangeNo ).Titled("JW No.").Css("td-nowrap");
+                    columns.Add(model => model.IssueRMChangeDate ).Titled("JW Date").Formatted("{0:dd/MMM/yyyy}").Css("td-nowrap");
+                    columns.Add(model => model.SupplierName).Titled("Supplier");
+                    //columns.Add(model => model.SuppAddressId).RenderedAs(model => model.SuppAddressId == 1 ? model.SupplierAddress : model.SupplierSecondAddress).Encoded(false).Filterable(false).Titled("Address");
+                    columns.Add(model => model.SubCategoryName ).Titled("SubCategory");
+                    columns.Add(model => model.Name).Titled("RM");
+                    columns.Add(model => model.JWQty).Titled("Qty");
+                    columns.Add(model => model.USName).Titled("Unit");
+                    columns.Add(model => $" <a href = 'javascript:void(0)' data-toggle='tooltip' data-placement='bottom' title='Click to view details.'> " + (model.JWQty - model.Balance) + " </a>").Titled("Recv").Css("details").Encoded(false);
+                    //columns.Add(model => model.RItem_Id_ForQty- model.Balance).Titled("Recv");
+                    columns.Add(model => model.Balance).Titled("Balance");
+                    columns.Add(model => model.RItem_Id).Css("ritemid hidden");
+                    columns.Add(model => model.IssueRMChangeID).Css("rmchangeid hidden");
+                    columns.Add(model => model.IssueRMChangeItemID).Css("rmchangeitemid hidden");
+                })
+                .Sortable()
+                .Pageable()
+                .Filterable()
+                .Pageable(pager =>
+                {
+                    pager.PagesToDisplay = 10;
+                    pager.CurrentPage = 1;
+                    pager.RowsPerPage = 10;
+                })
+                .Css("table-hover")
+)*@
+
+<script type="text/javascript">  
+    $(document).ready(function () {
+        $('[data-toggle="tooltip"]').tooltip();
+    });
+
+    $(document).on('click', '.details', function () {
+        //alert("in");
+        var id = parseInt($(this).parents('tr').find(".rmchangeitemid").text());
+        //alert(id);
+        $('#JWDetails').html('');
+        var url = '@Url.Action("RecvJWList_Partial", "IssueRMForChange")';
+        $('#JWDetails').load(url, { IssueRMChangeItemID: id });
+    });
+</script>
+

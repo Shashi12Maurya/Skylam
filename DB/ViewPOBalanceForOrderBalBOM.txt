@@ -1,0 +1,8 @@
+ALTER VIEW [dbo].[ViewPOBalanceForOrderBalBOM]
+AS
+SELECT     dbo.POMaster.POID, dbo.POChild.POChildID, dbo.POChild.RItem_Id, dbo.FuncPOBalanceForPipeLine(dbo.POChild.RItem_Id, dbo.POChild.POChildID) AS POBalance
+FROM         dbo.POMaster INNER JOIN
+                      dbo.POChild ON dbo.POMaster.POID = dbo.POChild.POID
+WHERE     (dbo.POMaster.Complete = 0)
+
+GO

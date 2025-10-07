@@ -1,0 +1,107 @@
+﻿@using ERP.Domain.Entities;
+@using Microsoft.AspNetCore.Http;
+@model IEnumerable<CH_ViewSheetsPerBatchMapping>
+
+@{
+    int rowNumber = 1;
+    string ReportServiceUrl = @Context.Session.GetString("crurl");
+}
+
+@if (Model != null && Model.Any())
+{
+    <table id="WTDataTable" class="table table-striped table-bordered dt-responsive nowrap" width="100%" cellspacing="0">
+        <thead>
+            <tr>
+                <th>SNo</th>
+                <th>Consumption Type</th>
+                <th>GSM</th>
+                <th>Batch Capacity</th>
+                <th>No Of Sheets</th>
+                <th>Chemical Per Sheet(gm)</th>
+                <th>Del</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var onerow in Model)
+            {
+                <tr>
+                    <td class="td-nowrap">@(@rowNumber++)</td>
+                    <td class="td-nowrap">@onerow.CompositionType</td>
+                    <td>@onerow.GSMName</td>
+                    <td class="rightalign">@onerow.BatchCapacity</td>
+                    <td class="rightalign">@onerow.NoOfSheets</td>
+                    <td class="rightalign">@onerow.ChemPerSheet.ToString("0.000")  </td>
+                    <td class="cnteralign">
+                        <a href="javascript:void(0);" title="Delete" onclick="showJqueryDialog('@onerow.BatchMappingId', this); return false;">
+                            <img src="@Url.Content("~/images/delete.png")" alt="Delete" />
+                        </a>
+                    </td>
+                </tr>
+            }
+@*             <tr>
+                <td colspan="3" class="rightalign">Total Sheets:</td>
+                <td class="rightalign">@Model.Sum(x => x.NoOfSheets)</td>
+                <td></td>
+            </tr> *@
+
+        </tbody>
+    </table>
+}
+
+<!--jQuery Modal Div-->
+<div id="dialog-confirm" title="Delete Confirmation" style="display:none;">
+    <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;"></span>This items will be permanently deleted and cannot be recovered. Are you sure?</p>
+</div>
+
+<div id="dataConfirmModal" class="modal" role="dialog" aria-labelledby="dataConfirmLabel" aria-hidden="true">
+    <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+        <h3 id="dataConfirmLabel">Please Confirm</h3>
+    </div><div class="modal-body"></div><div class="modal-footer"><button class="btn" data-dismiss="modal" aria-hidden="true">Cancel</button><a class="btn btn-primary" id="dataConfirmOK">OK</a></div>
+</div>
+
+<!-- These methods are invoked at different stages of the AJAX call-->
+<script type="text/javascript">
+    function showJqueryDialog(BatchMappingId,element) {
+        
+        $("#dialog-confirm").dialog({
+            resizable: false,
+            height: "auto",
+            width: 400,
+            modal: true,
+            buttons: {
+                "Yes": function () {
+                    $.ajax({
+                        cache: false,
+                        url: '@Url.Action("Delete")',
+                        type: "GET",
+                        data: {BatchMappingId: BatchMappingId},
+                        dataType: 'json',
+                        success: function (data) {
+                            $(element).closest('tr').remove();
+                        },
+                        error: function (xhr, status, error) {
+                            // Handle error if needed
+                            console.error('Error occurred:', status, error);
+                        }
+                    });
+
+                    $(this).dialog("close");
+                },
+                Cancel: function () {
+                    $(this).dialog("close");
+                }
+            }
+        });
+    }
+
+    function showJavascriptDelete() {
+        var deleteUser = window.confirm('Are you sure you want to delete?');
+        if (deleteUser) {
+            // Logic to delete the item
+            alert('Deleted');
+        } else {
+            return false;
+        }
+    }
+</script>

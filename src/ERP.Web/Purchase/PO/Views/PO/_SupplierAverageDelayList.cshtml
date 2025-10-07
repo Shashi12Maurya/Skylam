@@ -1,0 +1,165 @@
+﻿@using ERP.Domain.Entities;
+@model IEnumerable<ViewSupplierPerformanceSumarray>
+<table id="WTDataTable" class="table table-striped table-bordered dt-responsive nowrap" width="100%" cellspacing="0">
+    <thead>
+        <tr>
+            <th class="hidden">SupplierId</th>
+            <th>Supplier Name</th>
+            <th>No of POs</th>
+            <th>Delays Days</th>
+            <th>Average Delay (Days)</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (ViewSupplierPerformanceSumarray onerow in Model.Where(x=>x.AverageDelay > 2).OrderByDescending(x=>x.AverageDelay))
+        {
+            <tr>
+                <td class="supplierid hidden"> @onerow.SupplierId</td>
+                <td class=""> @onerow.SupplierName</td>
+                <td class="rightalign"> @onerow.POCount</td>
+                <td class="rightalign"> @onerow.TotalDays</td>
+                <td class="averagedelay td-nowrap rightalign">
+                    <a href="#" onclick="showJqueryDialogview(@onerow.SupplierId);">@onerow.AverageDelay</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@*@(Html
+        .Grid(Model)
+        .Build(columns =>
+        {
+            columns.Add(model => model.SupplierId).Css("supplierid hidden");
+            columns.Add(model => model.SupplierName).Titled("Supplier Name");
+            columns.Add(model => $" <a href = 'javascript:void(0)' > " + model.AverageDelay + " </a>").Titled("Average Delay").Css("averagedelay td-nowrap").Encoded(false);
+            //columns.Add(model => 0).RenderedAs(model => model.BlackListed == 0 ? $" <a href = 'javascript:void(0)' onclick=showJqueryDialog_BlackList(\"{model.SupplierId}\");> BlackListed </a>" : "").Titled("").Css("td-nowrap").Encoded(false);
+            //columns.Add(model => 0).RenderedAs(model => model.BlackListed == 1 ? $" <a href = 'javascript:void(0)' onclick=showJqueryDialog_Undo(\"{model.SupplierId}\");> Undo </a>" : "").Titled("").Css("td-nowrap").Encoded(false);
+        })
+        .Css("table-hover")
+)*@
+
+<div id="dialog-confirm" title="Cancel Confirmation" style="display:none;">
+    <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;"></span>Purchase Order will be Cancel. Are you sure?</p>
+</div>
+
+<div id="dialogconfirm" title="Complete Confirmation" style="display:none;">
+    <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;"></span>Purchase Order will be Complete. Are you sure?</p>
+</div>
+
+<div id="dialogconfirmsimple" title="Confirmation" style="display:none;">
+    <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;"></span>Are you sure?</p>
+</div>
+
+<div id="dataConfirmModal" class="modal" role="dialog" aria-labelledby="dataConfirmLabel" aria-hidden="true">
+    <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+        <h3 id="dataConfirmLabel">Please Confirm</h3>
+    </div><div class="modal-body"></div><div class="modal-footer"><button class="btn" data-dismiss="modal" aria-hidden="true">Cancel</button><a class="btn btn-primary" id="dataConfirmOK">OK</a></div>
+</div>
+
+<script type="text/javascript">
+    // $(document).on('click', '.averagedelay', function () {
+
+    //     // alert("in");
+
+    //     // clicked row
+    //     $(this).parents('tbody').find('tr').each(function (index, element) {
+    //         $(element).css('background-color', 'white');
+    //     });
+    //     $(this).parents('tr').css('background-color', '#b3daf1');
+    //     //
+
+    //     var supplierid = parseInt($(this).parents('tr').find(".supplierid").text());
+    //     // alert(supplierid);
+
+    //     $('#GetSPD').html('');
+    //     var url = '@Url.Action("SupplierPerformanceList_Partial", "PO")';
+
+    //     $('#GetSPD').load(url, { supplierid: supplierid });
+    // });
+    function showJqueryDialogview(supplierid) {
+     //   alert(supplierid);
+        var url = '@Url.Action("SupplierPerformanceList_Partial", "PO")';
+        $("#view").dialog({
+            title: 'Supplier Performance Details',
+            autoOpen: false,
+            resizable: false,
+            height: 400,
+            width: 700,
+            show: { effect: 'drop', direction: "up" },
+            modal: true,
+            draggable: true,
+            open: function (event, ui) {
+                $(this).load(url, { supplierid: supplierid });
+            },
+            close: function (event, ui) {
+                $(this).dialog('close');
+            }
+        });
+        $("#view").dialog('open');
+        return false;
+    };
+    function showJqueryDialog_BlackList(SupplierId) {
+        //alert("SupplierId:"+SupplierId);
+
+        $("#dialogconfirmsimple").dialog({
+            resizable: false,
+            height: "auto",
+            width: 400,
+            modal: true,
+            buttons: {
+                "Yes": function () {
+
+                    $.ajax({
+                        cache: false,
+                        url: '@Url.Action("PutSupplierInBlacklist")',
+                        type: "GET",
+                        data: { SupplierId: SupplierId },
+                        dataType: 'JSON',
+                        success: function (data) {
+                        },
+                    });
+
+                    $(this).dialog("close");
+                    window.location.href = '@Url.Action("SupplierAverageDelayList", "PO")';
+                },
+                Cancel: function () {
+                    $(this).dialog("close");
+                }
+            }
+        });
+    }
+
+    function showJqueryDialog_Undo(SupplierId) {
+        //alert("SupplierId:"+SupplierId);
+
+        $("#dialogconfirmsimple").dialog({
+            resizable: false,
+            height: "auto",
+            width: 400,
+            modal: true,
+            buttons: {
+                "Yes": function () {
+                    $.ajax({
+                        cache: false,
+                        url: '@Url.Action("PutSupplierBlacklistStatusUndo")',
+                        type: "GET",
+                        data: { SupplierId: SupplierId },
+                        dataType: 'JSON',
+                        success: function (data) {
+                        },
+                    });
+
+                    $(this).dialog("close");
+                    window.location.href = '@Url.Action("SupplierAverageDelayList", "PO")';
+                },
+                Cancel: function () {
+                    $(this).dialog("close");
+                }
+            }
+        });
+    }
+
+</script>
+<div id="view"></div>

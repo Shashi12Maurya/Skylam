@@ -1,0 +1,436 @@
+﻿@model ERP.Web.Areas.StoreKeeping.Models.StoreKeepingModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "RTS GRN";
+}
+<script src="~/js/1.7.1/jquery.min.js"></script>
+@*jquery for clone*@
+<script src="~/js/jquery-2.2.4.min.js"></script>
+
+@section Scripts {
+    <script type="text/javascript">
+        $(function () {
+            $('.mainskqty,.mainside').on('keydown', function (e) { -1 !== $.inArray(e.keyCode, [46, 8, 9, 27, 13, 110, 190]) || (/65|67|86|88/.test(e.keyCode) && (e.ctrlKey === true || e.metaKey === true)) && (!0 === e.ctrlKey || !0 === e.metaKey) || 35 <= e.keyCode && 40 >= e.keyCode || (e.shiftKey || 48 > e.keyCode || 57 < e.keyCode) && (96 > e.keyCode || 105 < e.keyCode) && e.preventDefault() });
+        })
+        
+        $(function () {
+            $("#cbogrnno").change(function () {
+                //$('#GrnDetails').empty();
+                $('#SupplierName').val('');
+                $('#GRNTotalQty').val(0);
+
+                var grnid = $("#cbogrnno :selected").val();
+                var grntext = $("#cbogrnno :selected").text();
+                //alert(grnid);
+                //alert(grntext);
+                if (grntext == "-- Select --") {
+                    //alert(grntext);
+                    return;
+                }
+                $.ajax({
+                    cache: false,
+                    url: '@Url.Action("GetViewGRNMaster")',
+                    type: "GET",
+                    data: { grnid: grnid },
+                    dataType: 'JSON',
+                    success: function (data) {
+                        //alert(data.supplierID);
+                        $('#SupplierName').val(data.supplierName);
+                        $('#SupplierID').val(data.supplierID);
+                    },
+                });
+
+                var url = '@Url.Action("RTSGRN_Partial", "StoreKeeping")';
+                $('#GrnDetails').load(url, { id: grnid });
+            });
+        });
+
+
+        function CalTotal() {
+            var TotalQty = 0;
+            $('.rtsqty').each(function () {
+                TotalQty += parseFloat($(this).val());
+            });
+            $('#TotalQty').val(TotalQty.toFixed(3));
+
+            var TotalQtySUnit = 0;
+            $('.rtsqtysunit').each(function () {
+                TotalQtySUnit += parseFloat($(this).val());
+            });
+            $('#TotalQtySUnit').val(TotalQtySUnit.toFixed(3));
+
+            var TotalQtySide = 0;
+            $('.rtsqtyside').each(function () {
+                TotalQtySide += parseFloat($(this).val());
+            });
+            $('#TotalQtySide').val(TotalQtySide.toFixed(0));
+
+            var TotalAmount = 0;
+            $('.amount').each(function () {
+                TotalAmount += parseFloat($(this).val());
+            });
+            $('#TotalAmount').val(TotalAmount.toFixed(2));
+
+            var TotalCGSTAmt = 0;
+            $('.cgstamt').each(function () {
+                TotalCGSTAmt += parseFloat($(this).val());
+            });
+            $('#TotalCGSTAmt').val(TotalCGSTAmt.toFixed(2));
+
+            var TotalSGSTAmt = 0;
+            $('.sgstamt').each(function () {
+                TotalSGSTAmt += parseFloat($(this).val());
+            });
+            $('#TotalSGSTAmt').val(TotalSGSTAmt.toFixed(2));
+
+            var TotalIGSTAmt = 0;
+            $('.igstamt').each(function () {
+                TotalIGSTAmt += parseFloat($(this).val());
+            });
+            $('#TotalIGSTAmt').val(TotalIGSTAmt.toFixed(2));
+
+            var TotalTaxAmt = 0;
+            TotalTaxAmt = TotalCGSTAmt + TotalSGSTAmt + TotalIGSTAmt;
+            $('#TotalTaxAmt').val(TotalTaxAmt.toFixed(2));
+            //alert(TotalTaxAmt);
+
+            var TotalAmtAfterTax = 0;
+            TotalAmtAfterTax = TotalTaxAmt + TotalAmount;
+            //alert(TotalAmtAfterTax);
+            $('#TotalAmtAfterTax').val(TotalAmtAfterTax.toFixed(2));
+        }
+
+        $(document).on('blur', '.rtsqtysunit, .rate', function () {
+            if ($(this).val().length === 0) {
+                $(this).val('0.00');
+                return;
+            }
+
+            var current_div = $(this).parents('tr');
+            var rtsqtysunit = 0;
+            var rate = 0;
+            var amount = 0;
+            var grnqtysuppunit = 0;
+            rtsqtysunit = parseFloat(current_div.find('.rtsqtysunit').val());
+            grnqtysuppunit = parseFloat(current_div.find('.grnqtysuppunit').val());
+            if (rtsqtysunit > grnqtysuppunit) {
+                alert("Please check GRN Qty(SUnit).")
+                $(this).val('0.00');
+                $(this).focus();
+                $(this).select();
+                return;
+            }
+
+            rate = parseFloat(current_div.find('.rate').val());
+            amount = rtsqtysunit * rate;
+            current_div.find('.amount').val(amount.toFixed(2));
+
+            var cgstper = parseFloat(current_div.find('.cgstper').val());
+            //alert(cgstper);
+            var cgstamt = amount * cgstper / 100;
+            //alert(cgstamt);
+            current_div.find('.cgstamt').val(cgstamt.toFixed(2));
+            current_div.find('.sgstamt').val(cgstamt.toFixed(2));
+            //var sgstper = parseFloat($(this).parents('tr').find('.sgstper').val());
+            //var sgstamt = amount * sgstper / 100;
+            //$(this).parents('tr').find('.sgstamt').val(sgstamt.toFixed(3));
+
+            var igstper = parseFloat(current_div.find('.igstper').val());
+            var igstamt = amount * igstper / 100;
+            current_div.find('.igstamt').val(igstamt.toFixed(2));
+
+            var aftertax = cgstamt + cgstamt + amount;
+            current_div.find('.aftertax').val(aftertax.toFixed(2));
+
+            var rtsqty_funit = 0;
+            var conversion = 0;
+            conversion = parseFloat(current_div.find('.conv').val());
+            rtsqty_funit = rtsqtysunit * conversion;
+            current_div.find('.rtsqty').val(rtsqty_funit.toFixed(3));
+
+            if (rtsqty_funit > 0) {
+                var funitrate = amount / rtsqty_funit;
+                current_div.find('.funitrate').val(funitrate.toFixed(2));
+            }
+            CalTotal();
+        });
+
+        $(document).on('blur', '.rtsqty', function () {
+            if ($(this).val().length === 0) {
+                $(this).val('0.00');
+            }
+            var current_div = $(this).parents('tr');
+            var rtsqty = 0;
+            var balqty = 0;
+            rtsqty = parseFloat(current_div.find('.rtsqty').val());
+            balqty = parseFloat(current_div.find('.balqty').val());
+            if (rtsqty > balqty)
+            {
+                alert("Please check Bal Qty.")
+                $(this).val('0.00');
+                $(this).focus();
+                $(this).select();
+                return;
+            }
+            CalTotal();
+        });
+
+        $(document).on('blur', '.rtsqtyside', function () {
+            if ($(this).val().length === 0) {
+                $(this).val('0');
+            }
+            var current_div = $(this).parents('tr');
+            var rtsqtyside = 0;
+            var balqtyside = 0;
+            rtsqtyside = parseFloat(current_div.find('.rtsqtyside').val());
+            balqtyside = parseFloat(current_div.find('.balqtyside').val());
+            alert("Please check Bal Side.")
+            if (rtsqtyside > balqtyside) {
+                alert("Please check Bal Side.")
+                $(this).val('0.00');
+                $(this).focus();
+                $(this).select();
+                return;
+            }
+            CalTotal();
+        });
+    </script>
+}
+
+<script type="text/javascript">
+    $(function () {
+        $('#submit').click(function () {
+            //alert("save");
+            var isAllValid = true;
+            var grnid = $("#cbogrnno :selected").val();
+            if (grnid == "") {
+                alert("Please select GRN No.");
+                return;
+            }
+            var TotalAmtAfterTax = $('#TotalAmtAfterTax').val();
+            if (TotalAmtAfterTax == 0) {
+                alert("Please check rm qty/amount.");
+                return;
+            }
+
+            var list = [];
+            $('.rmtable').each(function (index, ele) {
+                //alert("rmtable");
+                var RTSQtySuppUnit = parseFloat($('.rtsqtysunit', this).val());
+                var RTSQty = parseFloat($('.rtsqty', this).val());
+                var AmtAfterTax = parseFloat($('.aftertax', this).val());
+
+                if (RTSQtySuppUnit > 0 && RTSQty == 0)
+                {
+                    alert("Please check return qty.");
+                    return;
+                }
+                else if (RTSQtySuppUnit == 0) {
+                    return;
+                }
+
+                var childdata = {
+                    RTSGRNChildID: 0,
+                    RTSGRNID: 0,
+                    GRNChildID: parseInt($('.grnchildid', this).val()),
+                    SNo: index+1,
+                    RItem_Id: parseInt($('.ritemid', this).val()),
+                    RTSQtySuppUnit: RTSQtySuppUnit,
+                    RTSQty: parseFloat($('.rtsqty', this).val()),
+                    RTSSide: parseInt($('.rtsqtyside', this).val()),
+                    Rate: parseFloat($('.rate', this).val()),
+                    Amount: parseFloat($('.amount', this).val()),
+
+                    HSNCode: $('.hsncode', this).val(),
+                    TaxId: parseInt($('.taxid', this).val()),
+
+                    IGSTPer: parseFloat($('.igstper', this).val()),
+                    IGSTAmt: parseFloat($('.igstamt', this).val()),
+
+                    CGSTPer: parseFloat($('.cgstper', this).val()),
+                    CGSTAmt: parseFloat($('.cgstamt', this).val()),
+
+                    SGSTPer: parseFloat($('.sgstper', this).val()),
+                    SGSTAmt: parseFloat($('.sgstamt', this).val()),
+                    AmtAfterTax: AmtAfterTax,
+                    POChildID: parseInt($('.pochildid', this).val()),
+                    PO_JobWork: parseInt($('.pojobwork', this).val()),
+                }
+                list.push(childdata);
+
+                //alert(childdata);
+                //var re = JSON.stringify(childdata);
+                //alert(re);
+                ////return;
+            })
+
+            if (isAllValid) {
+                var RTSGRNRemark = $("#Remark").val();
+                if (RTSGRNRemark == "") {
+                    RTSGRNRemark = "-";
+                }
+                var masterdata = {
+                    RTSGRNID: 0,
+                    RTSGRNDate: $('#RTSGRNDate').val(),
+                    RTSGRNSNo: 0,
+                    RTSGRNNo: $('#RTSGRNNo').val(),
+                    GRNID: parseInt($('#cbogrnno :selected').val()),
+                    RTSGRNRemark: RTSGRNRemark,
+                    TotalQtySUnit: parseFloat($('#TotalQtySUnit').val()),
+                    TotalQty: parseFloat($('#TotalQty').val()),
+                    TotalSide:parseInt( $('#TotalQtySide').val()),
+                    TotalAmount: parseFloat($('#TotalAmount').val()),
+                    TotalCGSTAmt:parseFloat( $('#TotalCGSTAmt').val()),
+                    TotalSGSTAmt: parseFloat($('#TotalSGSTAmt').val()),
+                    TotalIGSTAmt: parseFloat($('#TotalIGSTAmt').val()),
+                    TotalTaxAmt: parseFloat( $('#TotalTaxAmt').val()),
+                    TotalAmtAfterTax: parseFloat($('#TotalAmtAfterTax').val()),
+                    RTSGRNChild: list
+                }
+                //alert(masterdata);
+                var result = JSON.stringify(masterdata);
+                console.log(result);
+                //alert(result);
+                //return;
+
+                $(this).val('Please wait...');
+
+                $.ajax({
+                    type: 'POST',
+                    url: '@Url.Action("SaveRTSGRN")',
+                    data: JSON.stringify(masterdata),
+                    contentType: 'application/json',
+                    success: function (data) {
+                        if (data =="Record Save") {
+                            alert(data);
+                            window.location.href = '@Url.Action("RTSGRN", "StoreKeeping")';
+                        }
+                        else {
+                            alert('Error');
+                        }
+                        $('#submit').val('Save');
+                    },
+                    error: function (error) {
+                        console.log(error);
+                        $('#submit').val('Save');
+                    }
+                });
+            }
+        });
+    });
+
+
+</script>
+
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+    });
+</script>
+
+<div class="clear"></div>
+<div class="container containerheight">
+    <div class="row clearleft-custom flow-offset-1">
+        <div class="col-xs-12 col-sm-6 col-lg-4">
+            <div class="thumbnail thumbnail-mod-1">
+                <div class="form">
+                    <p class="contact">
+                        @Html.LabelFor(a => a.RTSGRNNo)
+                    </p>
+                    @Html.TextBoxFor(a => a.RTSGRNNo, new { @disabled = "true" })
+
+                    <p class="contact">
+                        @Html.LabelFor(a => a.RTSGRNDate)
+                    </p>
+                    @Html.TextBoxFor(a => a.RTSGRNDate, "{0:yyyy-MM-dd}", new { @type = "date" , @disabled = "true" })
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xs-12 col-sm-6 col-lg-4">
+            <div class="thumbnail thumbnail-mod-1">
+                <div class="form">
+                    <p class="contact">
+                        @Html.LabelFor(a => a.GRNID)
+                    </p>
+                    @Html.DropDownListFor(a => a.GRNID, new SelectList(Model.GRNNoList, "Value", "Text", Model.GRNID), "-- Select --", new { @required = "true", id = "cbogrnno", @class = "selectpicker show-tick" })
+
+                    <p class="contact">
+                        @Html.LabelFor(a => a.SupplierName)
+                        @Html.HiddenFor(a => a.SupplierID)
+                    </p>
+                    @Html.TextBoxFor(x => x.SupplierName, new { @disabled = "true" })
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xs-12 col-sm-6 col-lg-4">
+            <div class="thumbnail thumbnail-mod-1">
+                <div class="form">
+                    <p class="contact">
+                        @Html.LabelFor(a => a.Remark)
+                    </p>
+                    @Html.TextAreaFor(a => a.Remark, new { @rows = "3" })
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="GrnDetails" style="min-height:300px;"></div>
+
+<div class="container containerheight">
+    <div class="row clearleft-custom flow-offset-1">
+        <div class="col-xs-12 col-sm-6 col-lg-4"></div>
+
+        <div class="col-xs-12 col-sm-6 col-lg-4">
+            <div class="thumbnail thumbnail-mod-1">
+                <div class="form">
+                    <p class="contact">@Html.LabelFor(a => a.TotalCGSTAmt)</p>
+                    @Html.TextBoxFor(a => a.TotalCGSTAmt, "{0:0.00}", new { @disabled = "true", @class = "rightalign" })
+
+                    <p class="contact">@Html.LabelFor(a => a.TotalSGSTAmt)</p>
+                    @Html.TextBoxFor(a => a.TotalSGSTAmt, "{0:0.00}", new { @disabled = "true", @class = "rightalign" })
+
+                    <p class="contact">@Html.LabelFor(a => a.TotalIGSTAmt)</p>
+                    @Html.TextBoxFor(a => a.TotalIGSTAmt, "{0:0.00}", new { @disabled = "true", @class = "rightalign" })
+
+                    <p class="contact">@Html.LabelFor(a => a.TotalTaxAmt)</p>
+                    @Html.TextBoxFor(a => a.TotalTaxAmt, "{0:0.00}", new { @disabled = "true", @class = "rightalign" })
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xs-12 col-sm-6 col-lg-4">
+            <div class="thumbnail thumbnail-mod-1">
+                <div class="form">
+                    <p class="contact">@Html.LabelFor(a => a.TotalQtySUnit)</p>
+                    @Html.TextBoxFor(a => a.TotalQtySUnit, "{0:0.00}", new { @disabled = "true", @class = "rightalign" })
+
+                    <p class="contact">@Html.LabelFor(a => a.TotalQty)</p>
+                    @Html.TextBoxFor(a => a.TotalQty, "{0:0.00}", new { @disabled = "true", @class = "rightalign" })
+
+                    <p class="contact">@Html.LabelFor(a => a.TotalQtySide)</p>
+                    @Html.TextBoxFor(a => a.TotalQtySide, "{0:0}", new { @disabled = "true", @class = "rightalign" })
+
+                    <p class="contact">@Html.LabelFor(a => a.TotalAmount)</p>
+                    @Html.TextBoxFor(a => a.TotalAmount, "{0:0.00}", new { @disabled = "true", @class = "rightalign" })
+
+                    <p class="contact">@Html.LabelFor(a => a.TotalAmtAfterTax)</p>
+                    @Html.TextBoxFor(a => a.TotalAmtAfterTax, "{0:0.00}", new { @disabled = "true", @class = "rightalign" })
+
+                    <p class="contact">&nbsp;</p>
+                    <input id="submit" type="submit" value="Save" class="button" />
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

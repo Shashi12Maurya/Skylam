@@ -1,0 +1,237 @@
+﻿@using ERP.Domain.Entities;
+@using ERP.Web.Areas.ProductOpeningStock.Models;
+@using Microsoft.AspNetCore.Http;
+@model ERP.Web.Areas.ProductOpeningStock.Models.ProductOpeningStockModel;
+
+@{
+    int rowNumber = 1;
+    string ReportServiceUrl = @Context.Session.GetString("crurl");
+}
+<style>
+    .redrow {
+        background-color: #ebd2d2; /* Light red */
+    }
+
+    .greenrow {
+        background-color: #d2ebd3; /* Light green, adjust as needed */
+    }
+</style>
+<span class="td-nowrap">Batch No.:</span>
+<b class="td-nowrap">@Model.ViewProductOpStockDetails.FirstOrDefault().BatchNo</b>
+    &nbsp;
+<span class="td-nowrap">Name :</span>
+<b class="td-nowrap"> @Model.ViewProductOpStockDetails.FirstOrDefault().Name</b> &nbsp;
+
+<span class="td-nowrap">Rack No.</span>
+<b class="td-nowrap">@Model.ViewProductOpStockDetails.FirstOrDefault().RackNo</b>
+
+<table id="WTDataTable" class="table table-bordered dt-responsive" width="100%" cellspacing="0">
+    <thead>
+        <tr class="">
+            <th>S No.</th>
+@*             <th>Del.</th>
+            <th>Print</th> *@
+            <th class="td-nowrap">Grade</th>
+            <th class="td-nowrap">QR Code</th>
+            <th><input type="checkbox" class="chkall" tittle="Select For move rack"></th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model != null)
+        {
+            @foreach (var onerow in @Model.ViewProductOpStockDetails)
+            {
+                var qrprint = @ReportServiceUrl + "ProductBarcode/ProductBarcode/QRCodePrint?id=" + onerow.ProductOpStockId;
+                if(onerow.QRDispatchStatus == 1)
+                {
+                    <tr class="redrow">
+                        <td class="td-nowrap">@(@rowNumber++)</td>
+                       @*  <td> <a href='#' title="Delete QR Code"> <img src=@Url.Content("~/images/delete.png") onclick=showJqueryDialog(@onerow.ProductOpStockId);></a></td>
+                        <td class=""><a href="@qrprint" target="_blank" title="Print QR Code"><img src='@Url.Content("~/images/print.png")'></a></td> *@
+                        <td class="td-nowrap">@onerow.GradeCode</td>
+                        <td class="td-nowrap">@onerow.QRCode</td>
+                        @* <td><input type="checkbox" class="chk" tittle="Select for move rack"></td> *@
+                        <td>Dispatched</td>
+                        <td class="productopstockid hidden">@onerow.ProductOpStockId</td>
+                        <td class="hidden">@onerow.QRDispatchStatus</td>
+                    </tr>
+                }
+                else
+                {
+                    <tr class="greenrow">
+                        <td class="td-nowrap">@(@rowNumber++)</td>
+                        @* <td> <a href='#' title="Delete QR Code"> <img src=@Url.Content("~/images/delete.png") onclick=showJqueryDialog(@onerow.ProductOpStockId);></a></td>
+                        <td class=""><a href="@qrprint" target="_blank" title="Print QR Code"><img src='@Url.Content("~/images/print.png")'></a></td> *@
+                        <td class="td-nowrap">@onerow.GradeCode</td>
+                        <td class="td-nowrap">@onerow.QRCode</td>
+                        <td><input type="checkbox" class="chk" tittle="Select for move rack"></td>
+                        <td class="productopstockid hidden">@onerow.ProductOpStockId</td>
+                        <td class="hidden">@onerow.QRDispatchStatus</td>
+                    </tr>
+                }
+
+            }
+        }
+        else
+        {
+            <tr><td colspan="10">Data Not Found</td> </tr>
+        }
+    </tbody>
+</table>
+<div class="container containerheight">
+    <div class="row clearleft-custom flow-offset-1">
+        <div class="col-xs-12 col-sm-6 col-lg-4 float-left">
+            <div class="thumbnail thumbnail-mod-1">
+                <div class="form">
+                    <p class="contact">
+                        @Html.LabelFor(a => a.RackNo)
+                    </p>
+                    @Html.DropDownListFor(a => a.RackID, new SelectList(Model.RackNoList, "Value", "Text", Model.RackID), "-- Select Rack --", new { id = "cbo_rackno", @required = "true", @class = "selectpicker show-tick largeinputwidth" })
+                    <input type="submit" name="" id="submit" value="Move Rack" />
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!--jQuery Modal Div-->
+<div id="dialog-confirm" title="Delete Confirmation" style="display:none;">
+    <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;"></span>This items will be permanently deleted and cannot be recovered. Are you sure?</p>
+</div>
+
+<div id="dataConfirmModal" class="modal" role="dialog" aria-labelledby="dataConfirmLabel" aria-hidden="true">
+    <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+        <h3 id="dataConfirmLabel">Please Confirm</h3>
+    </div><div class="modal-body"></div><div class="modal-footer"><button class="btn" data-dismiss="modal" aria-hidden="true">Cancel</button><a class="btn btn-primary" id="dataConfirmOK">OK</a></div>
+</div>
+
+<!-- These methods are invoked at different stages of the AJAX call-->
+<script type="text/javascript">
+    function showJqueryDialog(id) {
+        $("#dialog-confirm").dialog({
+            resizable: false,
+            height: "auto",
+            width: 400,
+            modal: true,
+            buttons: {
+                "Yes": function () {
+
+                    $.ajax({
+                        cache: false,
+                        url: '@Url.Action("DeleteQRCode")',
+                        type: "GET",
+                        data: { id: id },
+                        dataType: 'JSON',
+                        success: function (data) {
+                            alert(data);
+                            $("#search").click();
+                        },
+                    });
+
+                    $(this).dialog("close");
+                    //window.location.href = "../../ProductOpeningStock/ProductOpeningStock/ProductOpStockList";
+                    window.location.href = '@Url.Action("ProductOpStockList", "ProductOpeningStock")';
+                },
+                Cancel: function () {
+                    $(this).dialog("close");
+                }
+            }
+        });
+    }
+
+    function showJavascriptDelete() {
+        var deleteUser = window.confirm('Are you sure you want to delete?');
+        if (deleteUser) {
+            //Logic to delete the item
+            alert('deleted');
+        }
+        else {
+            return false;
+        }
+    }
+
+    $(document).on('click', '.chkall', function () {
+        //alert("checked in ");
+        if ($(this).prop("checked") == true) {
+            $('.chk').prop("checked", true);
+        }
+        else {
+            $('.chk').prop("checked", false);
+        }
+    });
+
+    $('.table tbody tr').each(function (index, ele) {
+        var i = 0;
+        const $checkbox = $(this).find('.chk');
+        if ($checkbox.prop("checked")) {
+            i = parseInt($(this).find('.productopstockid').text());
+            allids += "ids=" + i + "&";
+            count = 1;
+        }
+    });
+
+    $(function () {
+        $('#submit').click(function (event) {
+            event.preventDefault(); // Prevent the default form submission behavior
+            var rackid = parseInt($("#cbo_rackno :selected").val());
+            if (isNaN(rackid) || rackid == undefined || rackid <= 0) {
+                alert("Please Select Rack");
+                return;
+            }
+
+            var isAllValid = true;
+            var list = [];
+            var count = 0;
+            $('.table tbody tr').each(function (index, ele) {
+                
+                const $checkbox = $(this).find('.chk');
+                if ($checkbox.prop("checked")) {
+                    count = 1;
+                    var orderItem = {
+                        ProductOpStockId: parseInt($(this).find('.productopstockid').text()),
+                        RackID: parseInt($("#cbo_rackno :selected").val())
+                    };
+                    list.push(orderItem);
+                    var re = JSON.stringify(orderItem);
+                    console.log(re);
+                }
+            });
+            if (count == 0) {
+                alert("Please select atleast one record");
+                return;
+            }
+            console.log(JSON.stringify(list)); // Log the entire list to verify
+
+            $.ajax({
+                type: 'POST',
+                url: '@Url.Action("MoveRack")',
+                data: JSON.stringify(list),
+                contentType: 'application/json',
+                success: function (data) {
+                    if (data == "Record Updated") {
+                        // alert('Successfully saved');
+                        window.location.href = '@Url.Action("ProductOpStockList", "ProductOpeningStock")';
+                    } else {
+                        alert('Record Not Updated');
+                    }
+                    $('#submit').val('Save');
+                },
+                error: function (error) {
+                    console.log(error);
+                    $('#submit').val('Save');
+                }
+            });
+        });
+    });
+</script>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+    });
+</script>
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>

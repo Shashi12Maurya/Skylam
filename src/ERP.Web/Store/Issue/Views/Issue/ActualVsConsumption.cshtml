@@ -1,0 +1,72 @@
+﻿@model ERP.Web.Areas.Issue.Models.IssueModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Actual Vs Consumption";
+}
+
+
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+
+<div id="loading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+    <p style="position: absolute; top: 30%; left: 45%; color: White;">
+        Loading, please wait...<img src="../../images/ajax-loading.gif" />
+    </p>
+</div>
+@section Scripts {
+    <script type="text/javascript">
+
+        $(function () {
+            $("#cbo_planno").change(function () {
+                var planid = $("#cbo_planno :selected").val();
+                //alert(planid);
+
+                $('#ddlproduct').html('');
+                 $("#loading").show();
+                var url = '@Url.Action("GetWorkPlanDetails", "Issue")';
+                $('#ddlproduct').load(url, { planid: planid } ,function () {
+                    $('#ddlrm').html('');
+                    var url = '@Url.Action("_ActualVsConsumption", "Issue")';
+                    $('#ddlrm').load(url, { planid: planid },function () {
+                        $("#loading").hide();
+                    });
+                });
+
+
+            });
+        });
+
+    </script>
+}
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $('.selectpicker').selectpicker({
+                liveSearch: true,
+                showSubtext: true
+            });
+        });
+    </script>
+
+    <div class="clear"></div>
+    <div class="">
+        <div class="">
+            <div class="col-xs-12 col-sm-6 col-lg-4">
+                <div class="thumbnail thumbnail-mod-1">
+                    <div class="form">
+                        @*<p class="contact">
+                    @Html.LabelFor(a => a.PlanId)
+                    </p>*@
+                        @Html.DropDownListFor(a => a.PlanId, new SelectList(Model.PlanNoList, "Value", "Text", Model.PlanId), "-- Select WP--", new { id = "cbo_planno", @required = "true",@class = "selectpicker show-tick"  })
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div id="ddlproduct" style="padding-bottom: 20px; min-height:100px; height:150px; overflow:auto"></div>
+
+    <div id="ddlrm" class="container" style="clear:both;padding-bottom: 20px;"></div>
+

@@ -1,0 +1,121 @@
+﻿@model List<ERP.Web.Areas.PO.Models.POModel>
+
+<script type="text/javascript">
+    $(document).on('keydown', '.grnqtysunit, #RSConversion,.grnqtyside , .grnqty , .rate, .mainfactoryqty, .factoryqty, #SH, #Freight, #Other', function (e) { -1 !== $.inArray(e.keyCode, [46, 8, 9, 27, 13, 110, 190]) || (/65|67|86|88/.test(e.keyCode) && (e.ctrlKey === true || e.metaKey === true)) && (!0 === e.ctrlKey || !0 === e.metaKey) || 35 <= e.keyCode && 40 >= e.keyCode || (e.shiftKey || 48 > e.keyCode || 57 < e.keyCode) && (96 > e.keyCode || 105 < e.keyCode) && e.preventDefault() });
+
+</script>
+@{
+    int RowNo = 1;
+}
+<div class="details">
+    @if (Model != null)
+    {
+
+        <div class="form">
+            <table class="table table-responsive rmtable" id="orderdetailsItems">
+                <thead style="background:#4D311B;color: #fff; height:20px;">
+                    <tr >
+                           <td class="unitwidth tableheading">SNo.</td>
+                        <td class="ratewidth tableheading">PONO</td>
+                        <td class="selectwidth tableheading">RM</td>
+                      @*  <td class="ratewidth tableheading">Size</td>
+                        <td class="ratewidth tableheading">Color</td>*@
+                        <td class="ratewidth tableheading">PO Qty</td>
+                        <td class="ratewidth tableheading">Imported Qty</td>
+                         <td class="ratewidth tableheading">Balance</td>
+                        <td class="ratewidth tableheading">Import Qty</td>
+                        <td class="ratewidth tableheading">&nbsp;</td>
+                        <td class="ratewidth rateheadingforpo tableheading">PO Rate</td>
+                        <td class="ratewidth rateheading tableheading">Import Rate</td>
+                        <td class="ratewidth amountheading tableheading">Amount</td>
+                        <td class="ratewidth tableheading">Amount (Rs)</td>
+                        <td class="ratewidth tableheading">Freight</td>
+                        <td class="ratewidth tableheading">Insurance</td>
+                        <td class="ratewidth tableheading">Custom Duty%</td>
+                        <td class="ratewidth tableheading">Custom Duty</td>
+                        <td class="ratewidth tableheading">Cess%</td>
+                        <td class="ratewidth tableheading">Cess Amt</td>
+                        <td class="ratewidth tableheading">IGST Asse Value</td>
+                        <td class="ratewidth tableheading">IGST Rate</td>
+                        <td class="ratewidth tableheading">IGST Amt</td>
+                        <td class="ratewidth tableheading">Clearing&Delivery Chrgs</td>
+                        <td class="ratewidth tableheading">Landing Cost</td>
+                        <td class="ratewidth tableheading">Landing Cost Per UOM</td>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var onerow in Model.Where(x=>x.Balance > 0))
+                    {
+                        <tr class="mycontainer" id="mainrow">
+                            <td class="sno unitwidth">@(RowNo++)</td>
+                            <td class="ratewidth td-nowrap">@onerow.PONO</td>
+                            <td class="selectwidth">@onerow.RMName</td>
+                            <td class="size ratewidth hidden">@onerow.Size</td>
+                            <td class="colour ratewidth hidden">@onerow.Colour</td>
+
+                            <td class="poqty ratewidth rightalign">@onerow.POQty.ToString("0.00")</td>
+                             <td class="ratewidth rightalign">@onerow.ReceivedImportQty.ToString("0.00")</td>
+                            <td class="ratewidth rightalign">@onerow.Balance.ToString("0.00")</td>
+                            <td class="ratewidth">
+                                @Html.TextBoxFor(a => onerow.Qty, "{0:0.00}", new { @class = "mainqty ratewidth rightalign ", maxlength = "10", @autocomplete = "off" })
+                            </td>
+                            <td class="ratewidth unit">@onerow.Unit</td>
+                            <td class="ratewidth rightalign">@onerow.PORate.ToString("0.00")</td>
+                            <td class="ratewidth">
+                                @Html.TextBoxFor(a => onerow.Rate,  "{0:0.00}", new { @class = "mainrate ratewidth rightalign", maxlength = "10", @autocomplete = "off" })
+                            </td>
+                            <td class="mainamount ratewidth rightalign">@onerow.AmountIn.ToString("0.00")</td>
+                            <td class="mainamountrs ratewidth rightalign">@onerow.AmountInRs.ToString("0.00")</td>
+                            <td class="mainfreight ratewidth rightalign">@onerow.Freight.ToString("0.00")</td>
+                            <td class="maininsurance ratewidth rightalign">@onerow.Insurance.ToString("0.00")</td>
+                            <td class="ratewidth">
+                                @Html.TextBoxFor(a => onerow.CustomDutyPer, "{0:0.00}", new { @class = "maincustomdutyper ratewidth rightalign"})
+                            </td>
+                            <td class="maincustomduty ratewidth rightalign">@onerow.CustomDuty.ToString("0.00")</td>
+                            <td class="ratewidth">
+                                @Html.TextBoxFor(a => onerow.CessPer, "{0:0.00}", new { @class = "maincessper ratewidth rightalign"})
+                            </td>
+                            <td class="maincessamt ratewidth rightalign">@onerow.CessAmt.ToString("0.000")</td>
+                            <td class="mainigstassesiable ratewidth rightalign">@onerow.IGSTAssesible.ToString("0.000")</td>
+                            <td class="ratewidth">
+                                @Html.TextBoxFor(a => onerow.IGSTRate, "{0:0.00}", new { @class = "mainigstrate ratewidth rightalign even"})
+                            </td>
+                            <td class="mainigstamt ratewidth rightalign">@onerow.IGSTAmt.ToString("0.000")</td>
+                              <td class="maincleardelchrgs ratewidth rightalign">@onerow.ClearingDeliveryChrgs.ToString("0.000")</td>
+                            <td class="mainlandingcost ratewidth rightalign">@onerow.LandingCost.ToString("0.000")</td>
+                            <td class="mainlandingcostuom ratewidth rightalign">@onerow.LandingCostUOM.ToString("0.000")</td>
+                            <td class="ratewidth">
+                                @Html.HiddenFor(a => onerow.RItem_ID, new { @id = "RItemid", @class = "ritemid" })
+                                @Html.HiddenFor(a => onerow.POChildID, new { @id = "PochildId", @class = "pochildid" })
+                            </td>
+                        </tr>
+                    }
+                     <tr>
+                    <th>Total</th>
+                    <td colspan="5"></td>
+                        <td><input type="text" value="0.000" class="rightalign ratewidth greenrow grandtotalimportqty"  disabled/></td>
+                        <td colspan="3"></td>
+                        <td><input type="text" value="0.000" class="rightalign ratewidth greenrow grandtotalamount" disabled /></td>
+                        <td><input type="text" value="0.00" class="rightalign ratewidth greenrow grandtotalrsamount"  disabled /></td>
+                        <td><input type="text" value="0.00" class="rightalign ratewidth greenrow grandtotalfright" disabled /></td>
+                        <td><input type="text" value="0.00" class="rightalign ratewidth greenrow grandtotalinsurance"  disabled/></td>
+                         <td colspan="1"></td>
+                        <td><input type="text" value="0.00" class="rightalign ratewidth greenrow grandtotalcustomduty" disabled /></td>
+                        <td colspan="1"></td>
+                        <td><input type="text" class="rightalign ratewidth greenrow grandtotalcessamt" value="0.00"  disabled/></td>
+                        <td><input type="text" class="rightalign ratewidth greenrow grandtotaligstassevalue" value="0.00" disabled /></td>
+                        <td colspan="1"></td>
+                        <td><input type="text" class="rightalign ratewidth greenrow grandtotaligstamt" value="0.00" disabled/></td>
+                        <td><input type="text" class="rightalign ratewidth greenrow grandtotalclearingdeliverychrgs" value="0.00" disabled /></td>
+                        <td><input type="text" class="rightalign ratewidth greenrow grandtotallandingcost" value="0.00"   disabled/></td>
+                        <td><input type="text" class="rightalign ratewidth greenrow grandtotallandingcostperuom" value="0.00"   disabled/></td>
+
+                </tr>
+
+                </tbody>
+            </table>
+
+        </div>
+
+    }
+</div>

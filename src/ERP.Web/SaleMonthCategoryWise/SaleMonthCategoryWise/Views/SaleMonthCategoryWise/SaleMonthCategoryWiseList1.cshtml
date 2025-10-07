@@ -1,0 +1,312 @@
+﻿@model ERP.Web.SaleMonthCategoryWiseModel
+@using Microsoft.AspNetCore.Http;
+
+@{
+	Layout = "~/Views/Shared/_Layout.cshtml";
+	ViewData["Title"] = "Sale Month Category Wise List";
+	string ReportServiceUrl = @Context.Session.GetString("crurl");
+}
+<div id="loading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+	<p style="position: absolute; top: 30%; left: 45%; color: White;">
+		Loading, please wait...<img src="../../images/ajax-loading.gif" />
+	</p>
+</div>
+
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+
+@section Scripts {
+	<script type="text/javascript">
+
+
+		$(function () {
+			$("#cbo_categroyid").change(function () {
+				var value = $("#cbo_categroyid :selected").val();
+				//alert(value);
+				$.ajax({
+					cache: false,
+					url: '@Url.Action("GetSubCategoryList")',
+					type: "GET",
+					data: { catid: value },
+					dataType: 'JSON',
+					success: function (data) {
+						var data = JSON.parse(data);
+						var items = [];
+						items.push("<option value=''>" + "-- Select --" + "</option>");
+						for (var i = 0; i < data.length; i++) {
+							items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+						}
+						$("#cbo_subcategroyid").html(items.join(' '));
+
+						$("#cbo_subcategroyid").selectpicker('refresh');
+					},
+				});
+			});
+		});
+		$(function () {
+			$('#search').click(function () {
+
+				LoadData();
+			});
+		});
+
+		function LoadData() {
+			$("#WTDataTable").DataTable({
+				aLengthMenu: [
+					[25, 50, 100, 500, 1000, 2500, 5000, 10000],
+					[25, 50, 100, 500, 1000, 2500, 5000, 10000]
+				],
+
+				destroy: true,
+				processing: true, // for show progress bar
+				serverSide: true, // for process server side
+				//"processing": true, // for show progress bar
+				//"serverSide": true, // for process server side
+				"filter": true, // this is for disable filter (search box)
+				"orderMulti": false, // for disable multiple column at once
+				"searching": false,
+				"ajax": {
+					"url": "@Url.Action("LoadData")",
+					"type": "POST",
+					"datatype": "json",
+					"data": function (d) {
+						return $.extend({}, d, {
+							"FItemCategory_ID": parseInt($("#cbo_categroyid :selected").val()),
+							"FItemSubCategory_ID": parseInt($("#cbo_subcategroyid :selected").val()),
+							"MonthId": $("#cbo_month :selected").val(),
+							"Year": $("#cbo_year :selected").text(),
+						});
+					}
+				},
+				"columns": [
+
+					{ "data": "monthname", "name": "Monthname", "autoWidth": true },
+					{ "data": "year", "name": "Year", "autoWidth": true },
+					{ "data": "productCategoryName", "name": "ProductCategoryName", "autoWidth": true },
+					{ "data": "productSubCategoryName", "name": "ProductSubCategoryName", "autoWidth": true },
+					{ "data": "quantity", "name": "Quantity", "autoWidth": true, "className": "rightalign" },
+				],
+				"footerCallback": function (row, data, start, end, display) {
+					var api = this.api();
+					var quantity = 0;
+					data.forEach(element => {
+						quantity += parseInt(element.quantity);
+					});
+					// Update the footer column with the calculated value
+					$(api.column(4).footer()).html(quantity);
+				},
+				"drawCallback": function (settings) {
+					if ($('#WTDataTable tbody tr').length === 1) {
+						$('#WTDataTable tfoot tr').hide();
+						$('#WTDataTable tfoot th').hide();
+					} else {
+						$('#WTDataTable tfoot tr').show();
+						$('#WTDataTable tfoot th').show();
+					}
+				}
+			});
+		};
+
+		// $(function () {
+		// 	$('#search').click(function () {
+		// 		$("#WTDataTable").DataTable().draw();
+
+		// 	});
+		// });
+
+		// $(document).ready(function () {
+		// 	$("#WTDataTable").DataTable({
+		// 		aLengthMenu: [
+		// 			[10, 25, 50, 100, 500, 1000, 2500, 5000, 10000],
+		// 			[10, 25, 50, 100, 500, 1000, 2500, 5000, 10000]
+		// 		],
+		// 		"processing": true,
+		// 		"serverSide": true,
+		// 		"filter": true,
+		// 		"orderMulti": false,
+		// 		"searching": false,
+		// 		"ajax": {
+		// 			"url": "@Url.Action("LoadData")",
+		// 			"type": "POST",
+		// 			"datatype": "json",
+		// 			"data": function (d) {
+		// 				return $.extend({}, d, {
+
+		// 					"FItemCategory_ID": parseInt($("#cbo_categroyid :selected").val()),
+		// 					"FItemSubCategory_ID": parseInt($("#cbo_subcategroyid :selected").val()),
+		// 					"MonthId": $("#cbo_month :selected").val(),
+		// 					"Year": $("#cbo_year :selected").text(),
+
+		// 				});
+		// 			}
+		// 		},
+		// 		"columns": [
+		// 			{ "data": "monthname", "name": "Monthname", "autoWidth": true },
+		// 			{ "data": "year", "name": "Year", "autoWidth": true },
+		// 			{ "data": "productCategoryName", "name": "ProductCategoryName", "autoWidth": true },
+		// 			{ "data": "productSubCategoryName", "name": "ProductSubCategoryName", "autoWidth": true },
+		// 			{ "data": "quantity", "name": "Quantity", "autoWidth": true, "className": "rightalign" },
+
+		// 		],
+		// 		"footerCallback": function (row, data, start, end, display) {
+		// 			var api = this.api();
+		// 			var quantity = 0;
+		// 			data.forEach(element => {
+		// 				quantity += parseInt(element.quantity);
+		// 			});
+		// 			// Update the footer column with the calculated value
+		// 			$(api.column(4).footer()).html(quantity);
+		// 		},
+		// 		"drawCallback": function (settings) {
+		// 			if ($('#WTDataTable tbody tr').length === 1) {
+		// 				$('#WTDataTable tfoot tr').hide();
+		// 				$('#WTDataTable tfoot th').hide();
+		// 			} else {
+		// 				$('#WTDataTable tfoot tr').show();
+		// 				$('#WTDataTable tfoot th').show();
+		// 			}
+		// 		}
+		// 	});
+		// });
+	</script>
+}
+<script type="text/javascript">
+	$(document).ready(function () {
+		$('.selectpicker').selectpicker({
+			liveSearch: true,
+			showSubtext: true
+		});
+		if ($('#WTDataTable tbody tr').length === 1) {
+			$('#WTDataTable tfoot tr').hide();
+			$('#WTDataTable tfoot th').hide();
+		} else {
+			$('#WTDataTable tfoot tr').show();
+			$('#WTDataTable tfoot th').show();
+		}
+	});
+</script>
+
+<div class="clear"></div>
+<div class="row clearleft-custom flow-offset-1">
+	<div class="col-xs-12 col-sm-6 col-lg-4">
+		<div class="thumbnail thumbnail-mod-1 bordernone">
+			<div class="form">
+				<p class="contact">@Html.LabelFor(a => a.FItemCategory_ID)</p>
+				@Html.DropDownListFor(a => a.FItemCategory_ID, new SelectList(Model.FitemCategoryList, "Value", "Text", Model.FItemCategory_ID), "-- Select --", new { id = "cbo_categroyid", @class = "selectpicker show-tick " })
+
+				<p class="contact">@Html.LabelFor(a => a.FItemSubCategory_ID)</p>
+				@Html.DropDownListFor(a => a.FItemSubCategory_ID, new SelectList(Model.FitemSubCategoryList, "Value", "Text", Model.FItemSubCategory_ID), "-- Select --", new { id = "cbo_subcategroyid", @class = "selectpicker show-tick " })
+
+			</div>
+		</div>
+	</div>
+	<div class="col-xs-12 col-sm-6 col-lg-4">
+		<div class="thumbnail thumbnail-mod-1 bordernone">
+			<div class="form">
+				<p class="contact">@Html.LabelFor(a => a.Year)</p>
+				@Html.DropDownListFor(a => a.Year, new SelectList(Model.YearList, "Value", "Text", Model.Year), "-- Select --", new { @required = "true", id = "cbo_year", @class = "selectpicker show-tick" })
+				<p class="contact">@Html.LabelFor(a => a.MonthId)</p>
+				@Html.DropDownListFor(a => a.MonthId, new SelectList(Model.MonthList, "Value", "Text", Model.MonthId), "-- Select --", new { @required = "true", id = "cbo_month", @class = "selectpicker show-tick" })
+			</div>
+		</div>
+	</div>
+	<div class="col-xs-12 col-sm-6 col-lg-4">
+		<div class="thumbnail thumbnail-mod-1 bordernone">
+			<div class="form">
+
+				<p class="contact">&nbsp;</p>
+				<input type="submit" value="Search" class="" id="search" style="width:28%;" />
+				<input type="submit" value="Excel" class="" id="excel" style="width:29%;" />
+
+			</div>
+		</div>
+	</div>
+</div>
+
+
+<table id="WTDataTable" class="table table-striped table-bordered dt-responsive nowrap" width="100%" cellspacing="0">
+	<thead>
+		<tr>
+			<th>Month</th>
+			<th>Year</th>
+			<th>Category</th>
+			<th>Sub Category</th>
+			<th class="">Quantity</th>
+
+		</tr>
+	</thead>
+	<tbody></tbody>
+	<tfoot>
+		<tr>
+			<th>Total</th>
+			<th></th>
+			<th></th>
+			<th></th>
+			<th></th>
+		</tr>
+	</tfoot>
+</table>
+<div id="Details"></div>
+<script src="~/js/table2excel.js" type="text/javascript"></script>
+<script type="text/javascript">
+	$(function () {
+		$("#excel").click(function () {
+			//alert("excel");
+			$(".table").table2excel({
+				filename: "ERPExcel"
+			});
+		});
+	});
+</script>
+
+<link href="~/datatables/css/dataTables.bootstrap4.min.css" rel="stylesheet" />
+<script src="~/datatables/js/jquery.dataTables.min.js"></script>
+<script src="~/datatables/js/dataTables.bootstrap4.min.js"></script>
+
+<div id="dialog-confirm" title="Delete Confirmation" style="display:none;">
+	<p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;"></span>This items will be permanently deleted and cannot be recovered. Are you sure?</p>
+</div>
+
+
+<div id="dataConfirmModal" class="modal" role="dialog" aria-labelledby="dataConfirmLabel" aria-hidden="true">
+	<div class="modal-header">
+		<button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+		<h3 id="dataConfirmLabel">Please Confirm</h3>
+	</div><div class="modal-body"></div><div class="modal-footer"><button class="btn" data-dismiss="modal" aria-hidden="true">Cancel</button><a class="btn btn-primary" id="dataConfirmOK">OK</a></div>
+</div>
+
+<!-- These methods are invoked at different stages of the AJAX call-->
+@* <script type="text/javascript">
+	function showJqueryDialog(id) {
+		$("#dialog-confirm").dialog({
+			resizable: false,
+			height: "auto",
+			width: 400,
+			modal: true,
+			buttons: {
+				"Yes": function () {
+
+					$.ajax({
+						cache: false,
+						url: '@Url.Action("DeleteProductIssueToSample")',
+						type: "GET",
+						data: { id: id },
+						dataType: 'JSON',
+						success: function (data) {
+						},
+					});
+
+					$(this).dialog("close");
+					//ShowSuccess("Delete Sucessfully.");
+					window.location.href = "../../ProductIssueToSample/ProductIssueToSample/ProductIssueToSampleList";
+				},
+				Cancel: function () {
+					$(this).dialog("close");
+				}
+			}
+		});
+	}
+
+</script> *@

@@ -1,0 +1,157 @@
+﻿@model ERP.Web.Areas.Issue.Models.IssueModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Return Receive";
+}
+<script src="~/js/1.7.1/jquery.min.js"></script>
+<script src="~/js/1.9.1/jquery-ui.min.js"></script>
+@section Scripts {
+    <script type="text/javascript">
+        $(function () {
+            $('#ReqQty').on('keydown', function (e) { -1 !== $.inArray(e.keyCode, [46, 8, 9, 27, 13, 110, 190]) || (/65|67|86|88/.test(e.keyCode) && (e.ctrlKey === true || e.metaKey === true)) && (!0 === e.ctrlKey || !0 === e.metaKey) || 35 <= e.keyCode && 40 >= e.keyCode || (e.shiftKey || 48 > e.keyCode || 57 < e.keyCode) && (96 > e.keyCode || 105 < e.keyCode) && e.preventDefault() });
+        })
+    </script>
+}
+
+<script type="text/javascript">
+   
+    $(function () {
+        $(document).on('click', '#add', function () {
+            //alert("in");
+            var cat = $('#cbo_rmcat :selected').text();
+            var subcat = $('#cbo_rmsubcat :selected').text();
+            var rm = $('#cbo_rm :selected').text();
+            var ritemid = $('#cbo_rm :selected').val();
+            var reqqty = parseFloat($('#ReqQty').val());
+            var reqside = 0;
+            var costunitsname = $('#CostUnitSName').val();
+            var rmremark = $('#RMRemark').val();
+
+            if (ritemid == 0) {
+                alert("Please select RM");
+                return;
+            }
+
+            var tableritemid = 0;
+            var tablesupplierid = 0;
+            var tablerackid = 0;
+            var ritem_status = 0;
+
+            $('#orderdetailsItems tr').each(function () {
+                tableritemid = parseInt($('.ritemid', this).text());
+                if (ritemid == tableritemid ) {
+                    ritem_status = 1;
+                }
+            });
+            if (ritem_status == 1) {
+                alert("RM already add in request list.");
+                return;
+            }
+            $('#orderdetailsItems').append('<tr class="mycontainer"><td class="">' + cat + '</td><td class="">' + subcat + '</td><td class="">' + rm + '</td><td class="rmremark">' + rmremark + '</td><td class="reqqty">' + reqqty.toFixed(3) + '</td><td class="hidden reqside">' + reqside.toFixed(3) + '</td><td class="unit">' + costunitsname + '</td><td class="ritemid hidden">' + ritemid + '</td><td><button type="button" class="btn remove btn-danger"><span class="glyphicon glyphicon-trash"></span> </button></td></tr>')
+        });
+    });
+
+    $(function () {
+        //remove button click event
+        $('#orderdetailsItems').on('click', '.remove', function () {
+            //$(this).parents('tr').remove();
+            //CalTotal();
+            var old = $(this);
+            $("#dialog-confirm").dialog({
+                resizable: false,
+                height: "auto",
+                width: 400,
+                modal: true,
+                buttons: {
+                    "Yes": function () {
+                        $(this).dialog("close");
+                        old.parents('tr').remove();
+                        //CalTotal();
+                    },
+                    Cancel: function () {
+                        $(this).dialog("close");
+                    }
+                }
+            });
+        });
+    });
+
+    $(function () {
+        $('#submit').click(function () {
+            //alert("save");
+            var isAllValid = true;
+
+            var norow = $('#orderdetailsItems .mycontainer').html();
+            //alert(norow);
+            if (norow === undefined) {
+                alert("Please Add Record");
+                return;
+            }
+
+            var list = [];
+            $('#orderdetailsItems tr').each(function (index, ele) {
+                var childata = {
+                    RitemId: parseInt($('.ritemid', this).text()),
+                    ReqQty: parseFloat($('.reqqty', this).text()),
+                    ReqSide: parseFloat($('.reqside', this).text()),
+                    Unit: $('.unit', this).text(),
+                    RMRemark: $('.rmremark', this).text(),
+                }
+                list.push(childata);
+                //alert(childata);
+                //var re = JSON.stringify(childata);
+                //alert(re);
+            })
+
+            if (isAllValid) {
+                var masterdata = {
+                    ReqRMDate: $('#ReqRMDate').val(),
+                    ReqFor: $('#ReqFor :selected').val(),
+                    ReqRMRemark: $('#ReqRMRemark').val(),
+                    IssueChildModel: list
+                }
+                $(this).val('Please wait...');
+
+                $.ajax({
+                    type: 'POST',
+                    url: '@Url.Action("PostRequestRM")',
+                    data: JSON.stringify(masterdata),
+                    contentType: 'application/json',
+                    success: function (data) {
+                        if (data == "Record Save") {
+                            alert('Successfully saved');
+                            window.location.href = '@Url.Action("RequestRM", "Issue")';
+                        }
+                        else {
+                            alert(data);
+                        }
+                        $('#submit').val('Request RM');
+                    },
+                    error: function (error) {
+                        alert(data);
+                        console.log(error);
+                        $('#submit').val('Error');
+                    }
+                });
+            }
+        });
+    });
+
+</script>
+
+@Html.DropDownListFor(a => a.ReqRMID, new SelectList(Model.ReqRMNoList, "Value", "Text", Model.ReqRMID), "-- Select --")
+<div>
+    <div id="orderItems" style="min-height:400px;">
+        <table class="table table-responsive" id="orderdetailsItems" style="border:groove">
+            <tbody></tbody>
+        </table>
+    </div>
+</div>
+
+<div class="container">
+    <input id="submit" type="button" value="Request RM" class="button" />
+</div>
+
+<div id="dialog-confirm" title="Remove Confirmation" style="display:none;">
+    <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;"></span>This Row will be Remove. Are you sure?</p>
+</div>

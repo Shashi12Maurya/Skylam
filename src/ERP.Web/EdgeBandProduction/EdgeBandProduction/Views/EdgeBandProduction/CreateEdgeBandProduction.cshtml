@@ -1,0 +1,139 @@
+﻿@model ERP.Web.Areas.EdgeBandProduction.Models.EdgeBandProductionModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "EdgeBand Production";
+}
+
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+
+<div id="message-area"></div>
+@section Scripts {
+    <script type="text/javascript">
+        $(document).on('keydown', '#noofbox,#stock', function (e) { -1 !== $.inArray(e.keyCode, [46, 8, 9, 27, 13, 110, 190]) || (/65|67|86|88/.test(e.keyCode) && (e.ctrlKey === true || e.metaKey === true)) && (!0 === e.ctrlKey || !0 === e.metaKey) || 35 <= e.keyCode && 40 >= e.keyCode || (e.shiftKey || 48 > e.keyCode || 57 < e.keyCode) && (96 > e.keyCode || 105 < e.keyCode) && e.preventDefault() });
+        prevententertosubmit();
+    </script>
+}
+
+<script type="text/javascript">
+
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+        $("#noofbox").val("");
+    });
+    // $("#cbo_edgeband").on('change', function () {
+                $(function () {
+                $("#cbo_edgeband").change(function () {
+        var edgebandid = $("#cbo_edgeband :selected").val();
+            $.ajax({
+                cache: false,
+                url: '@Url.Action("GetStock")',
+                type: "GET",
+                data: { edgebandid: edgebandid },
+                dataType: 'JSON',
+                success: function (data) {
+                        $('#stock').val(data);
+                }
+            });
+    });
+    });
+    $(function () {
+        $('#Submit').click(function () {
+            var noofbox = parseInt($('#noofbox').val());
+            if (noofbox <= 0) {
+                alert("Please check NO Of Box");
+                $('#noofbox').focus().select();
+                return;
+            }
+
+            var edgebandid = $("#cbo_edgeband :selected").val();
+            if (edgebandid <= 0) {
+                alert("Please select EdgeBand");
+                return;
+            }
+
+            var newedgebandid = $("#cbo_newedgeband :selected").val();
+            if (newedgebandid <= 0) {
+                alert("Please select new edgeBand");
+                return;
+            }
+
+            if (edgebandid == newedgebandid) {
+                alert("25X4/BOX Edgeband and 100 MTR must be different.");
+                return false;
+            }
+
+            var data = {
+                EdgeBandProductId: parseInt($("#cbo_edgeband :selected").val()),
+                NewEdgeBandProductId: parseInt($("#cbo_newedgeband :selected").val()),
+                NoOfBox: parseInt($("#noofbox").val()),
+            }
+           
+            console.log(data);
+            $(this).val('Please wait...');
+            $.ajax({
+                type: 'POST',
+                url: '@Url.Action("Save")',
+                data: JSON.stringify(data),
+                dataType: "json",
+                contentType: 'application/json; charset=utf-8',
+                success: function (data) {
+                    console.log(data);
+                    if (data.status == 200) {
+                        alert('Successfully saved');
+                        window.location.href = '@Url.Action("CreateEdgeBandProduction", "EdgeBandProduction")';
+                    }  else {
+                        alert('Data Not Saved');
+                    }
+                    $('#submit').val('Save');
+                },
+                error: function (error) {
+                    console.log(error);
+                    $('#submit').val('Save');
+                }
+            });
+
+        });
+    });
+
+</script>
+
+@Html.ValidationSummary(true)
+
+<div class="clear"></div>
+<div class="container containerheight">
+    <div class="row clearleft-custom flow-offset-1">
+        <div class="col-xs-12 col-sm-6 col-lg-4">
+            <div class="thumbnail thumbnail-mod-1" style="max-width: 477px;">
+                <div class="form">
+                    <p class="contact">
+                       <label>25X4/BOX Edgeband</label>
+                    </p>
+                    @Html.DropDownListFor(a => a.EdgeBandProductId, new SelectList(Model.EdgeBandList, "Value", "Text", Model.EdgeBandProductId), "-- Select --", new { id = "cbo_edgeband", @required = "true", @class = "selectpicker show-tick " })
+                    
+                    <p class="contact">
+                        @Html.LabelFor(a => a.NoOfBox)
+                    </p>
+                    @Html.TextBoxFor(a => a.NoOfBox, new { id = "noofbox", autocomplete = "off" })
+
+                    <p class="contact">
+                        <label>100 MTR</label>
+                    </p>
+                    @Html.DropDownListFor(a => a.NewEdgeBandProductId, new SelectList(Model.NewEdgeBandList, "Value", "Text", Model.NewEdgeBandProductId), "-- Select --", new { id = "cbo_newedgeband", @required = "true", @class = "selectpicker show-tick " })
+                    <p class="contact">
+                        @Html.LabelFor(a => a.Stock)
+                    </p>
+                    @Html.TextBoxFor(a => a.Stock, new { id = "stock", autocomplete = "off", @disabled = "true" })
+                    <p class="contact">
+                        <label>&nbsp;</label>
+                    </p>
+                    <input id="Submit" type="submit" value="Save" />
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

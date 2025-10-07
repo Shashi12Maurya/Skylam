@@ -1,0 +1,228 @@
+﻿@model ERP.Web.Areas.ProductOpeningStock.Models.ProductOpeningStockModel;
+@using Microsoft.AspNetCore.Http;
+@{
+    Layout = "~/Views/Shared/_MobLayout.cshtml";
+    ViewData["Title"] = "Generate QR ";
+    string ReportServiceUrl = @Context.Session.GetString("crurl");
+}
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+
+<div id="loading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+    <p style="position: absolute; top: 30%; left: 45%; color: White;">
+        Loading, please wait...<img src="../../images/ajax-loading.gif" />
+    </p>
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });//1003
+        if (@Context.Session.GetInt32("userid") == 1003) {
+            $("#cbo_sourceofqr").val(0).trigger("change");
+            $("#SheetsReturnDiv").hide();
+        }
+        else{
+            $('#cbo_sourceofqr').attr("disabled", true);
+            $("#SheetsReturnDiv").show();
+        }
+        //$("#SheetsReturnDiv").hide();
+        // $('#cbo_pono').attr("disabled", true);
+    });
+    $(function () {
+        $("#cbo_buyer").change(function () {
+            var buyerid = $("#cbo_buyer :selected").val();
+            //alert("buyerid " + buyerid);
+            $.ajax({
+                cache: false,
+                url: '@Url.Action("GetRefNoList")',
+                type: "GET",
+                data: { BuyerId: buyerid },
+                dataType: 'JSON',
+                success: function (data) {
+                    var data = JSON.parse(data);
+                    var items = [];
+                    items.push("<option value=''>" + "-- Select --" + "</option>");
+                    for (var i = 0; i < data.length; i++) {
+                        items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                    }
+                    $("#cbo_refno").html(items.join(' '));
+                    $("#cbo_refno").selectpicker('refresh');
+                },
+            });
+        });
+    });
+    $(function () {
+        $("#cbo_sourceofqr").change(function () {
+            var sourceofqr = $("#cbo_sourceofqr :selected").val();
+            if (sourceofqr == 2) {
+                $("#SheetsReturnDiv").show();
+            }
+            else{
+                $("#SheetsReturnDiv").hide();
+            }
+        });
+    });
+    $(function () {
+        $('#submit').click(function () {
+            var isAllValid = true;
+
+            var rackid = $("#cbo_rackno :selected").val();
+            if (isNaN(rackid) || rackid === "" || rackid === undefined) {
+                alert("Please select rack.");
+                return;
+            }
+
+            var productid = $("#cbo_product :selected").val();
+            if (isNaN(productid) || productid === "" || productid === undefined) {
+                alert("Please select product.");
+                return;
+            }
+            var grade = $("#cbo_grade :selected").val();
+            if (grade === "" || grade === undefined) {
+                alert("Please select grade.");
+                return;
+            }
+
+            var sourceofqr = $("#cbo_sourceofqr :selected").val();
+            if (isNaN(sourceofqr) || sourceofqr === "" || sourceofqr === undefined) {
+                alert("Please select Source Of QR.");
+                return;
+            }
+            
+            var buyerid = 0;
+            var sheetsreturnid =0;
+            if (sourceofqr == 2) {
+                var buyerid = $("#cbo_buyer :selected").val();
+                if (isNaN(buyerid) || buyerid <= 0) {
+                    alert("Please select a buyer.");
+                    return;
+                }
+
+                sheetsreturnid = $("#cbo_refno :selected").val();
+                if (isNaN(sheetsreturnid) || sheetsreturnid <= 0) {
+                    alert("Please select a Ref No.");
+                    return;
+                }
+            }
+
+            var qty = $("#Quantity").val();
+            if (isNaN(qty) || qty === "" || qty === undefined) {
+                alert("Please enter qyantity.");
+                return;
+            }
+
+            $("#loading").show();
+
+            var masterdata = {
+                RackID: parseInt(rackid),
+                ProductId: parseInt(productid),
+                Quantity: parseInt(qty),
+                GradeCode: grade,
+                SourceOfQRId: parseInt(sourceofqr),
+                BuyerId: parseInt(buyerid),
+                SheetsReturnId: parseInt(sheetsreturnid),
+            };
+
+            $("#loading").show();
+            var re = JSON.stringify(masterdata);
+            console.log(re);
+            $.ajax({
+                type: 'POST',
+                url: '@Url.Action("PostGenerateProductQRCode")',  // Ensure this URL is correctly generated server-side
+                data: JSON.stringify(masterdata),
+                contentType: 'application/json',
+                success: function (data) {
+                    console.log(data);
+                    var result = JSON.parse(data);
+                    console.log(result);
+                    if (result.statusCode == 200) {
+                        $("#successmsg").html("Records Saved.").css("color", "green");
+                        setTimeout(function () {
+                            $("#successmsg").fadeOut();
+                        }, 2000); // Hide after 1 second (2000 milliseconds)
+                        $("#cbo_rackno").prop("selectedIndex", 0);
+                        $("#cbo_product").prop("selectedIndex", 0);
+                        $("#cbo_rackno").selectpicker('refresh');
+                        $("#cbo_product").selectpicker('refresh');
+                        $("#Quantity").val('');
+                        $("#Quantity").focus();
+
+                        window.open('@ReportServiceUrl' + 'ProductBarcode/ProductBarcode/ProductMultiBarcodePrint?batchno=' + result.batchNo + "&productid=" + 0 + "&sheetsreturnId=" + 0, '_blank');
+                        // window.location.href = '@ReportServiceUrl' + 'ProductBarcode/ProductBarcode/ProductMultiBarcodePrint?batchno=' + result.batchNo;
+                    } else {
+                        $("#successmsg").html("something went wrong.").css("color", "red");
+                    }
+                    $("#loading").hide(); // Hide loading indicator after success
+                },
+                error: function (error) {
+                    console.log(error);
+                    $("#loading").hide(); // Hide loading indicator after error
+                }
+            });
+        });
+    });
+</script>
+
+<div class="clear"></div>
+<div class="container containerheight">
+    <div class="row clearleft-custom flow-offset-1">
+        <div class="col-xs-12 col-sm-6 col-lg-4">
+            <div class="thumbnail thumbnail-mod-1">
+                <div class="form">
+                    <p class="contact">
+                        @Html.LabelFor(a => a.RackNo)
+                    </p>
+                    @Html.DropDownListFor(a => a.RackID, new SelectList(Model.RackNoList, "Value", "Text", Model.RackID), "-- Select Rack --", new { id = "cbo_rackno", @required = "true", @class = "selectpicker show-tick largeinputwidth" })
+
+                    <p class="contact">
+                        @Html.LabelFor(a => a.ProductId)
+                    </p>
+                    @Html.DropDownListFor(a => a.ProductId, new SelectList(Model.ProductList, "Value", "Text", Model.ProductId), "-- Select Product --", new { id = "cbo_product", @required = "true", @class = "selectpicker show-tick largeinputwidth", data_url = Url.Action("CreateProductOpStock_Partial", "ProductOpeningStock") })
+
+                    <p class="contact">
+                        @Html.LabelFor(a => a.GradeCode)
+                    </p>
+                    @Html.DropDownListFor(a => a.GradeList, new SelectList(Model.GradeList, "Value", "Text", Model.GradeCode), new { id = "cbo_grade", @required = "true", @class = "selectpicker show-tick largeinputwidth" })
+                    <p class="contact">
+                        @Html.LabelFor(a => a.SourceOfQRId)
+                    </p>
+                   @*  @Html.DropDownListFor(a => a.SourceOfQRId, new SelectList(Model.SourceOfQRList, "Value", "Text", Model.SourceOfQRId), "-- Select Product --", new { id = "cbo_sourceofqr", @required = "true", @class = "selectpicker show-tick largeinputwidth", @disabled = "true" }) *@
+                    @Html.DropDownListFor(a => a.SourceOfQRId, new SelectList(Model.SourceOfQRList, "Value", "Text", Model.SourceOfQRId), "-- Select Source Of QR --", new { id = "cbo_sourceofqr", @required = "true", @class = "selectpicker show-tick largeinputwidth"})
+                    <div id="SheetsReturnDiv">
+                        <p class="contact">
+                            @Html.LabelFor(a => a.BuyerId)
+                        </p>
+                            @Html.DropDownListFor(a => a.BuyerId, new SelectList(Model.BuyerList, "Value", "Text", Model.BuyerId), "-- Select Buyer --", new { id = "cbo_buyer", @required = "true", @class = "selectpicker show-tick largeinputwidth" })
+                        <p class="contact">
+                            @Html.LabelFor(a => a.SheetsReturnId)
+                        </p>
+                            @Html.DropDownListFor(a => a.SheetsReturnId, new SelectList(Model.RefNoList, "Value", "Text", Model.SheetsReturnId), "-- Select Ref No. --", new { id = "cbo_refno", @required = "true", @class = "selectpicker show-tick largeinputwidth" })
+                        
+                    </div>
+                    <p class="contact">
+                        @Html.LabelFor(a => a.Quantity)
+                    </p>
+                    @Html.TextBoxFor(a => a.Quantity, new { @required = "true", autocomplete = "off", @class = "largeinputwidth" })
+
+                    <div id="successmsg"></div>
+                    <input type="submit" name="" id="submit" value="Generate QR Code" />
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+
+
+
+
+
+
+
+

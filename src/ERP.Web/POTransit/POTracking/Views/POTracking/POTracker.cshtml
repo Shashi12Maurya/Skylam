@@ -1,0 +1,120 @@
+﻿@model ERP.Web.POTransit.POTracking.Models.POTrackingModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "PO Tracking";
+}
+
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+<div id="loading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+    <p style="position: absolute; top: 30%; left: 45%; color: White;">
+        Loading, please wait...<img src="../../images/ajax-loading.gif" />
+    </p>
+</div>
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+    });
+    $(function () {
+        $('#cbo_po').change(function () {
+            //alert("search");
+            $("#loading").show();
+
+            var data = {
+                POID: parseInt($("#cbo_po :selected").val()),
+            }
+            var url = '@Url.Action("POTrackerList_Partial", "POTracking")';
+            $('#list').load(url, { _obj: data, }, function () {
+                $("#loading").hide();
+            });
+        });
+    });
+</script>
+<style>
+    h2, h4, h6 {
+        margin: 0;
+        padding: 0;
+        display: inline-block;
+    }
+
+    .root {
+        padding: 3rem 1.5rem;
+        border-radius: 5px;
+        box-shadow: 0 2rem 6rem rgba(0,0,0,0.3);
+    }
+
+    figure figcaption {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-evenly;
+    }
+
+    .order-track {
+        transition: all 0.3s height 0.3s;
+        transform-origin: top center;
+    }
+    .order-track {
+        margin-top: 2rem;
+        padding: 0 1rem;
+        border-top: 1px dashed #2c3e50;
+        padding-top: 2.5rem;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .order-track-status-dot {
+        display: block;
+        width: 2.2rem;
+        height: 2.2rem;
+        border-radius: 50%;
+        background: #f05a00;
+    }
+
+    .order-track-text-stat {
+        font-size: 1.6rem;
+        font-weight: 800;
+        margin-bottom: 3px;
+    }
+
+    .order-track-status {
+        margin-right: 1.5rem;
+        position: relative;
+    }
+
+    .order-track-step {
+        display: flex;
+      /*  height: 12rem;*/
+      min-height:auto;
+    }
+
+    .order-track-text-sub {
+        font-size: 1.4rem;
+        font-weight: 300;
+    }
+    .order-track-status-line {
+        display: block;
+        margin: 0 auto;
+        width: 2px;
+        min-height: 12rem;
+        background: #f05a00;
+    }
+    .order-track-step:last-child {
+        overflow: hidden;
+        height: 8rem;
+    }
+    .order-track-step:last-child .order-track-status span:last-of-type {
+            display: none;
+     }
+
+    .bootstrap-select:not([class*="col-"]):not([class*="form-control"]):not(.input-group-btn)
+    {
+        width: 19%;
+    }
+</style>
+@Html.DropDownListFor(a => a.POId, new SelectList(Model.POList, "Value", "Text", Model.POId), "--PO Select --", new { id = "cbo_po", @required = "true",@class = "selectpicker show-tick" })
+<div id="list"></div>

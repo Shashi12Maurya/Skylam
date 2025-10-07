@@ -1,0 +1,57 @@
+﻿@using ERP.Domain.Entities;
+@model List<ViewCostingRMPrint>
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Specification Sheet";
+}
+
+@section Scripts {
+    <script type="text/javascript">
+        $(document).on('change', '.photo', function (e) {
+            //var fileName = e.target.files[0].name;
+            //alert(fileName);
+
+            var id = $(this).parent("tr").find('.id').text();
+            var costid = $(this).parent("tr").find('.costid').text();
+            //alert(id);
+
+            var formData = new FormData();
+            formData.append('file', e.target.files[0]);
+            formData.append("CostingRMComponentID", id);
+            formData.append("CostingID", costid);
+            $.ajax({
+                url: '@Url.Action("UploadCompPhoto")',
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function (result) {
+
+                }
+            });
+        });
+    </script>
+}
+
+@if (Model.Count > 0)
+{
+    @*<p>@Model.FirstOrDefault().ProductName </p>*@
+    <p>@Model.FirstOrDefault().ProductCode</p>
+}
+@*@(Html
+    .Grid(Model)
+    .Build(columns =>
+    {
+        columns.Add(model => model.CompGroupName).Titled("Group").Css("td-nowrap");
+        columns.Add(model => $" " + model.Comp_Name + " <br><br> " + model.Remark + " ").Titled("Component").Encoded(false);
+        columns.Add(model => $"<a href='" + @Url.Content("~/" + model.CompPhotoPath) + "' target='_blank' ><img src=" + @Url.Content("~/" + model.CompPhotoPath) + " width='70' height='70' ></a>").Titled("Image").Encoded(false);
+        columns.Add(model => $"<input type ='file' name='file' onchange='UploadImage({model.CostingRMComponentID});' accept='image/x-png,image/gif,image/jpeg'>").Encoded(false).Filterable(false).Css("photo");
+        columns.Add(model => model.Code).Titled("Code").Css("td-nowrap");
+        columns.Add(model => model.Full_Name).Titled("RM");
+        columns.Add(model => model.RMComQty + " " + model.CostUnitSName).Titled("Qty.").Css("td-nowrap");
+        columns.Add(model => model.CostingRMComponentID).Css("hidden id");
+        columns.Add(model => model.CostingID).Css("hidden costid");
+    })
+    .Css("table-hover")
+)*@

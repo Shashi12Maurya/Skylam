@@ -1,0 +1,264 @@
+﻿@model ERP.Web.Areas.Product.Models.ProductModel
+
+<script type="text/javascript">
+    //sample Rm
+
+    prevententertosubmit();
+
+    $(function () {
+        $("#cbo_rawmaterialcat").change(function () {
+            var catid = $("#cbo_rawmaterialcat :selected").val();
+            //alert(value);
+
+            $.ajax({
+                cache: false,
+                url: '@Url.Action("RawMaterialSCatList")',
+                type: "GET",
+                data: { rmcatid: catid },
+                dataType: 'JSON',
+                success: function (data) {
+                    var data = JSON.parse(data);
+                    var items = [];
+                    items.push("<option value=''>" + "-- Select --" + "</option>");
+                    for (var i = 0; i < data.length; i++) {
+                        items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                    }
+                    $("#cbo_rawmaterialscat").html(items.join(' '));
+                },
+            });
+        });
+    });
+
+    $(function () {
+        $("#cbo_rawmaterialscat").change(function () {
+            var subcatid = $("#cbo_rawmaterialscat :selected").val();
+            //alert(subcatid);
+
+            $.ajax({
+                cache: false,
+                url: '@Url.Action("RawMaterialList")',
+                type: "GET",
+                data: { rmscatid: subcatid },
+                dataType: 'JSON',
+                success: function (data) {
+                    var data = JSON.parse(data);
+                    var items = [];
+                    items.push("<option value=''>" + "-- Select --" + "</option>");
+                    for (var i = 0; i < data.length; i++) {
+                        items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                    }
+                    $("#cbo_rawmaterial").html(items.join(' '));
+                },
+            });
+        });
+    });
+
+    $(function () {
+        $("#add1").click(function () {
+            //alert("in");
+
+            var cat = $("#cbo_rawmaterialcat :selected").text();
+            var subcat = $("#cbo_rawmaterialscat :selected").text();
+            var rm = $("#cbo_rawmaterial :selected").text();
+            var ritemid = $("#cbo_rawmaterial :selected").val();
+
+            //alert(cat);
+            //alert(subcat);
+            //alert(rm);
+            //alert(ritemid);
+
+            if (cat == "") {
+                alert("Please select on RM Category");
+                return;
+            }
+
+            if (subcat == "") {
+                alert("Please select on RM SubCategory");
+                return;
+            }
+
+            if (ritemid == "") {
+                alert("Please select the Raw Material");
+                return;
+            }
+
+            var status = 0;
+            $('#orderdetailsItems tr.mycontainer').each(function () {
+                tableritemid = parseInt($('.ritemid', this).text());
+                if (tableritemid == ritemid) {
+                    status = 1;
+                }
+            });
+            if (status == 1) {
+                alert('Raw Material Already Exist');
+                return;
+            }
+
+            $('#orderdetailsItems').append('<tr class="mycontainer"><td class="selectwidth">' + cat + '</td><td class="selectwidth">' + subcat + '</td><td class="selectwidth rm">' + rm + '</td><td class="ritemid hidden">' + ritemid + '</td><td class="selectwidth"><button type="button" class="btn remove btn-danger" ><span class="glyphicon glyphicon-trash"></span> </button></td></tr>')   //  <td class="unitwidth contractorid ">' + contractorid + '</td>   hidden
+
+            $('#cbo_rawmaterial').val('');
+            $('.details').show();
+
+        });
+    });
+
+    $(function () {
+        //remove button click event
+        $('#orderdetailsItems').on('click', '.remove', function () {
+            //$(this).parents('tr').remove();
+            //CalTotal();
+            var old = $(this);
+            $("#dialog-confirm1").dialog({
+                resizable: false,
+                height: "auto",
+                width: 400,
+                modal: true,
+                buttons: {
+                    "Yes": function () {
+                        $(this).dialog("close");
+                        old.parents('tr').remove();
+                        //CalTotal();
+                    },
+                    Cancel: function () {
+                        $(this).dialog("close");
+                    }
+                }
+            });
+        });
+    });
+
+    $(function () {
+        $('#submit').click(function () {
+            //alert("save");
+            var isAllValid = true;
+
+            //var ritemid = $("#cbo_rawmaterial :selected").val();
+            //if (ritemid == "") {
+            //    alert("Please select Raw Material.");
+            //    return;
+            //}
+
+            var norow = $('#orderdetailsItems .mycontainer').html();
+            //alert(norow);
+            if (norow === undefined) {
+                alert("Please select Raw Material");
+                return;
+            }
+
+            var list = [];
+            $('#orderdetailsItems tr.mycontainer').each(function (index, ele) {
+
+                var childata = {
+                    FitemId: parseInt($('#FItemId').val()),
+                    RitemId: parseInt($('.ritemid', this).text())
+                }
+                list.push(childata);
+                //alert(childata);
+                //var re = JSON.stringify(childata);
+                //alert(re);
+                //console.log(re);
+            })
+
+            if (isAllValid) {
+
+                if (list == null) {
+                    return;
+                }
+
+                $(this).val('Please wait...');
+
+                $.ajax({
+                    type: 'POST',
+                    url: '@Url.Action("SampleRM")',
+                    data: JSON.stringify(list),
+                    contentType: 'application/json',
+                    success: function (data) {
+                        if (data == "Record Save") {
+                            alert(data);
+                            $("#samplerm").dialog('close'); 
+                        }
+                        else if (data == "Record Updated") {
+                            alert(data);
+                            $("#samplerm").dialog('close'); 
+                        }
+                        else {
+                            alert('Error');
+                        }
+                        $('#submit').val('Save');
+
+                        },
+                    error: function (error) {
+                        console.log(error);
+                        $('#submit').val('Save');
+                    }
+                });
+            }
+        });
+    });
+
+</script>
+
+
+@*@using (Html.BeginForm("SampleRM", "Product", FormMethod.Post, new { enctype = "multipart/form-data" }))
+{*@
+<form asp-controller="Product" asp-action="SampleRM" enctype="multipart/form-data" method="post">
+
+    <div class="container">
+        <div class="row clearleft-custom flow-offset-1">
+            <div class="col-xs-12 col-sm-6 col-lg-4">
+                <div class="thumbnail thumbnail-mod-1">
+                    <div class="form">
+                        @Html.HiddenFor(x => x.FItemId)
+
+                        <p class="contact">@Html.LabelFor(a => a.RawMaterialCatId)</p>
+                        @Html.DropDownListFor(a => a.RawMaterialCatId, new SelectList(Model.RawMaterialCatList, "Value", "Text", Model.RawMaterialCatId), "-- Select --", new { id = "cbo_rawmaterialcat", @required = "true" })
+
+                        <p class="contact">@Html.LabelFor(a => a.RawMaterialSCatId)</p>
+                        @Html.DropDownListFor(a => a.RawMaterialSCatId, new SelectList(Model.RawMaterialSCatList, "Value", "Text", Model.RawMaterialSCatId), "-- Select --", new { id = "cbo_rawmaterialscat", @required = "true" })
+
+                        <p class="contact">@Html.LabelFor(a => a.RawMaterialId)</p>
+                        @Html.DropDownListFor(a => a.RawMaterialId, new SelectList(Model.RawMaterialList, "Value", "Text", Model.RawMaterialId), "-- Select --", new { id = "cbo_rawmaterial", @required = "true" })
+
+                        <p class="contact">&nbsp;</p>
+                        <input id="add1" type="button" value="Add" class="button" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="form details">
+            @*style="display:none;"*@
+            <table class="table table-responsive" id="orderdetailsItems">
+                <tr>
+                    <td class="selectwidth tableheading">RM Category</td>
+                    <td class="selectwidth tableheading">RM SubCategory</td>
+                    <td class="selectwidth tableheading">Raw Material</td>
+                    <td class="tableheading hidden">ritemid</td>
+                    <td class="selectwidth tableheading ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                </tr>
+                @if (Model.SampleRMModel != null)
+                {
+                    @for (int i = 0; i < Model.SampleRMModel.Count; i++)
+                    {
+                        <tr class="mycontainer">
+                            <td class="selectwidth">@Html.DisplayFor(m => m.SampleRMModel[i].RMCategory)</td>
+                            <td class="selectwidth qtywidth">@Html.DisplayFor(m => m.SampleRMModel[i].RMSubCategory)</td>
+                            <td class="selectwidth cartonno">@Html.DisplayFor(m => m.SampleRMModel[i].RawMaterial)</td>  @*, new { @required = "true", @class = "rm" }*@
+                            <td class="ritemid hidden ">@Html.DisplayFor(m => m.SampleRMModel[i].RitemId, new { @required = "true" })</td>
+                            <td class="selectwidth"><button type="button" class="btn remove btn-danger"><span class="glyphicon glyphicon-trash"></span> </button></td>
+                        </tr>
+                    }
+                }
+            </table>
+        </div>
+
+        <div> <input id="submit" type="submit" value="Save" class="button" /></div>
+
+        <div id="dialog-confirm1" title="Remove Confirmation" style="display:none;">
+            <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;"></span>This Row will be Remove. Are you sure?</p>
+        </div>
+    </div>
+    @*}*@
+    </form>
+
+

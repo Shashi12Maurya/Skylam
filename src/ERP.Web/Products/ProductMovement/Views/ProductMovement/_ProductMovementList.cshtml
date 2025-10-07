@@ -1,0 +1,35 @@
+﻿@using Microsoft.AspNetCore.Http;
+@using ERP.Domain.Entities;
+@model IEnumerable<ArticleMovementDto>
+@{
+    int rowNumber = 1;
+}
+<table id="WTDataTable" class="table table-striped table-bordered dt-responsive nowrap" width="100%" cellspacing="0">
+    <thead>
+        <tr>
+            <th>S.No</th>
+            <th>Movement Type</th>
+            <th>Item Code</th>
+            <th>Total Qty Sold</th>
+            <th>Total Orders</th>
+            <th>Last Sold Date</th>
+        </tr>
+    </thead>
+    <tbody>
+        @{
+             rowNumber = 1;
+        }
+        @foreach (var onerow in Model)
+        {
+            <tr>
+                <td>@(rowNumber++)</td>
+                <td>@onerow.MovementType</td>
+                <td>@onerow.ItemCode</td>
+                <td class="rightalign">@onerow.TotalQtySold</td>
+                <td class="rightalign">@onerow.TotalOrders</td>
+                <td>@onerow.LastSoldDate?.ToString("dd-MMM-yyyy")</td>
+            </tr>
+        }
+    </tbody>
+   
+</table>

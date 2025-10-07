@@ -1,0 +1,116 @@
+﻿@model ERP.Web.Areas.Worker.Models.WorkerModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Worker";
+}
+
+<meta charset="UTF-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="" />
+<meta name="keywords" content="" />
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+@section Scripts {
+    <script type="text/javascript">
+        prevententertosubmit();
+        var Active = 0;
+        $('input[name="ChkActive"]').on('click', function () {
+
+            if ($(this).is(':checked')) {
+                Active = 1;
+            }
+            else {
+                Active = 0;
+            }
+        });
+    </script>
+}
+
+    <script type="text/javascript">
+        function ShowSuccess(data) {
+            if (data == "Record Save") {
+                $(".container").find("input:text").val('');
+                $(".container").find("textarea").val('');
+
+                alert(data);
+                window.location.href = '@Url.Action("CreateWorker", "Worker")';
+            }
+        }
+
+        function HideForm() {
+            //When the form is submitted, we hide the form
+            $("#form-area").hide();
+        }
+
+        function ShowFailure(data) {
+            alert("Already Exist");
+            //In the case that the AJAX call fails to communicate with the server
+            //(e.g. the user's internet connection cuts out), we should display a message to that effect
+            //$('#message-area').html("<div class='alert alert-danger'><strong>Error!</strong>The server could not be contacted and your message has not been sent. Please check your internet connection and try again later.</div>");
+        }
+    </script>
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $('.selectpicker').selectpicker({
+                liveSearch: true,
+                showSubtext: true
+            });
+        });
+    </script>
+    <form asp-controller="Worker" asp-action="CreateWorker" data-ajax="true" data-ajax-success="ShowSuccess" data-ajax-failure="ShowFailure" data-ajax-method="POST">
+        @Html.ValidationSummary(true)
+        <div class="clear"></div>
+       <div class="container containerheight">
+            <div>
+                <h3>@Html.ActionLink("Worker List", "WorkerList", "Worker"," " , new { @class = "btn btn-info" })</h3>
+            </div>
+            <div class="row clearleft-custom flow-offset-1">
+                <div class="col-xs-12 col-sm-6 col-lg-4">
+                    <div class="thumbnail thumbnail-mod-1">
+                        <div class="form">
+                            <div>
+                               @* <h2>Worker Details</h2>*@
+                                @Html.HiddenFor(a => a.WorkerID)
+
+                              @*  <p class="contact">
+                                    <label>Contractor</label>
+                                </p>
+                                @Html.DropDownListFor(a => a.ContractorID, new SelectList(Model.ContractorList, "Value", "Text", Model.ContractorID), "-- Select --", new { @required = "true", @class = "selectpicker show-tick" })
+
+*@
+                                <p class="contact">
+                                    <label>Profile</label>
+                                </p>
+                            @Html.DropDownListFor(a => a.WorkerProfileID, new SelectList(Model.ProfileList, "Value", "Text", Model.WorkerProfileID), "-- Select --", new { @required = "true", @class = "selectpicker show-tick" })
+
+                                <p class="contact">
+                                    <label>Worker Name </label>
+                                </p>
+                                @Html.TextBoxFor(a => a.WorkerName, new { @required = "true", autocomplete = "off", maxlength = "50" })
+
+                                <p class="contact">
+                                    <label>Remarks </label>
+                                </p>
+                                @Html.TextAreaFor(a => a.Remark, new {rows = "3", autocomplete = "off" })
+
+                                <p class="contact">
+                                    <label>Active ?</label>
+                                </p>
+                                @Html.CheckBoxFor(x => x.ChkActive, new { id = "chkactive" })
+
+                                <p class="contact">
+                                    <label>&nbsp;</label>
+                                </p>
+                                <p class="contact">
+                                    <label>&nbsp;</label>
+                                </p>
+                                <input id="Submit1" type="submit" value="Save" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+

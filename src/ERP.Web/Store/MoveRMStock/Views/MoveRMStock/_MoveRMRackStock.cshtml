@@ -1,0 +1,72 @@
+﻿@model ERP.Web.Areas.MoveRMStock.Models.MoveRMStockModel
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+
+<script type="text/javascript">
+        $(function () {
+            $('.moveqty, #IssueQty, #Rate, #IssueSide').on('keydown', function (e) { -1 !== $.inArray(e.keyCode, [46, 8, 9, 27, 13, 110, 190]) || (/65|67|86|88/.test(e.keyCode) && (e.ctrlKey === true || e.metaKey === true)) && (!0 === e.ctrlKey || !0 === e.metaKey) || 35 <= e.keyCode && 40 >= e.keyCode || (e.shiftKey || 48 > e.keyCode || 57 < e.keyCode) && (96 > e.keyCode || 105 < e.keyCode) && e.preventDefault() });
+        })
+</script>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+    });
+</script>
+<table id="WTDataTable" class="table table-bordered dt-responsive nowrap" width="100%" cellspacing="0">
+    <thead>
+        <tr>
+          
+            <th>Branch</th>
+            <th>Store</th>
+            <th>Rack</th>
+            <th>Lot</th>
+              <th>Supplier</th>
+            <th>Stock</th>
+            <th>Unit</th>
+            <th class="selectwidth tableheading">Branch # Store # Rack No </th>
+            <th>Move Qty</th>
+            <th>Remark</th>
+            @* <th>Rate</th>
+            <th>Amount</th>*@
+           
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var onerow in Model.MoveRMRackStockModel.Where(x => x.CurrentStock > 0))
+        {
+            <tr>
+                <td class="">@onerow.BranchCode</td>
+                <td class="">@onerow.StoreName</td>
+                <td class="td-nowrap rack">@onerow.RackNo</td>
+                <td class="td-nowrap lotno">@onerow.LotNo</td>
+                 <td class="supplier">@onerow.SupplierName</td>
+                <td class="rightalign currentstock">@onerow.CurrentStock.ToString("0.000")</td>
+                <td class="CostUnitSName">@onerow.CostUnitSName</td>
+                @*  <td class="rightalign"> @onerow.Rate.ToString("0.000")</td>*@
+                <td class="selectwidth">
+                    @Html.DropDownListFor(a => a.RackID_To, new SelectList(Model.RackNoList, "Value", "Text", Model.RackID_To), "-- Select --", new {  @class = "cbo_rackno selectpicker show-tick"})
+                </td>
+                <td class="ratewidth">
+                    @Html.TextBoxFor(x => x.Quantity, new { @required = "true", @class = "rightalign moveqty ratewidth" })
+                </td>
+                <td class="selectwidth">
+                    @Html.TextBoxFor(x => x.Remark, new { @required = "true", @class = "remark selectwidth" })
+                </td>
+               
+                <td class="ratewidth hidden">
+                    @Html.HiddenFor(x =>  @onerow.RackId,new{@class="rackid"})
+                    @Html.HiddenFor(x => @onerow.SupplierId,new{@class="supplierid"})
+                    @Html.HiddenFor(x =>  @onerow.RItemID,new{@class="ritemid"})
+                </td>
+                <td><input type="button" value="Move" style="width:90px;height:20px;padding:0px;" class="btn btn-success move" /></td>
+            </tr>
+
+        }
+    </tbody>
+</table>
+

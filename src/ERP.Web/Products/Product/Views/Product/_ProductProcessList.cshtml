@@ -1,0 +1,185 @@
+﻿
+@using ERP.Domain.Entities;
+@model IEnumerable<ViewProductProcessDetails>
+
+@{
+    int rowNumber = 1;
+}
+<table id="WTDataTable" class="table table-striped table-bordered dt-responsive nowrap" width="100%" cellspacing="0">
+    <thead>
+        <tr>
+            <th class="hidden">ProcessID</th>
+            <th class="edit_del_width">SNo</th>
+            <th class="edit_del_width">Upload</th>
+            <th class="edit_del_width">Photo</th>
+            <th>Category</th>
+            <th>SubCategory</th>
+            <th>Product Code</th>
+            <th>Product Name</th>
+            <th>Process</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (ViewProductProcessDetails onerow in Model)
+        {
+            <tr>
+                <td>@(rowNumber++)</td>
+                <td> <a href="@Url.Action("UploadPictures", "Product", new { fitemid = @onerow.FitemId, processid = @onerow.ProcessID })" target='_blank'><span class='glyphicon glyphicon-paperclip'></span></a></td>
+                <td> <a href='@Url.Content("~/" + @onerow.PhotoPath)' target='_blank'><img src="@Url.Content("~/" + @onerow.PhotoPath)" width='20' height='20'></a></td>
+                <td> @onerow.ProductCategoryName</td>
+                <td> @onerow.ProductSubCategoryName</td>
+                <td> @onerow.Code</td>
+                <td> @onerow.Name</td>
+                <td> @onerow.ProcessName</td>
+                <td class="hidden fitemid noExl"> @onerow.FitemId</td>
+                <td class="hidden processid noExl"> @onerow.ProcessID</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@*@(Html
+    .Grid(Model)
+    .Build(columns =>
+    {
+        columns.Add(model => 0).Titled("").Encoded(false).RenderedAs(model => rowNumber++).Css("index").Encoded(false);
+        //columns.Add(model => $"<a href=" + @Url.Action("EditProduct", "Product", new { id = model.FitemId }) + $"> <img src=" + @Url.Content("~/images/edit.png") + " data-toggle='tooltip' data-placement='bottom' title='EditProduct'></a>").Encoded(false);
+        //columns.Add(model => $"<a href = '#' onclick = 'SampleRM({model.FitemId});' > RM </a> ").Encoded(false).Filterable(false);
+        //columns.Add(model => $"<a href=" + @Url.Action("ProductPrint", "Product", new { id = model.FitemId }) + $"  target='_blank'> <img src=" + @Url.Content("~/images/print.png") + " data-toggle='tooltip' data-placement='bottom' title='Print'></a>").Encoded(false).Filterable(false);
+        //columns.Add(model => $"<a href = '#' onclick = 'uploadfiles({model.FitemId});' ><span class='glyphicon glyphicon-paperclip'></span></a> ").Encoded(false).Filterable(false);
+        columns.Add(model => $"<a href=" + @Url.Action("UploadPictures", "Product", new { fitemid = model.FitemId, processid = model.ProcessID }) + $"  target='_blank'><span class='glyphicon glyphicon-paperclip'></span></a>").Encoded(false).Filterable(false).Css("noExl");
+        columns.Add(model => $"<a href='" + @Url.Content("~/" + model.PhotoPath) + "' target='_blank'><img src=" + @Url.Content("~/" + model.PhotoPath) + " width='20' height='20' ></a>").Encoded(false).Css("noExl");
+        //columns.Add(model => model.BuyerCode).Titled("Buyer").Css("td-nowrap");
+        columns.Add(model => model.ProductCategoryName).Titled("Category").Css("td-nowrap");
+        columns.Add(model => model.ProductSubCategoryName).Titled("SubCategory").Css("td-nowrap");
+        columns.Add(model => model.Code).Titled("Product Code").Css("td-nowrap");
+        columns.Add(model => model.Name).Titled("Product Name").Css("td-nowrap");
+        columns.Add(model => model.ProcessName).Titled("Process").Css("td-nowrap");
+        //columns.Add(model => model.PartyCode).Titled("Party Code").Css("td-nowrap");
+        //columns.Add(model => model.CLName).Titled("Color").Css("td-nowrap");
+        columns.Add(model => model.FitemId).Css("hidden fitemid noExl");
+        columns.Add(model => model.ProcessID).Css("hidden processid noExl");
+        //columns.Add(model => model.Size).Titled("Size");
+        //columns.Add(model => model.ProductTypeName).Titled("").Css("td-nowrap");
+    })
+    .Sortable()
+    .Filterable(false)
+    //.Pageable()
+    //.Pageable(pager =>
+    //{
+    //    pager.PagesToDisplay = 10;
+    //    pager.CurrentPage = 1;
+    //    pager.RowsPerPage = 10;
+    //})
+    .Css("table-hover")
+    .Empty("No data found")
+    .RowCss(model => (model.FitemId % 2 == 0) ? "even" : "odd")
+)*@
+
+<div id="upload" title="Upload Files" style="display:none;">
+    <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;"></span></p>
+</div>
+
+<!--jQuery Modal Div-->
+<div id="dialog-confirm" title="Delete Confirmation" style="display:none;">
+    <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;"></span>This items will be permanently deleted and cannot be recovered. Are you sure?</p>
+</div>
+
+<div id="samplerm"></div>
+
+<!-- These methods are invoked at different stages of the AJAX call-->
+<script type="text/javascript">
+    function showJqueryDialog(id) {
+        $("#dialog-confirm").dialog({
+            resizable: false,
+            height: "auto",
+            width: 400,
+            modal: true,
+            buttons: {
+                "Yes": function () {
+                    $.ajax({
+                        cache: false,
+                        url: '@Url.Action("DeleteProduct")',
+                        type: "GET",
+                        data: { id: id },
+                        dataType: 'JSON',
+                        success: function (data) {
+                            alert(data);
+                        },
+                    });
+                    $(this).dialog("close");
+                    //ShowSuccess("Delete Sucessfully.");
+                    @*window.location.href = '@Url.Action("ProductList", "Product")';*@
+                },
+                Cancel: function () {
+                    $(this).dialog("close");
+                }
+            }
+        });
+    }
+
+    function uploadfiles(fitemid) {
+        //alert(fitemid);
+
+        var argument = "?id=" + fitemid;
+        var url = '@Url.Action("Upload", "Product")' + argument;
+        @*var url = '@Url.Action("Upload", "Product")';*@
+
+        $("#upload").dialog({
+            title: 'Upload Files',
+            autoOpen: false,
+            resizable: false,
+            height: 550,
+            width: 1250,
+            //data: { id: fitemid },
+            show: { effect: 'drop', direction: "up" },
+            modal: true,
+            draggable: true,
+            open: function (event, ui) {
+                $(this).load(url);
+                //$(this).load(url, { id: fitemid });
+                //$(this).load(url, data, function () { });
+            },
+            close: function (event, ui) {
+                $(this).dialog('close');
+                @*window.location.href = '@Url.Action("ProductList", "Product")';*@
+            }
+        });
+
+        $("#upload").dialog('open');
+        return false;
+    }
+
+    function SampleRM(fitemid) {
+        //alert(fitemid);
+
+        var argument = "?fitemid=" + fitemid;
+        var url = '@Url.Action("SampleRM", "Product")' + argument;
+
+        $("#samplerm").dialog({
+            title: 'Sample RM',
+            autoOpen: false,
+            resizable: false,
+            height: 550,
+            width: 1250,
+            show: { effect: 'drop', direction: "up" },
+            modal: true,
+            draggable: true,
+            open: function (event, ui) {
+                $(this).load(url);
+            },
+            close: function (event, ui) {
+                $(this).dialog('close');
+                @*window.location.href = '@Url.Action("ProductList", "Product")';*@
+            }
+        });
+
+        $("#samplerm").dialog('open');
+        return false;
+    }
+
+    //$(document).ready(function () {
+    //    $('[data-toggle="tooltip"]').tooltip();
+    //});
+
+</script>

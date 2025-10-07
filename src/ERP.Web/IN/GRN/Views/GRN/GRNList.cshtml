@@ -1,0 +1,879 @@
+﻿@using Microsoft.AspNetCore.Http;
+@model ERP.Web.Areas.GRN.Models.GRNModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "GRN List";
+    string ReportServiceUrl = @Context.Session.GetString("crurl");
+}
+<div id="loading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+    <p style="position: absolute; top: 30%; left: 45%; color: White;">
+        Loading, please wait...<img src="../../images/ajax-loading.gif" />
+    </p>
+</div>
+
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+
+@section Scripts {
+    <script type="text/javascript">
+        var chkgrndatefrom = 0;
+        $('input[name="ChkGRNDateFrom"]').on('click', function () {
+            if ($(this).is(':checked')) {
+                $('input[name="GRNDateFrom"]').prop('disabled', false)
+                $('input[name="ChkGRNDateTo"]').prop('disabled', false)
+
+                chkgrndatefrom = 1;
+                $("#ChkGRNDateFrom").val(chkgrndatefrom);
+
+            }
+            else {
+                $('input[name="GRNDateFrom"]').prop('disabled', true)
+                $('input[name="GRNDateTo"]').prop('disabled', true)
+                $('input[name="ChkGRNDateTo"]').prop('checked', false)
+                $('input[name="ChkGRNDateTo"]').prop('disabled', true)
+
+                chkgrndatefrom = 0;
+            }
+        });
+
+        var chkgrndateto = 0;
+        $('input[name="ChkGRNDateTo"]').on('click', function () {
+            if ($(this).is(':checked')) {
+                $('input[name="GRNDateTo"]').prop('disabled', false)
+                chkgrndateto = 1;
+            }
+            else {
+                $('input[name="GRNDateTo"]').prop('disabled', true)
+                chkgrndateto = 0;
+            }
+        });
+        $(document).on('blur', '.rate', function () {
+            $("#Rate").show();
+            var qty = parseFloat($(this).parents('tr').find('.qty').text());
+            //alert(qty);
+            var rate = parseFloat($(this).val());
+            //alert(rate);
+            var amount = qty * rate;
+            $(this).parents('tr').find('.amount').text(amount.toFixed(3));
+            // alert(amount);
+        });
+        $(function () {
+            $("#RMCategoryID").change(function () {
+                var catid = $("#RMCategoryID :selected").val(); //cat id
+                //var value1 = $("#Cat_Id :selected").text(); //cat name
+                //alert(value);
+                if (catid <= 0)
+                    return;
+                $.ajax({
+                    cache: false,
+                    url: '@Url.Action("GetRMSubCategoryList")',
+                    type: "GET",
+                    data: { rmcatid: catid },
+                    dataType: 'JSON',
+                    success: function (data) {
+                        var data = JSON.parse(data);
+                        var items = [];
+                        items.push("<option value=''>" + "-- Select --" + "</option>");
+                        for (var i = 0; i < data.length; i++) {
+                            items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                        }
+                        $("#RMSubCategoryID").html(items.join(' '));
+                        $("#RMSubCategoryID").selectpicker('refresh');
+
+                    },
+                });
+            });
+        });
+
+       
+        $(function () {
+            $('#Rate').click(function () {
+                var list = [];
+                $('.rate').each(function (index, ele) {
+                    var actualrate = parseFloat($(this).parents('tr').find('.actualrate').text());
+                    var grnchildid = parseFloat($(this).parents('tr').find('.grnchildid').text());
+                    var grnid = parseFloat($(this).parents('tr').find('.grnid').text());
+                    var rate = parseFloat($(this).val());
+                    if (rate != actualrate) {
+                        var childata = {
+                            GRNID: parseInt(grnid),
+                            GRNChildID: parseInt(grnchildid),
+                            Rate: parseFloat(rate),
+                        }
+                        list.push(childata);
+                        // alert(childata);
+                        var re = JSON.stringify(childata);
+                        console.log(re);
+                        //alert(re);
+                    }
+
+                })
+                var masterdata = {
+                    GRNChildModel: list,
+                }
+                //$(this).val('Please wait...');
+                $.ajax({
+                    type: 'POST',
+                    url: '@Url.Action("UpdateGRNRate")',
+                    data: JSON.stringify(masterdata),
+                    contentType: 'application/json',
+                    success: function (data) {
+                        if (data == "Record Updated") {
+                            alert('Successfully Updated');
+                            $('#search').click();
+                            //  window.location.href = '@Url.Action("GRNList", "GRN")';
+                        }
+                        else {
+                            alert('Error');
+                        }
+                    },
+                    error: function (error) {
+                        console.log(error);
+                        $('#submit').val('Error');
+                    }
+                });
+            });
+        });
+        $(function () {
+            $('#search').click(function () {
+                LoadData();
+            });
+        });
+
+        function LoadData() {
+            $("#WTDataTable").DataTable({
+                aLengthMenu: [
+                    [25, 50, 100, 500, 1000, 2500, 5000, 10000],
+                    [25, 50, 100, 500, 1000, 2500, 5000, 10000]
+                ],
+
+                destroy: true,
+                processing: true, // for show progress bar
+                serverSide: true, // for process server side
+                "filter": true, // this is for disable filter (search box)
+                "orderMulti": false, // for disable multiple column at once
+                "searching": false,
+                "ajax": {
+                    "url": "@Url.Action("LoadDataGRNList")",
+                    "type": "POST",
+                    "datatype": "json",
+                    "data": function (d) {
+                        return $.extend({}, d, {
+                            "Session_Year": $("#cbo_session :selected").text(),
+                            "SupplierID": $("#cbo_supplier :selected").val(),
+                            "MonthId": $("#cbo_month :selected").val(),
+                            "YearName": $("#cbo_year :selected").text(),
+                            "GRNNO": $("#GRNNO").val(),
+                            "ChallanNo": $("#ChallanNo").val(),
+                            "BillNo": $("#BillNo").val(),
+                            "PONO": $("#PONO").val(),
+                            "RMName": $("#RMName").val(),
+                            "ChkGRNDateFromInt": chkgrndatefrom,
+                            "GRNDateFrom": $("#GRNDateFrom").val(),
+                            "ChkGRNDateToInt": chkgrndateto,
+                            "GRNDateTo": $("#GRNDateTo").val(),
+
+                            "BranchID": $("#cbo_branch :selected").val(),
+                            "SourceBranchId": $("#cbo_sourcebranch :selected").val(),
+                            "PO_JW": $("#PO_JobWork :selected").val(),
+                            "UserId": parseInt($("#cbo_user :selected").val()),
+                            "RMCategoryID": parseInt($("#RMCategoryID :selected").val()),
+                            "RMSubCategoryID": parseInt($("#RMSubCategoryID :selected").val()),
+                        });
+                    }
+                },
+                "columns": [
+                    {
+                        "data": null,
+                        "autoWidth": true,
+                        "className": "noExl",
+                        "render": function (data, type, row, meta) {
+
+                            if (@Context.Session.GetInt32("allowdel") == 1) {
+                                return '<a href= "#" onclick = "showJqueryDialog(' + data.grnChildID + ');" ><img src = "' + "@Url.Content("~/images/delete.png")" + '" ></a>';
+                            }
+                            else {
+                                return 'NA';
+                            }
+                        }
+                    },
+                    {
+                        "data": null,
+                        "orderable": false,
+                        "className": "rightalign noExl mrp",
+                        "render": function (data, meta, type, row) {
+                            if (@Context.Session.GetInt32("allowedit") == 1) {
+                                if (data.cancelStatus == 0 && data.pO_JobWork == 1 && data.verify == 0) {
+                                    var url = '@Url.Action("EditGRN", "GRN")/' + data.grnid;
+                                    return '<a href=" ' + url + '" target="_blank"> <img src="@Url.Content("~/images/edit.png")" title="Edit"></a>'
+                                }
+                                else {
+                                    return "";
+                                }
+                            }
+                            else {
+                                return 'NA';
+                            }
+                        }
+                    },
+                    {
+                        "data": null,
+                        "orderable": false,
+                        "className": "noExl",
+                        "render": function (data) {
+                            //var re = JSON.stringify(data);
+                            //alert(re);
+                            var url = '@Url.Action("Upload", "GRN")/' + data.grnid;
+                            return '<a href=" ' + url + '" target="_blank"><span class="glyphicon glyphicon-paperclip"></span></a>'
+                        }
+                    },
+                    {
+                        "data": null,
+                        "orderable": false,
+                        "className": "rightalign noExl mrp",
+                        "render": function (data) {
+                            return '<a href="' + '@ReportServiceUrl' + "GRN/GRN/GRNPrint/?id=" + data.grnid + '" target ="_blank"><img src = "' + "@Url.Content("~/images/print.png")" + '" ></a>';
+
+                        }
+                    },
+                    { "data": "grnno", "name": "GRNNO", "autoWidth": true },
+                    // {
+                    //     "data": null,
+                    //     "orderable": false,
+                    //     "className": "noExl",
+                    //     "render": function (data) {
+                    //         if (data.grnBillID > 0) {
+                    //             return '<a href= "#" onclick = "billentry(' + data.grnid + ');" title="Bill Entry Done">Done</a>';
+                    //         }
+                    //         else {
+                    //             var url = '@Url.Action("BillEntry", "GRN")';
+                    //             return '<a class="redtext" href=" ' + url + '" target="_blank"  title="Bill Entry Pending">Pending</a>'
+                    //         }
+                    //     }
+                    // },
+
+                    {
+                        "data": null,
+                        "orderable": false,
+                        "className": "rightalign noExl mrp hide",
+                        "render": function (data, meta, type, row) {
+                            if (@Context.Session.GetInt32("allowedit") == 1) {
+                                if (data.pO_JobWork == 1) {
+                                    var url = '@Url.Action("EditGRN", "GRN")/' + data.grnid;
+                                    return '<a href=" ' + url + '" target="_blank"> <img src="@Url.Content("~/images/edit.png")" title="Edit"></a>'
+                                }
+                                else {
+                                    return "";
+                                }
+                            }
+                            else {
+                                return 'NA';
+                            }
+                        }
+                    },
+
+                    //{
+                    //    "data": null,
+                    //    "orderable": false,
+                    //    "className": "rightalign noExl mrp",
+                    //    "render": function (data, meta, type, row) {
+                    //        if (data.pO_JobWork == 1) {
+                    //            return '<a href= "#" onclick = "showJqueryDialogForCurrencyEdit(' + data.grnid + ');" ><img src="@Url.Content("~/images/edit.png")" title="Edit"></a>'
+                    //        }
+                    //        else {
+                    //            return "";
+                    //        }
+                    //    }
+                    //},
+                    {
+                        "data": "grnDate",
+                        "name": "GRNDate",
+                        "autoWidth": true,
+                        render: function (data) {
+                            return moment(data).format('DD/MMM/YYYY');
+                        }
+                    },
+                    { "data": "branchName", "name": "BranchName", "autoWidth": true },
+
+                    { "data": "supplierName", "name": "SupplierName", "autoWidth": true },
+                    { "data": "shopDetails", "name": "ShopDetails", "autoWidth": true, },
+                    { "data": "billNo", "name": "BillNo", "autoWidth": true, },
+                    {
+                        "data": "billDate",
+                        "name": "BillDate",
+                        "autoWidth": true,
+                        render: function (data) {
+                            return moment(data).format('DD/MMM/YYYY');
+                        }
+                    },
+                    { "data": "challanNo", "name": "ChallanNo", "autoWidth": true, },
+                    {
+                        "data": "challanDate",
+                        "name": "ChallanDate",
+                        "autoWidth": true,
+                        render: function (data) {
+                            return moment(data).format('DD/MMM/YYYY');
+                        }
+                    },
+                    { "data": "referenceNumber", "name": "ReferenceNumber", "autoWidth": true, },
+                    { "data": "remark", "name": "Remark", "autoWidth": true, },
+                    { "data": "pO_JW_Number", "name": "PO_JW_Number", "autoWidth": true, },
+                    { "data": "code", "name": "Code", "autoWidth": true, },
+                    { "data": "name", "name": "Name", "autoWidth": true, },
+                    {
+                        "data": "detailsQC",
+                        "name": "DetailsQC",
+                        "autoWidth": true,
+                        "render": function (data) {
+                            if (data == 1) {
+                                return 'YES';
+                            }
+                            else {
+                                return 'NO';
+                            }
+                        }
+                    },
+                    { "data": "lotNo", "name": "LotNo", "autoWidth": true, "className": "rightalign" },
+                    {
+                        "data": null,
+                        "className": "rightalign",
+                        "render": function (data) {
+                            return data.grnQtySuppUnit.toFixed(3);
+                        }
+                    },
+                    { "data": "pUnit", "name": "PUnit", "autoWidth": true, },
+                    {
+                        "data": null,
+                        "className": "rightalign",
+                        "render": function (data) {
+                            return data.rate.toFixed(3);
+                        }
+                    },
+
+                    {
+                        "data": null,
+                        "className": "rightalign qty",
+                        "render": function (data) {
+                            console.log(data);
+                            return data.grnQty.toFixed(3);
+                        }
+                    },
+                    { "data": "cUnit", "name": "CUnit", "autoWidth": true, },
+                    {
+                        "data": null,
+                        "className": "rightalign actualrate",
+                        "render": function (data) {
+                            return data.fUnitRate.toFixed(3);
+                        }
+                    },
+                    {
+                        "data": null,
+                        "render": function (data) {
+                            if (@Context.Session.GetInt32("allowedit") == 1) {
+                                return '<input type="text" value=' + data.fUnitRate.toFixed(2) + ' class="ratewidth rate rightalign"/>';
+                            }
+                            return "NA"
+                        }
+                    },
+                    {
+                        "data": null,
+                        "className": "rightalign amount",
+                        "render": function (data) {
+                            return (data.fUnitRate * data.grnQty).toFixed(3);
+                        }
+                    },
+                    {
+                        "data": null,
+                        "className": "rightalign",
+                        "render": function (data) {
+                            return data.freightAmount.toFixed(3);
+                        }
+                    },
+                  
+                    {
+                        "data": null,
+                        "className": "rightalign",
+                        "render": function (data) {
+                            return data.otherAmoumt.toFixed(3);
+                        }
+                    },
+
+                    { "data": "taxFullName", "name": "TaxFullName", "autoWidth": true },
+                    {
+                        "data": null,
+                        "className": "rightalign",
+                        "render": function (data) {
+                            return data.cgstAmt.toFixed(3);
+                        }
+                    },
+                    {
+                        "data": null,
+                        "className": "rightalign",
+                        "render": function (data) {
+                            return data.sgstAmt.toFixed(3);
+                        }
+                    },
+                    {
+                        "data": null,
+                        "className": "rightalign",
+                        "render": function (data) {
+                            return data.igstAmt.toFixed(3);
+                        }
+                    },
+                    {
+                        "data": null,
+                        "className": "rightalign",
+                        "render": function (data) {
+                            return data.amtAfterTax.toFixed(3);
+                        }
+                    },
+
+                    { "data": "grnQtySide", "name": "GRNQtySide", "autoWidth": true, "className": "rightalign" },
+                    { "data": "grnType", "name": "GRNType", "autoWidth": true },
+                    { "data": "sourceBranchName", "name": "SourceBranchName", "autoWidth": true },
+                    {
+                        "data": null,
+                        "orderable": false,
+                        "className": "rightalign noExl mrp",
+                        "render": function (data, meta, type, row) {
+                            if (@Context.Session.GetInt32("allowcancel") == 1) {
+                                if (data.cancelStatus == 0 && data.verify == 0) {
+                                    return '<a href= "#" onclick = "showJqueryDialogForCancel(' + data.grnid + ');" ><img src = "' + "@Url.Content("~/images/cancel.png")" + '" ></a>';
+                                }
+                                else {
+                                    return "";
+                                }
+                            } else {
+                                return 'NA'
+                            }
+                        }
+
+                    },
+                    { "data": "userName", "name": "UserName", "autoWidth": true, },
+                    { "data": "categoryName", "name": "CategoryName", "autoWidth": true, },
+                    { "data": "subCategoryName", "SubCategoryName": "UserName", "autoWidth": true, },
+                    { "data": "grnid", "name": "GRNID", "autoWidth": true, "className": "hidden grnid noExl" },
+                    { "data": "grnChildID", "name": "GRNChildID", "autoWidth": true, "className": "hidden grnchildid noExl" },
+                ],
+                "footerCallback": function (row, data, start, end, display) {
+                    var api = this.api();
+                    var totalsunitQty = 0;
+                    var totalfunitQty = 0;
+                    var totalamount = 0;
+                    var totalfreightAmount = 0;
+                    var totalotherAmoumt = 0;
+                    var totalcgstAmt = 0;
+                    var totalsgstAmt = 0;
+                    var totaligstAmt = 0;
+                    var totalamtAfterTax = 0;
+
+                    data.forEach(element => {
+                        totalsunitQty += parseFloat(element.grnQtySuppUnit);
+                        totalfunitQty += parseFloat(element.grnQty);
+                        totalamount += parseFloat(element.fUnitRate * element.grnQty);
+                        totalfreightAmount += parseFloat(element.freightAmount);
+                        totalotherAmoumt += parseFloat(element.otherAmoumt);
+                        totalcgstAmt += parseFloat(element.cgstAmt);
+                        totalsgstAmt += parseFloat(element.sgstAmt);
+                        totaligstAmt += parseFloat(element.igstAmt);
+                        totalamtAfterTax += parseFloat(element.amtAfterTax);
+                    });
+                    $(api.column(21).footer()).html(totalsunitQty.toFixed(3));
+                    $(api.column(24).footer()).html(totalfunitQty.toFixed(3));
+                    $(api.column(28).footer()).html(totalamount.toFixed(3));
+                    $(api.column(29).footer()).html(totalfreightAmount.toFixed(3));
+                    $(api.column(30).footer()).html(totalotherAmoumt.toFixed(3));
+                    $(api.column(32).footer()).html(totalcgstAmt.toFixed(3));
+                    $(api.column(33).footer()).html(totalsgstAmt.toFixed(3));
+                    $(api.column(34).footer()).html(totaligstAmt.toFixed(3));
+                    $(api.column(35).footer()).html(totalamtAfterTax.toFixed(3));
+                },
+                "drawCallback": function (settings) {
+                    if ($('#WTDataTable tbody tr').length === 1) {
+                        $('#WTDataTable tfoot tr').hide();
+                        $('#WTDataTable tfoot th').hide();
+                    } else {
+                        $('#WTDataTable tfoot tr').show();
+                        $('#WTDataTable tfoot th').show();
+                    }
+                }
+            });
+        };
+    </script>
+}
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+        $("#Rate").hide();
+
+        if ($('#WTDataTable tbody tr').length === 0) {
+            $('#WTDataTable tfoot tr').hide();
+            $('#WTDataTable tfoot th').hide();
+        } else {
+            $('#WTDataTable tfoot tr').show();
+            $('#WTDataTable tfoot th').show();
+        }
+    });
+</script>
+
+<div class="row clearleft-custom flow-offset-1">
+    <div class="col-xs-12 col-sm-6 col-lg-3">
+        <div class="thumbnail thumbnail-mod-1 bordernone">
+            <div class="form">
+                <p class="contact">@Html.LabelFor(a => a.BranchId)</p>
+                @Html.DropDownListFor(a => a.BranchId, new SelectList(Model.BranchList, "Value", "Text", Model.BranchId), "-- Select --", new { @required = "true", id = "cbo_branch", @class = "selectpicker show-tick" })
+
+                <p class="contact">@Html.LabelFor(a => a.SessionYear)</p>
+                @Html.DropDownListFor(a => a.SessionYear, new SelectList(Model.SessionList, "Value", "Text", Model.SessionYear), "-- Select --", new { id = "cbo_session", @class = "selectpicker show-tick" })
+
+                <p class="contact">@Html.LabelFor(a => a.MonthId)</p>
+                @Html.DropDownListFor(a => a.MonthId, new SelectList(Model.MonthList, "Value", "Text", Model.MonthId), "-- Select --", new { id = "cbo_month", @class = "selectpicker show-tick" })
+
+                <p class="contact">@Html.LabelFor(a => a.YearName)</p>
+                @Html.DropDownListFor(a => a.YearName, new SelectList(Model.YearList, "Value", "Text", Model.YearName), "-- Select --", new { id = "cbo_year", @class = "selectpicker show-tick" })
+               
+                <p class="contact">@Html.LabelFor(a => a.SupplierID)</p>
+                @Html.DropDownListFor(a => a.SupplierID, new SelectList(Model.SupplierList, "Value", "Text", Model.SupplierID), "-- Select --", new { @required = "true", id = "cbo_supplier", @class = "selectpicker show-tick" })
+
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xs-12 col-sm-6 col-lg-3">
+        <div class="thumbnail thumbnail-mod-1 bordernone">
+            <div class="form">
+                <p class="contact">@Html.LabelFor(a => a.RMCategoryID)</p>
+                @Html.DropDownListFor(a => a.RMCategoryID, new SelectList(Model.RMCategoryList, "Value", "Text", Model.RMCategoryID), "-- Select --", new { @class = "selectpicker show-tick " })
+
+                <p class="contact">@Html.LabelFor(a => a.RMSubCategoryID)</p>
+                @Html.DropDownListFor(a => a.RMSubCategoryID, new SelectList(Model.RMSubCategoryList, "Value", "Text", Model.RMSubCategoryID), "-- Select --", new { @class = "selectpicker show-tick " })
+
+                <p class="contact">@Html.LabelFor(x => x.PONO)</p>
+                @Html.TextBoxFor(x => x.PONO, new { @placeholder = "PO No like" })
+                <p class="contact">@Html.LabelFor(x => x.BillNo)</p>
+                @Html.TextBoxFor(x => x.BillNo, new { @placeholder = "Bill No like" })
+
+                <p class="contact">@Html.LabelFor(x => x.ChallanNo)</p>
+                @Html.TextBoxFor(x => x.ChallanNo, new { @placeholder = "Challan No like" })
+                <p class="contact">@Html.LabelFor(x => x.RMName)</p>
+                @Html.TextBoxFor(x => x.RMName, new { @placeholder = "RM Name & Code like" })
+
+            </div>
+        </div>
+    </div>
+    <div class="col-xs-12 col-sm-6 col-lg-3">
+        <div class="thumbnail thumbnail-mod-1 bordernone">
+            <div class="form">
+
+                <p class="contact">@Html.LabelFor(x => x.GRNNO)</p>
+                @Html.TextBoxFor(x => x.GRNNO, new { @placeholder = "GRN No like" })
+                <p class="contact">
+                    <label>Source Branch</label>
+                </p>
+                @Html.DropDownListFor(a => a.SourceBranchId, new SelectList(Model.BranchList, "Value", "Text", Model.SourceBranchId), "-- Select --", new { @required = "true", id = "cbo_sourcebranch", @class = "selectpicker show-tick" })
+                <p class="contact">@Html.LabelFor(a => a.UserID)</p>
+                @Html.DropDownListFor(a => a.UserID, new SelectList(Model.UserList, "Value", "Text", Model.UserID), "-- Select --", new { @required = "true", id = "cbo_user", @class = "selectpicker show-tick " })
+
+                <p class="contact"><label>GRN Type</label></p>
+                @Html.DropDownListFor(a => a.PO_JobWork, new SelectList(Model.GRNTypeList, "Value", "Text", Model.PO_JobWork), "-- Select --", new { @class = "selectpicker show-tick" })
+
+            </div>
+        </div>
+    </div>
+    <div class="col-xs-12 col-sm-6 col-lg-3">
+        <div class="thumbnail thumbnail-mod-1 bordernone">
+            <div class="form">
+
+                <p class="contact">@Html.LabelFor(a => a.GRNDateFrom) </p>
+                @Html.CheckBoxFor(x => x.ChkGRNDateFrom, new { @class = "chksearch" })
+                @Html.TextBoxFor(a => a.GRNDateFrom, "{0:yyyy-MM-dd}", new { @class = "datesearch", @type = "date", @disabled = "true" })
+
+                <p class="contact">@Html.LabelFor(a => a.GRNDateTo) </p>
+                @Html.CheckBoxFor(x => x.ChkGRNDateTo, new { @class = "chksearch", @disabled = "true" })
+                @Html.TextBoxFor(a => a.GRNDateTo, "{0:yyyy-MM-dd}", new { @class = "datesearch", @type = "date", @disabled = "true" })
+                @* <p class="contact">&nbsp;</p>*@
+                <input type="submit" value="Search" class="" id="search" style="width:28%;" />
+                <input type="submit" value="Excel" class="" id="excel" style="width:29%;" />
+                <a href="@Url.Action("BillEntry", "GRN" , new { @area = "GRN" }) " target='_blank' style="display:inline;"> <input type="submit" value="BillEntry" class="" id="" style="width:28%;" /> </a>
+
+                <p class="contact">&nbsp;</p>
+                <input type="submit" value="Rate Upadte" class="" id="Rate" style="width:40%; display:none" />
+
+            </div>
+        </div>
+    </div>
+</div>
+<div id="billentry"></div>
+<div id="billpending"></div>
+@*<div id="GRNList" style="height:300px; overflow:auto; border:groove;"></div>*@
+
+<table id="WTDataTable" class="table table-striped table-bordered dt-responsive nowrap" width="100%" cellspacing="0">
+    <thead>
+        <tr>
+            <th>Del</th>
+            <th>Edit</th>
+            <th>Upload</th>
+            <th>Print</th>
+            <th>GRN No.</th>
+         @*    <th>Bill Entry</th> *@
+            <th class="hide">Edit(Currency)</th>
+            <th>GRN Date</th>
+            <th>Receive Branch</th>
+            <th>Supplier</th>
+            <th>Shop Details</th>
+            <th>Bill</th>
+            <th>Bill Dt.</th>
+            <th>Challan</th>
+            <th>Challan Dt.</th>
+            <th>Reference Number</th>
+            <th>Remark</th>
+            <th>PONO/JWNO</th>
+            <th>Code</th>
+            <th>RM</th>
+            <th>Details QC</th>
+            <th>Batch/LotNo.</th>
+            <th>Qty(SUnit)</th>
+            <th>Unit</th>
+            <th>Rate</th>
+            <th>Qty(FUnit)</th>
+            <th>Unit</th>
+            <th>FUnitRate</th>
+            <th>New Rate</th>
+            <th>Amount</th>
+            <th>Freight Amount</th>
+            <th>Other Amount</th>
+            <th>Tax</th>
+            <th>CGSTAmt</th>
+            <th>SGSTAmt	</th>
+            <th>IGSTAmt</th>
+            <th>AmtAfterTax</th>
+            <th>SideQty</th>
+            <th>GRN Type</th>
+            <th>Source Branch</th>
+            <th>Cancel</th>
+            <th>User Name</th>
+            <th>Category</th>
+            <th>Sub Category</th>
+            <th class="hidden noExl"></th>
+            <th class="hidden noExl"></th>
+        </tr>
+    </thead>
+    <tbody></tbody>
+    <tfoot>
+        <tr>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+           @*  <th></th> *@
+        </tr>
+    </tfoot>
+</table>
+<script src="~/js/table2excel.js" type="text/javascript"></script>
+<script type="text/javascript">
+    $(function () {
+        $("#excel").click(function () {
+            //alert("excel");
+            $(".table").table2excel({
+                filename: "ERPExcel"
+            });
+        });
+    });
+</script>
+
+<link href="~/datatables/css/dataTables.bootstrap4.min.css" rel="stylesheet" />
+<script src="~/datatables/js/jquery.dataTables.min.js"></script>
+<script src="~/datatables/js/dataTables.bootstrap4.min.js"></script>
+
+
+<div id="dialog-confirm" title="Cancel Confirmation" style="display:none;">
+    <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;"></span>GRN will be Cancel.Are you sure?</p>
+</div>
+<div id="dialog-confirm-delete" title="Cancel Confirmation" style="display:none;">
+    <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;"></span>GRN will be Delete.Are you sure?</p>
+</div>
+<div id="dataConfirmModal" class="modal" role="dialog" aria-labelledby="dataConfirmLabel" aria-hidden="true">
+    <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+        <h3 id="dataConfirmLabel"> Please Confirm</h3>
+    </div><div class="modal-body"></div><div class="modal-footer"><button class="btn" data-dismiss="modal" aria-hidden="true">Cancel</button><a class="btn btn-primary" id="dataConfirmOK">OK</a></div>
+</div>
+
+<div id="upload" title="Upload Files" style="display:none;">
+    <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;"></span></p>
+</div>
+
+
+<script type="text/javascript">
+    function showJqueryDialogForCurrencyEdit(id) {
+        $.ajax({
+            cache: false,
+            url: '@Url.Action("CheckForEditCurrency")',
+            type: "GET",
+            data: { id: id },
+            dataType: 'JSON',
+            success: function (data) {
+                if (data == "200") {
+                    window.location.href = '@Url.Action("EditGRN", "GRN")/' + id;
+                }
+                else {
+                    alert(data);
+                }
+            },
+        });
+    }
+    function showJqueryDialog(id) {
+        $("#dialog-confirm-delete").dialog({
+            resizable: false,
+            height: "auto",
+            width: 400,
+            modal: true,
+            buttons: {
+                "Yes": function () {
+                    $.ajax({
+                        cache: false,
+                        url: '@Url.Action("DeleteGRNChid")',
+                        type: "GET",
+                        data: { id: id },
+                        dataType: 'JSON',
+                        success: function (data) {
+                            alert(data);
+                            $("#search").click();
+                        },
+                    });
+                    $(this).dialog("close");
+                    //ShowSuccess("Delete Sucessfully.");
+    @*window.location.href = '@Url.Action("ProductList", "Product")';*@
+                                                                                                            },
+                Cancel: function () {
+                    $(this).dialog("close");
+                }
+            }
+        });
+    }
+
+    function showJqueryDialogForCancel(id) {
+        //alert("abc");
+        $("#dialog-confirm").dialog({
+            resizable: false,
+            height: "auto",
+            width: 400,
+            modal: true,
+            buttons:
+            {
+                "Yes": function () {
+                    $.ajax({
+                        cache: false,
+                        url: '@Url.Action("PutGRNStatus")',
+                        type: "GET",
+                        data: { grnid: id },
+                        dataType: 'JSON',
+                        success: function (data) {
+                        },
+                    });
+                    $(this).dialog("close");
+                    window.location.href = '@Url.Action("GRNList", "GRN")';
+                },
+                Cancel: function () {
+                    $(this).dialog("close");
+                }
+            }
+        });
+    }
+
+    function uploadfiles(grnid) {
+        //alert(grnid);
+        var argument = "?id=" + grnid;
+        var url = '@Url.Action("Upload", "GRN")' + argument;
+
+        $("#upload").dialog({
+            title: 'Upload Files',
+            autoOpen: false,
+            resizable: false,
+            height: 550,
+            width: 1250,
+            show: { effect: 'drop', direction: "up" },
+            modal: true,
+            draggable: true,
+            open: function (event, ui) {
+                $(this).load(url);
+            },
+            close: function (event, ui) {
+                $(this).dialog('close');
+    @*window.location.href = '@Url.Action("GRNList", "GRN")';*@
+                                                                                                        }
+        });
+        $("#upload").dialog('open');
+        return false;
+    }
+
+    function billentry(grnid) {
+        var url = '@Url.Action("BillEntryForGRN", "GRN")';
+        $("#billentry").dialog({
+            title: 'Bill (Details)',
+            autoOpen: false,
+            resizable: false,
+            height: 360,
+            width: 800,
+            show: { effect: 'drop', direction: "up" },
+            modal: true,
+            draggable: true,
+            open: function (event, ui) {
+                $(this).load(url, { grnid: grnid });
+            },
+            close: function (event, ui) {
+                $(this).dialog('close');
+            }
+        });
+        $("#billentry").dialog('open');
+        return false;
+    };
+
+</script>

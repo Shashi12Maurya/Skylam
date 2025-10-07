@@ -1,0 +1,582 @@
+﻿@model ERP.Domain.Entities.FinishGoodsDashboardModel;
+@using Microsoft.AspNetCore.Http;
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "FG Inventory Dashboard";
+}
+@section Scripts {
+    <script type="text/javascript">
+
+        $(document).on('keydown', '#daysDispatch, #daysStock', function (e) { -1 !== $.inArray(e.keyCode, [46, 8, 9, 27, 13, 110, 190]) || (/65|67|86|88/.test(e.keyCode) && (e.ctrlKey === true || e.metaKey === true)) && (!0 === e.ctrlKey || !0 === e.metaKey) || 35 <= e.keyCode && 40 >= e.keyCode || (e.shiftKey || 48 > e.keyCode || 57 < e.keyCode) && (96 > e.keyCode || 105 < e.keyCode) && e.preventDefault() });
+
+        </script>
+        }
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Sales Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .card h6 {
+            font-size: 14px;
+            margin-bottom: 0;
+        }
+
+        .card small {
+            font-size: 12px;
+            color: #eee;
+        }
+
+        .chart-container {
+            min-height: 300px;
+        }
+
+        .bg-custom-teal {
+            background-color: #33b5b5;
+            color: white;
+        }
+
+        #chartTrend, #chartMonthWise {
+            border: 1px solid #ccc;
+            padding: 15px;
+            border-radius: 10px;
+            background-color: #f9f9f9;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="container mt-4">
+        <h2 class="mb-4">📈 FG Inventory Dashboard</h2>
+
+        <!-- Summary Cards -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card text-white bg-primary">
+                    <div class="card-body">
+                        <h6>No Of Article</h6>
+                        <small>Year to Date</small>
+                        <h4>@Model.TotalNoOfArticle</h4>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-success">
+                    <div class="card-body">
+                        <h6>Stock Value</h6>
+                        <small>@DateTime.Now.ToString("MMMM yyyy")</small>
+                        <h4>₹ @Model.TotalStockValue.ToString("0.00") Cr</h4>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-custom-teal">
+                    <div class="card-body">
+                        <h6>Total Stock</h6>
+                        <small>@DateTime.Now.AddDays(-1).ToString("MMMM d, yyyy")</small>
+                        <h4>@Model.TotalStock</h4>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-warning">
+                    <div class="card-body">
+                        <h6>Ageing Stock</h6>
+                        <small>@DateTime.Now.ToString("MMMM d yyyy")</small>
+                        <h4>@Model.AgeingStockCount</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+      @*   <!-- RM Minimum level -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card mb-4">
+                    <div class="card-body" style="top:0px;margin-bottom:10px;">
+                        <h4 class="text-center">A Grade Products Below Minimum Stock Level Based on 90-Day Dispatch Trend and 15-Day Stock Threshold</h4>
+                        <div id="BelowAvgDispatchDiv" style="min-height: 400px; overflow-y: auto; overflow-x: hidden; top: 0px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div> *@
+        <!-- RM Minimum level -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card mb-4">
+                    <div class="card-body">
+
+                        <h5 class="text-center">
+                            A Grade Products Below Minimum Stock Level Based on
+                            <input id="daysDispatch" value="90" min="1" style="width: 60px; text-align: center;" class="mx-1" />
+                            Day Dispatch Trend and
+                            <input id="daysStock" value="15" min="1" style="width: 60px; text-align: center;" class="mx-1" />
+                            Day Stock Threshold
+                            <button class="btn btn-sm btn-primary ml-3" onclick="FunBelowAvgDispatchReport()">Search</button>
+                            <button class="btn btn-sm btn-primary ml-3" id="excel" style="width: 6%;">Excel</button>
+                        </h5>
+
+                        <div id="BelowAvgDispatchDiv" style="min-height: 400px; overflow-y: auto; overflow-x: hidden;"></div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-12">
+                <div class="card mb-4">
+                    <div class="card-body" style="top:0px;margin-bottom:10px;">
+                        <button class="btn btn-sm btn-primary ml-3" id="excel1" style="width: 6%;">Excel</button>
+                        <h4 class="text-center">Product Stock Category  Wise</h4>
+                        <div id="ProductCateStockWise" style="min-height: 400px; overflow-y: auto; overflow-x: hidden; top: 0px;"></div>
+
+                        <div id="PRDCatWiseChartDiv"
+                             style="min-height: 400px; background-color: #f9f9f9; border-radius: 6px; margin-bottom: 20px;">
+                        </div>
+
+
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Charts Section -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h4 class="text-center">Thickness Wise Stock</h4>
+                        <div id="chartThicknessdiv" style="min-height: 400px; margin-bottom: 10px; background-color: #f9f9f9; border-radius: 6px;"></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-body">
+                        <h4 class="text-center">Master Finish Wise Stock</h4>
+                        <div id="chartMasterFinishdiv" style="min-height: 400px; background-color: #f9f9f9; border-radius: 6px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detailed Report Links -->
+        <div class="card">
+            <div class="card-header">📋 Detailed Reports</div>
+            <div class="card-body">
+                <ul class="list-group">
+                    <li class="list-group-item"><a href="@Url.Content("~/MISReports/ProductStockOfAllUnit/ProductStockOfAllUnit")" target="_blank">1.1 Product Stock Of Article Wise Unit</a></li>
+                    <li class="list-group-item"><a href="@Url.Content("~/MISReports/ProductStockOfAllUnit/ProductStockOfCateWise")" target="_blank">1.2 Product Stock Category Wise Unit</a></li>
+                    <li class="list-group-item"><a href="@Url.Content("~/NonMovingProduct/NonMovingProduct/NonMovingProductReport")" target="_blank">1.3 NonMoving Product</a></li>
+                    <li class="list-group-item"><a href="@Url.Content("~/ProductOpeningStock/ProductOpeningStock/ProductStockList")" target="_blank">1.4 Product Stock List</a></li>
+                    <li class="list-group-item"><a href="@Url.Content("~/ProductOpeningStock/ProductOpeningStock/MinimumLevelReport")" target="_blank">1.5 Minimum Level Report</a></li>
+                    <li class="list-group-item"><a href="@Url.Content("~/Product/Product/ProductLedger")" target="_blank">1.5 Product Ledger</a></li>
+                    <li class="list-group-item"><a href="@Url.Content("~/MISReports/AgingReport/AgingList")" target="_blank">1.6 Aging Report</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart.js CDN -->
+    <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+
+
+
+    <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+    <script>
+        google.charts.load('current', { packages: ['corechart'] });
+        google.charts.setOnLoadCallback(loadCategoryChart);
+
+        function loadCategoryChart() {
+            $.ajax({
+                url: '@Url.Action("GetViewProductStockChart", "SuperAdminDashBoard")', // Replace with your actual URL
+                type: 'GET',
+                dataType: 'json',
+                success: function (data) {
+                    drawCategoryStockChart(data);
+                },
+                error: function () {
+                    alert("Error loading chart data.");
+                }
+            });
+        }
+
+        function drawCategoryStockChart(data) {
+            // Step 1: Transform data into category-grade map
+            const categoryMap = {};
+
+            data.forEach(item => {
+                const category = item.productCategoryName || 'Unknown';
+                const grade = item.gradeCode?.toUpperCase();
+                const stock = parseInt(item.currentStock);
+
+                if (isNaN(stock)) return; // Skip invalid stock
+
+                if (!categoryMap[category]) {
+                    categoryMap[category] = { A: 0, B: 0 };
+                }
+
+                if (grade === "A") {
+                    categoryMap[category].A += stock;
+                } else if (grade === "B") {
+                    categoryMap[category].B += stock;
+                }
+            });
+
+            // Step 2: Build data array for Google Chart
+            const dataArray = [['Category', 'Grade A', { role: 'annotation' }, 'Grade B', { role: 'annotation' }]];
+
+            for (const [category, grades] of Object.entries(categoryMap)) {
+                const gradeA = grades.A || 0;
+                const gradeB = grades.B || 0;
+
+                // ✅ Skip categories with no stock
+                if (gradeA === 0 && gradeB === 0) continue;
+
+                dataArray.push([
+                    category,
+                    gradeA,
+                    `${gradeA}`,   // ✅ Only value, no (A)
+                    gradeB,
+                    `${gradeB}`    // ✅ Only value, no (B)
+                ]);
+            }
+
+            console.log(categoryMap);
+            console.log(dataArray);
+
+            // Step 3: Draw chart
+            const dataTable = google.visualization.arrayToDataTable(dataArray);
+
+            const options = {
+                title: '',
+                chartArea: { width: '75%', height: '65%' },
+                hAxis: {
+                    title: '',
+                    slantedText: true,
+                    slantedTextAngle: 15,
+                    textStyle: { fontSize: 12 },
+                    titleTextStyle: { fontSize: 14 }
+                },
+                vAxis: {
+                    title: '',
+                    minValue: 0,
+                    gridlines: { count: 8 },
+                    textStyle: { fontSize: 12 },
+                    titleTextStyle: { fontSize: 14 }
+                },
+                legend: {
+                    position: 'top',
+                    textStyle: { fontSize: 12 }
+                },
+                annotations: {
+                    alwaysOutside: true,
+                    textStyle: {
+                        fontSize: 11,
+                        color: '#000',
+                        auraColor: 'none'
+                    }
+                },
+                colors: ['#519AD5', '#9FC2A0'],
+                bar: { groupWidth: '60%' },
+                isStacked: false
+            };
+
+            const chart = new google.visualization.ColumnChart(document.getElementById('PRDCatWiseChartDiv'));
+            chart.draw(dataTable, options);
+        }
+
+    </script>
+    <script type="text/javascript">
+        google.charts.load('current', { packages: ['corechart'] });
+                google.charts.setOnLoadCallback(function () {
+            ThicknessData();
+            MasterFinishData();
+        });
+
+           function ThicknessData() {
+            console.log("thicknessData");
+            $.ajax({
+                url: '@Url.Action("GetViewProductStockThicknessWise", "SuperAdminDashBoard", new { Area = "SuperAdminDashBoard" })',
+                dataType: "json",
+                type: "GET",
+                success: function (data) {
+                    ThicknessChart(data);
+                    return false;
+                }
+            });
+            return false;
+        }
+            function ThicknessChart(data) {
+            var dataArray = [
+                ['Thickness', 'CurrentStock']
+            ];
+            var total = 0;
+            data.sort(function (a, b) {
+                return b.currentStock - a.currentStock;
+            });
+
+            $.each(data, function (i, item) {
+                dataArray.push([item.thickness, item.currentStock]);
+                total += item.currentStock;  // Calculate total dispatch count
+            });
+            console.log("thicknessData");
+            console.log(dataArray);
+            var data = google.visualization.arrayToDataTable(dataArray);
+            var view = new google.visualization.DataView(data);
+
+            // Convert total into words
+            var totalInWords = numberToWords(total).toUpperCase();
+
+            var options = {
+                title: 'Total: ' + total + ' , ' + totalInWords,  // Add total in words to the title
+                is3D: false,
+                pieHole: 0.4,
+                legend: {
+                    position: 'labeled',  // Add labels to each slice with thickness
+                    alignment: 'center',  // Align legend items
+                    textStyle: {
+                        fontSize: 16
+                    }
+                },
+                pieSliceText: 'value', // Display the value (current stock) directly on the pie slices
+                tooltip: {
+                    trigger: 'selection'  // Display tooltip only on selection
+                }
+            };
+            var chart = new google.visualization.PieChart(document.getElementById('chartThicknessdiv'));
+            chart.draw(data, options);
+            return false;
+        }
+
+            function MasterFinishData() {
+            console.log("MasterFinishData");
+            $.ajax({
+                url: '@Url.Action("GetViewProductStockMasterFinishWise", "SuperAdminDashBoard", new { Area = "SuperAdminDashBoard" })',
+                dataType: "json",
+                type: "GET",
+                success: function (data) {
+                    MasterFinishChart(data);
+                    return false;
+                }
+            });
+            return false;
+        }
+
+        function MasterFinishChart(data) {
+            var dataArray = [
+                ['MasterFinish', 'CurrentStock']
+            ];
+            var total = 0;
+            data.sort(function (a, b) {
+                return b.currentStock - a.currentStock;
+            });
+
+            $.each(data, function (i, item) {
+                dataArray.push([item.masterFinish + ' (' + item.currentStock + ')', item.currentStock]);
+                total += item.currentStock;  // Calculate total dispatch count
+            });
+            console.log("MasterFinishData");
+            console.log(dataArray);
+            var data = google.visualization.arrayToDataTable(dataArray);
+            var view = new google.visualization.DataView(data);
+            // Convert total into words
+            var totalInWords = numberToWords(total).toUpperCase();
+
+            var options = {
+                title: 'Total: ' + total + ' ' + totalInWords,  // Add total in words to the title
+                chartArea: { width: '60%' },  // Increase width for better visibility
+                hAxis: {
+                    title: 'Stock',
+                    minValue: 0
+                },
+                vAxis: {
+                    title: 'Finish'
+                },
+                legend: { position: 'none' },
+            };
+
+            var chart = new google.visualization.BarChart(document.getElementById('chartMasterFinishdiv'));
+            chart.draw(data, options);
+            return false;
+        }
+                function numberToWords(num) {
+            var a = [
+                '', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'
+            ];
+            var b = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+
+            var numberWords = function (n) {
+                if (n < 20) return a[n];
+                if (n < 100) return b[Math.floor(n / 10)] + (n % 10 !== 0 ? '-' + a[n % 10] : '');
+                if (n < 1000) return a[Math.floor(n / 100)] + ' hundred' + (n % 100 !== 0 ? ' and ' + numberWords(n % 100) : '');
+                return '';
+            };
+
+            if (num === 0) return 'zero';
+
+            let crore = Math.floor(num / 10000000);
+            num %= 10000000;
+            let lac = Math.floor(num / 100000);
+            num %= 100000;
+            let thousand = Math.floor(num / 1000);
+            num %= 1000;
+            let hundred = Math.floor(num / 100);
+            num %= 100;
+
+            let result = '';
+            if (crore > 0) result += numberWords(crore) + ' crore ';
+            if (lac > 0) result += numberWords(lac) + ' lac ';
+            if (thousand > 0) result += numberWords(thousand) + ' thousand ';
+            if (hundred > 0) result += numberWords(hundred) + ' hundred ';
+            if (num > 0) result += 'and ' + numberWords(num);
+
+            return result.trim();
+        }
+        // function FunBelowAvgDispatchReport() {
+        //         $('#BelowAvgDispatchDiv').html('');      // Clear and hide initially
+        //         $('#loading').show();                    // Show loading spinner
+
+        //         var url = '@Url.Action("GetBelowAvgDispatchReport_Partial", "SuperAdminDashBoard")';
+        //         $('#BelowAvgDispatchDiv').load(url, function () {
+        //                $("#BelowAvgDispatchDataTable").DataTable({
+        //              aLengthMenu: [
+        //                  [10, 25, 50, 100, 500, 1000, 2500, 5000, 10000],
+        //                  [10, 25, 50, 100, 500, 1000, 2500, 5000, 10000]
+        //              ],
+        //               orderMulti: false,  // Disable multi-column ordering
+        //             searching: true     // ✅ Enable search box
+        //         });
+        //             $('#loading').hide();               // Hide loading
+        //         });
+        //     }
+
+        //         function FunBelowAvgDispatchReport() {
+        //     $('#BelowAvgDispatchDiv').html('');
+        //     $('#loading').show();
+
+        //     var daysDispatch = $('#daysDispatch').val();
+        //     var daysStock = $('#daysStock').val();
+
+        //     var url = '@Url.Action("GetBelowAvgDispatchReport_Partial", "SuperAdminDashBoard")';
+
+        //     // Append parameters as query string
+        //     url += '?dispatchDays=' + daysDispatch + '&stockDays=' + daysStock;
+
+        //     $('#BelowAvgDispatchDiv').load(url, function () {
+        //         $("#BelowAvgDispatchDataTable").DataTable({
+        //             aLengthMenu: [
+        //                 [10, 25, 50, 100, 500, 1000, 2500, 5000, 10000],
+        //                 [10, 25, 50, 100, 500, 1000, 2500, 5000, 10000]
+        //             ],
+        //             orderMulti: false,
+        //             searching: true
+        //         });
+        //         $('#loading').hide();
+        //     });
+        // }
+       function FunBelowAvgDispatchReport() {
+            $('#BelowAvgDispatchDiv').html('');
+            $('#loading').show();
+
+            var daysDispatch = $('#daysDispatch').val();
+            var daysStock = $('#daysStock').val();
+
+            var url = '@Url.Action("GetBelowAvgDispatchReport_Partial", "SuperAdminDashBoard")';
+            url += '?dispatchDays=' + daysDispatch + '&stockDays=' + daysStock;
+
+            $('#BelowAvgDispatchDiv').load(url, function () {
+                $("#BelowAvgDispatchDataTable").DataTable({
+                    aLengthMenu: [
+                        [10, 25, 50, 100, 500, 1000],
+                        [10, 25, 50, 100, 500, 1000]
+                    ],
+                    orderMulti: false,
+                    searching: true
+                });
+                $('#loading').hide();
+            });
+        }
+
+
+            // $(function () {
+            //     $(document).ready(function(){
+            //         FunBelowAvgDispatchReport();
+            //     });
+            // });
+                    $(document).ready(function () {
+            // Call on page load
+            FunBelowAvgDispatchReport();
+
+            // Bind click event to Search button
+            // $('#btnSearchBelowAvgDispatch').on('click', function () {
+            //     FunBelowAvgDispatchReport();
+            // });
+        });
+
+
+        function ProductCateStockWiseReport() {
+            $('#ProductCateStockWise').html('');
+            $('#loading').show();
+
+            var url = '@Url.Action("GetProductCateStockWiseReport_Partial", "SuperAdminDashBoard")';
+
+            $('#ProductCateStockWise').load(url, function () {
+                if ($.fn.DataTable.isDataTable("#ProductCateStockWiseDataTable")) {
+                    $('#ProductCateStockWiseDataTable').DataTable().destroy();
+                }
+
+                $("#ProductCateStockWiseDataTable").DataTable({
+                    aLengthMenu: [
+                        [10, 25, 50, 100, 500, 1000, 2500, 5000, 10000],
+                        [10, 25, 50, 100, 500, 1000, 2500, 5000, 10000]
+                    ],
+                    orderMulti: false,
+                    searching: true
+                });
+
+                $('#loading').hide();
+            });
+        }
+
+
+        $(function () {
+            $(document).ready(function () {
+                ProductCateStockWiseReport();
+            });
+        });
+
+                $(function () {
+            $("#excel").click(function () {
+                // alert("excel");
+                $(".table").table2excel({
+                    filename: "ERPExcel"
+                });
+            });
+        });
+        $(function () {
+            $("#excel1").click(function () {
+                //alert("excel");
+                $(".table").table2excel({
+                    filename: "ERPExcel"
+                });
+            });
+        });
+
+
+    </script>
+</body>
+</html>
+<div id="loading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+    <p style="position: absolute; top: 30%; left: 45%; color: White;">
+        Loading, please wait...<img src="../../images/ajax-loading.gif" />
+    </p>
+</div>
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+<link href="~/datatables/css/dataTables.bootstrap4.min.css" rel="stylesheet" />
+<script src="~/datatables/js/jquery.dataTables.min.js"></script>
+<script src="~/datatables/js/dataTables.bootstrap4.min.js"></script>
+<script src="~/js/table2excel.js" type="text/javascript"></script>

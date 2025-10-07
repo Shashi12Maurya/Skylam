@@ -1,0 +1,64 @@
+﻿@model ERP.Web.Areas.Kit.Models.KitModel;
+@using Microsoft.AspNetCore.Http;
+@{
+    int rowNumber = 1;
+}
+<table id="childcheckedtable" width="63%" class="table table-striped table-bordered dt-responsive nowrap" cellspacing="0">
+    <thead>
+        <tr>
+            <th class="td-nowrap">SNo.</th>
+            <th class="td-nowrap">Name</th>
+            <th class="td-nowrap"> Qty</th>
+            <th class="td-nowrap">Use Qty</th>
+            <th class="hidden"></th>
+        </tr>
+    </thead>
+    <tbody id="childcheckedtablebody">
+        @foreach (var onerow in Model.ViewKitDetailsList)
+        {
+            <tr class="mainchild">
+                <td>@(rowNumber++)</td>
+                <td class="td-nowrap orderno">@onerow.Name</td>
+                <td class="rightalign qty">@onerow.Qty</td>
+                <td style="width: 80px;">
+                    <input type="number" disabled id="useqty" class="rightalign" />
+                </td>
+
+                <td class="hidden Productid">@onerow.ProductId</td>
+            </tr>
+        }
+
+    </tbody>
+</table>
+
+<style>
+    .table {
+        width: 53%;
+    }
+  
+</style>
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+    });
+    $(document).on('blur change', '#NoOfKit, .qty', function () {
+        var NoOfKit = parseFloat($('#NoOfKit').val()); 
+        $('#childcheckedtablebody tr').each(function () {
+            var row = $(this);
+            var KitQty = parseFloat(row.find('.qty').text());  
+            if (isNaN(KitQty) || KitQty === 0) {
+                return; 
+            }
+            var NoOfCorten = NoOfKit * KitQty;
+            row.find('#useqty').val(NoOfCorten);
+        });
+    });
+
+
+</script>
+
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>

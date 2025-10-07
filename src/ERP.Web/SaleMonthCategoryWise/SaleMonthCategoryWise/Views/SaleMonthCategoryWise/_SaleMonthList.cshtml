@@ -1,0 +1,52 @@
+﻿@using ERP.Domain.Entities;
+@using Microsoft.AspNetCore.Http;
+@model IEnumerable<ViewSaleMonthCategoryWise>
+@{
+    
+    string ReportServiceUrl = @Context.Session.GetString("crurl");
+   
+}
+
+<style>
+    .table-custom {
+        max-width: 400px;
+    }
+</style>
+
+<div class="form" style="font-size: small;">
+    <table id="WTList" class="table table-bordered dt-responsive nowrap table-custom" cellspacing="0">
+        <thead>
+            <tr>
+              
+                <th colspan="2" style="text-align: center;background: yellow;"> @DateTime.Now.ToString("dd-MM-yyyy")</th>
+            </tr>
+           @*  <tr>
+                <th>&nbsp;</th>
+                <th>&nbsp;</th>
+            </tr> *@                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            
+        </thead>
+        <tbody>
+            @foreach (var onerow in Model)
+            {
+                <tr>
+                    <td>@onerow.ProductSubCategoryName</td>
+                    <td class="rightalign">@onerow.Quantity</td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <td style="text-align: right;"><strong>Total:</strong></td>
+                <td class="rightalign">
+                    <strong>
+                        @Model.Sum(row => row.Quantity)
+                    </strong>
+                </td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+
+
+

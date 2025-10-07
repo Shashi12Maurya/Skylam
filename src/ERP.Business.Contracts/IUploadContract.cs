@@ -1,0 +1,10 @@
+﻿using ERP.Domain.Entities;
+using System.Threading.Tasks;
+
+namespace ERP.Business.Contracts
+{
+    public interface IUploadContract
+    {
+        Task<UploadDetails> Get();
+    }
+}

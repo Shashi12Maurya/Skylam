@@ -1,0 +1,23 @@
+﻿@model ERP.Domain.Entities.IssueRMforChangeMaster 
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "JW Completed List";
+}
+<p>
+    <strong>Completd JobWork List  &nbsp;&nbsp;&nbsp;&nbsp;  </strong> @*@Html.ActionLink("Issue RM For Change", "CreateRMforChange", "IssueRMForChange")*@ 
+</p>
+@*@Html.AjaxGrid(Url.Action("CompletedList_Partial"))*@
+@section Scripts {
+    <script type="text/javascript">
+        $(document).on('keyup', '.grid-search', function () {
+            //alert("query");
+            $('.mvc-grid').mvcgrid({
+                query: 'search=' + this.value,
+                reload: true
+            });
+        });
+    </script>
+}
+<div id="JWDetails"></div>
+

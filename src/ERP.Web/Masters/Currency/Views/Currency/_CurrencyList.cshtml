@@ -1,0 +1,110 @@
+﻿@using ERP.Domain.Entities;
+@model IEnumerable<CurrencyDetails>
+<table id="WTDataTable" class="table table-striped table-bordered dt-responsive nowrap" width="100%" cellspacing="0">
+    <thead>
+        <tr>
+            <th class="hidden">Cid</th>
+            <th class="edit_del_width">Edit</th>
+            <th class="edit_del_width">Delete</th>
+            <th>Currency</th>
+            <th>Short Name</th>
+            <th>Rate</th>
+            <th>Currency History</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (CurrencyDetails onerow in Model)
+        {
+            <tr>
+                <td class="hidden"> @onerow.Cid</td>
+                <td> <a href=@Url.Action("EditCurrency", "Currency", new { id = onerow.Cid }) target="_blank"> <img src=@Url.Content("~/images/edit.png")></a></td>
+                <td> <a href='#'> <img src=@Url.Content("~/images/delete.png") onclick=showJqueryDialog(@onerow.Cid);></a></td>
+                <td> @onerow.Cname</td>
+                <td> @onerow.Csname</td>
+                <td> @onerow.Crate</td>
+                <td class="edit_del_width"> <a href='#'> <img src=@Url.Content("~/images/view.png") onclick=showJqueryDialogViewCurrHistory(@onerow.Cid);></a></td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<div id="CurrencyHistory"></div>
+<!--jQuery Modal Div-->
+<div id="dialog-confirm" title="Delete Confirmation" style="display:none;">
+    <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;"></span>This items will be permanently deleted and cannot be recovered. Are you sure?</p>
+</div>
+
+
+<div id="dataConfirmModal" class="modal" role="dialog" aria-labelledby="dataConfirmLabel" aria-hidden="true">
+    <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+        <h3 id="dataConfirmLabel">Please Confirm</h3>
+    </div><div class="modal-body"></div><div class="modal-footer"><button class="btn" data-dismiss="modal" aria-hidden="true">Cancel</button><a class="btn btn-primary" id="dataConfirmOK">OK</a></div>
+</div>
+
+<!-- These methods are invoked at different stages of the AJAX call-->
+<script type="text/javascript">
+    function showJqueryDialog(id) {
+        $("#dialog-confirm").dialog({
+            resizable: false,
+            height: "auto",
+            width: 400,
+            modal: true,
+            buttons: {
+                "Yes": function () {
+
+                    $.ajax({
+                        cache: false,
+                        url: '@Url.Action("DeleteCurrency")',
+                        type: "GET",
+                        data: { id: id },
+                        dataType: 'JSON',
+                        success: function (data) {
+                        },
+                    });
+
+                    $(this).dialog("close");
+                    //ShowSuccess("Delete Sucessfully.");
+                    window.location.href = "../../currency/currency/currencyList";
+                },
+                Cancel: function () {
+                    $(this).dialog("close");
+                }
+            }
+        });
+    }
+
+    function showJqueryDialogViewCurrHistory(Cid) {      
+        var url = '@Url.Action("CurrencyHistoryList_Partial", "Currency")';
+         $("#CurrencyHistory").dialog({
+            title: 'Currency History',
+            autoOpen: false,
+            resizable: false,
+            height: 550,
+            width: 1250,
+            show: { effect: 'drop', direction: "up" },
+            modal: true,
+            draggable: true,
+            open: function (event, ui) {
+                $(this).load(url, { id: Cid });
+            },
+            close: function (event, ui) {
+                $(this).dialog('close');
+            }
+        });
+
+         $("#CurrencyHistory").dialog('open');
+        return false;
+    }
+
+    function showJavascriptDelete() {
+        var deleteUser = window.confirm('Are you sure you want to delete?');
+        if (deleteUser) {
+            //Logic to delete the item
+            alert('deleted');
+        }
+        else {
+            return false;
+        }
+    }
+</script>

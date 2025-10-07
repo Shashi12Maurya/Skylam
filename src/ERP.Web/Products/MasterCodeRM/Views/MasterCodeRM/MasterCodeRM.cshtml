@@ -1,0 +1,28 @@
+﻿@using ERP.Domain.Entities;
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = " List Of Master Code RM";
+}
+<div id="WTList"> </div>
+
+@section Scripts {
+    <script type="text/javascript">
+
+        $(document).ready(function () {
+            var url = '@Url.Action("MasterCodeList_Partial")';
+            $('#WTList').load(url, function () {
+                $("#WTDataTable").DataTable({
+                    aLengthMenu: [
+                        [15,20, 50, 100, 500, 1000],
+                        [15,20, 50, 100, 500, 1000]
+                    ],
+                });
+            });
+        });
+
+    </script>
+}
+
+<link href="~/datatables/css/dataTables.bootstrap4.min.css" rel="stylesheet" />
+<script src="~/datatables/js/jquery.dataTables.min.js"></script>
+<script src="~/datatables/js/dataTables.bootstrap4.min.js"></script>

@@ -1,0 +1,30 @@
+﻿
+@model ERP.Web.Areas.Product.Models.ProductModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "List Product Without Photo";
+}
+
+<p>
+    <strong>Product Without Photo List  &nbsp;&nbsp;&nbsp;&nbsp;  </strong> @*@Html.ActionLink("Create New Product", "CreateProduct", "Product")*@ @*&nbsp;&nbsp;&nbsp; Search Product  &nbsp;&nbsp;<input class="grid-search" />*@
+</p>
+
+
+<div id="WTList"> </div>
+@section Scripts {
+    <script type="text/javascript">
+
+        $(document).ready(function () {
+            var url = '@Url.Action("ProductWithoutPhotoList_Partial")';
+            $('#WTList').load(url, function () {
+                $("#WTDataTable").DataTable({
+
+                });
+            });
+        });
+
+    </script>
+}
+    <link href="~/datatables/css/dataTables.bootstrap4.min.css" rel="stylesheet" />
+    <script src="~/datatables/js/jquery.dataTables.min.js"></script>
+    <script src="~/datatables/js/dataTables.bootstrap4.min.js"></script>

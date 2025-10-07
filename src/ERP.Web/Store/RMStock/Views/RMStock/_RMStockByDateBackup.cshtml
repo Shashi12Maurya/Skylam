@@ -1,0 +1,90 @@
+﻿@using ERP.Domain.Entities;
+@model IEnumerable<RMStockAsOnDate>
+@{ int rowNumber = 1; }
+
+<table id="WTDataTable" class="table table-striped table-bordered dt-responsive nowrap" width="100%" cellspacing="0">
+    <thead>
+        <tr>
+            <th class="hidden noExl">Days</th>
+            <th class="edit_del_width">SNo.</th>
+           @* <th>ON Date</th>*@
+            <th>Code</th>
+            <th>RM</th>
+            <th>Stock</th>
+            <th>Amount(INR)</th>
+            
+        </tr>
+    </thead>
+    <tbody>
+        <tr><b>Calculate Date :</b>@Model.FirstOrDefault().ToDate.ToString("dd-MM-yyyy")</tr>
+        @foreach (RMStockAsOnDate onerow in Model)
+        {
+            <tr>
+                <td class="hidden noExl"> @onerow.RitemID</td>
+                <td >@(rowNumber++)</td>
+                @*<td class="td-nowrap"> @onerow.ToDate.ToString("dd-MM-yyyy")</td>*@
+                 <td class="td-nowrap rm"> @onerow.Code</td>
+                
+                 <td class=""> @onerow.Full_Name</td>
+                <td class="rightalign"> @onerow.CurrentStock.ToString("0.000")</td>
+                <td class="rightalign"> @onerow.StockAmount.ToString("0.000")</td>
+            </tr>
+           
+        }
+    </tbody>
+</table>
+
+<div id="Details"></div>
+<script type="text/javascript">
+    $(document).ready(function () {
+        $("#total").html('No of RM Found : @Model.Count()  of Rs. @Model.Sum(x=> x.StockAmount).ToString("0.00")');
+    });
+
+    //function showJqueryDialog(ritemid) {
+    //    var url = '@Url.Action("DeadStockDetails_Partial", "RMStock", new { @Area = "RMStock" })';
+    //    $("#Details").dialog({
+    //        title: 'Dead Stock Details',
+    //        autoOpen: false,
+    //        resizable: false,
+    //        height: 550,
+    //        width: 1250,
+    //        show: { effect: 'drop', direction: "up" },
+    //        modal: true,
+    //        draggable: true,
+    //        open: function (event, ui) {
+    //            $(this).load(url, { ritemid: ritemid });
+    //        },
+    //        close: function (event, ui) {
+    //            $(this).dialog('close');
+    //        }
+    //    });
+    //    $("#Details").dialog('open');
+    //    return false;
+    //}
+</script>
+@*@(Html
+    .Grid(Model)
+    .Build(columns =>
+    {
+        columns.Add(model => 0).Titled("SNo.").Encoded(false).RenderedAs(model => rowNumber++).Encoded(false);
+        columns.Add(model => model.RecordDate).Titled("Date").Formatted("{0:dd/MMM/yyyy}").Css("");
+        columns.Add(model => model.RecordName).Titled("Transaction Type").Css("rm");
+        columns.Add(model => model.RecordNo).Titled("Transaction No.");
+        columns.Add(model => 0).RenderedAs(x => x.INQty > 0 ? x.INQty.ToString("0.00") : "-").Titled("IN-Qty").Css("rightalign redtext");
+        columns.Add(model => 0).RenderedAs(x => x.OUTQty > 0 ? x.OUTQty.ToString("0.00") : "-").Titled("OUT-Qty").Css("rightalign purpletext");
+        columns.Add(model => model.Stock).Formatted("{0:0.00}").Titled("Stock").Css("rightalign");
+        columns.Add(model => model.USName).Css("Unit");
+    })
+    .Sortable()
+    .RowCss(model => (model.OperationType == 99) ? "odd" : "cancelred")
+)*@
+
+@*@{
+    var a = @Model.Sum(x => x.INQty);
+    var b = @Model.Sum(x => x.OUTQty);
+    var bal = a - b;    
+}
+<h1>Total In: @Model.Sum(x => x.INQty)</h1> 
+<h1>Total Out: @Model.Sum(x => x.OUTQty)</h1> 
+<h1>Balance: @bal</h1>*@ 
+

@@ -1,0 +1,137 @@
+﻿@using Microsoft.AspNetCore.Http;
+@using ERP.Domain.Entities;
+@model IEnumerable<ViewSaleOrder>
+@{
+    string ReportServiceUrl = @Context.Session.GetString("crurl");
+    int rowNumber = 1;
+}
+<div id="loading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+        top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+        opacity: .8; filter: alpha(opacity=70);display:none">
+    <p style="position: absolute; top: 30%; left: 45%; color: White;">
+        Loading, please wait...<img src="../../images/ajax-loading.gif" />
+    </p>
+</div>
+<table id="WTDataTable" class="table table-striped table-bordered dt-responsive nowrap" width="100%" cellspacing="0">
+    <thead>
+        <tr>
+            <th>S.No.</th>
+            <th>&nbsp;</th>
+            <th>Print</th>
+            <th>Status</th>
+            <th>Factory</th>
+           @*  <th>Branch</th> *@
+            <th>Buyer</th>
+            <th>Order No</th>
+            <th>Ord.Date</th>
+            <th>Order Remark</th>
+           @*  <th>Consignee</th> *@
+            <th>Voucher No.</th>
+            <th>Ref No.</th>
+            <th>Valid UP To</th>
+            <th>TYPE</th>
+            <th>Credit Days</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var onerow in Model)
+        {
+            var lnk = @ReportServiceUrl + "SaleOrder/SaleOrder/SaleOrderPrint/?id=" + onerow.OrderMasterID;
+            <tr>
+                <td class="sno">@(rowNumber++)</td>
+                <td><a href="javascript:void(0);" onclick="showJqueryDialogForApproved(@onerow.OrderMasterID,this)">Pendding</a></td>
+                <td class="edit_del_width"><a href="@lnk" target="_blank"> <img src="@Url.Content("~/images/print.png") " title='Print SaleOrder'></a></td>
+                @if(onerow.IsApproved == 0){
+                    <td class="redtext">Pending </td>
+                }
+                else
+                {
+                    <td class="greentext">Approved</td>
+                }
+                
+                <td>@onerow.FactoryName</td>
+               @*  <td>@onerow.BranchName</td> *@
+                <td>@onerow.BuyerName</td>
+                <td class="td-nowrap">@onerow.OrderNo</td>
+                <td class="td-nowrap">@onerow.OrderDate.ToString("dd/MMM/yyyy")</td>
+                <td class="td-nowrap">@onerow.Remark</td>
+                @* <td>@onerow.Consignee</td> *@
+                <td>@onerow.VoucherNo</td>
+                <td>@onerow.RefrenceNo</td>
+                <td class="td-nowrap">@onerow.ValidUPTo.ToString("dd/MMM/yyyy")</td>
+                <td>@onerow.TYPE</td>
+                <td>@onerow.CreditDays</td>
+            </tr>
+        }
+    </tbody>
+</table>
+<!--jQuery Modal Div-->
+<div id="dialog-confirm" title="Approve Confirmation" style="display:none;">
+    <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;"></span>Are you sure? You want to approve this Order.</p>
+</div>
+<div id="dataConfirmModal" class="modal" role="dialog" aria-labelledby="dataConfirmLabel" aria-hidden="true">
+    <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+        <h3 id="dataConfirmLabel">Please Confirm</h3>
+    </div><div class="modal-body"></div><div class="modal-footer"><button class="btn" data-dismiss="modal" aria-hidden="true">Cancel</button><a class="btn btn-primary" id="dataConfirmOK">OK</a></div>
+</div>
+<script type="text/javascript">
+    // function showJqueryDialogForApproved(id) {
+    //     $.ajax({
+    //         cache: false,
+    //         url: '@Url.Action("PutApprovedStatus")',
+    //         type: "GET",
+    //         data: { orderid: id },
+    //         dataType: 'JSON',
+    //         success: function (data) {
+    //             window.location.reload();
+    //         },
+    //     });
+    // }
+
+    function showJqueryDialogForApproved(id,element) {
+        $("#dialog-confirm").dialog({
+            resizable: false,
+            height: "auto",
+            width: 400,
+            modal: true,
+            buttons: {
+                "Yes": function () {
+                     // $("#loading").show();
+                    $.ajax({
+                        cache: false,
+                        url: '@Url.Action("PutApprovedStatus")',
+                        type: "GET",
+                        data: { orderid: id },
+                        dataType: 'JSON',
+                        success: function (data) {
+                            // window.location.reload();
+                             // $("#loading").hide();
+                              $(element).parents("tr").remove();
+                        },
+                    });
+
+                    $(this).dialog("close");
+                    // window.location.href = "../../SaleOrder/SaleOrder/OrderListForApproval";
+                },
+                Cancel: function () {
+                    $(this).dialog("close");
+                }
+            }
+        });
+    }
+
+    function showJavascriptDelete() {
+        var deleteUser = window.confirm('Are you sure you want to Approved Order');
+        if (deleteUser) {
+            //Logic to delete the item
+            alert('deleted');
+        }
+        else {
+            return false;
+        }
+    }
+
+</script>
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>

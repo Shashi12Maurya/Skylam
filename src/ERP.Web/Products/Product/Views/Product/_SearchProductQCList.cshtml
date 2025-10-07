@@ -1,0 +1,23 @@
+﻿@model ERP.Web.Areas.Product.Models.ProductModel
+
+<div class="form">
+    <div style="min-height:345px;  overflow:auto;">
+       @* <table>
+            <tr>
+                <td class="ratewidth tableheading">Select QC</td>
+                <td class="ratewidth tableheading">&nbsp;</td>
+                <td class="tableheading">Standard Value (if Any)</td>
+            </tr>
+        </table>*@
+        @for (int i = 0; i < Model.ProductQCModel.Count; i++)
+        {
+            <div style="border-top-style: ridge" class="chkboxmenu">
+                @Html.CheckBoxFor(m => m.ProductQCModel[i].Selected, new { @class = "suppliercheckbox", id = "chk_qcpoint" })
+                @Html.HiddenFor(m => m.ProductQCModel[i].QCPointID, new { @class = "qcpointid" })
+                @Html.LabelFor(m => m.ProductQCModel[i].QCPoint, Model.ProductQCModel[i].QCPoint, new { style = "width:75%" })
+
+                @Html.TextBoxFor(m => m.ProductQCModel[i].StandardValue, new { autocomplete = "off", style = "width:15%;margin-top: 2px;margin-bottom: 2px;", @class = "standaardvalue" })
+            </div>
+        }
+    </div>
+</div>

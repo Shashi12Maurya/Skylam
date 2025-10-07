@@ -1,0 +1,40 @@
+﻿@using ERP.Domain.Entities;
+@model List<ViewPOBalance>
+@{
+    int Sno = 1;
+}
+<table class="table table-striped table-bordered dt-responsive nowrap" width="100%" cellspacing="0">
+    @if (Model.Count > 0)
+    {
+        <thead>
+            <tr>
+                <td class ="tableheading">SNo.</td>
+                <td class="tableheading">PO Dt.</td>
+                <td class="tableheading">Del. Dt.</td>
+                <td class="tableheading">PO No</td>
+                <td class="tableheading">Supplier</td>
+            </tr>
+        </thead>
+        <tbody>
+
+            @for (int i = 0; i < Model.Count(); i++)
+            {
+                <tr>
+                    <td>@(Sno++)</td>
+                    <td class="td-nowrap">@Model[i].Podate.ToString("dd/MMM/yyyy")</td>
+                    <td class="td-nowrap">@Model[i].Dldate.ToString("dd/MMM/yyyy")</td>
+                    <td class="td-nowrap">@Model[i].Pono</td>
+                    <td class="">@Model[i].SupplierName</td>
+                </tr>
+            }
+
+
+        </tbody>
+    }
+    else
+    {
+        <tr>No Record Found.</tr>
+    }
+</table>
+
+

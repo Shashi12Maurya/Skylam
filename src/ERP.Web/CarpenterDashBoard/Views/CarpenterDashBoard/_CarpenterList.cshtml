@@ -1,0 +1,59 @@
+﻿@using ERP.Domain.Entities;
+@model List<CarpenterListModel>
+@{
+    int rowNumber = 1;
+}
+
+@if (Model != null)
+{
+    <div style="height: 400px; overflow-y: auto; overflow-x: hidden; top: 0px;">
+   
+    <table id="CarpenterDataTable" class="table table-bordered dt-responsive nowrap" width="100%" cellspacing="0" style="top:0px;">
+        <thead style="position: sticky; top: -2px;">
+            <tr>
+                <th class="">S No.</th>
+                <th class="">User Type</th>
+                <th class="">Carpenter/Fabricator Name</th>
+                <th class="">Mobile</th>
+                <th class="">PinCode</th>
+                <th class="">Mobile</th>
+                <th class="">KYC Status</th>
+                <th class="">Signup Date</th>
+                <th class="">Bank A/C Staus</th>
+                @* <th class="">Date Of Joining</th> *@
+                <th class="">Joining Age(days)</th>
+              @*   <th class="">Active Status</th>
+                <th class="">Verify Status</th> *@
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var onerow in @Model)
+            {
+                <tr>
+                    <td>@(rowNumber++)</td>
+                        <td>@onerow.User_type</td>
+                        <td>@onerow.Full_name</td>
+                        <td>@onerow.Mobile</td>
+                        <td>@onerow.Kyc_status</td>
+                      @*   <td>@onerow.Signup_date</td> *@
+                        <td>
+                            @{
+                                DateTime parsedDate;
+                                string formattedDate = DateTime.TryParse(onerow.Signup_date, out parsedDate)
+                                ? parsedDate.ToString("dd-MMMM-yyyy")
+                                : "";
+                            }
+                            @formattedDate
+                        </td>
+                        <td class="">@onerow.Bank_status</td>
+                        @* <td class="">@onerow.DateOfJoining</td> *@
+                        <td>@onerow.Age_in_days</td>
+                        <td>@onerow.Active_status</td>
+                        <td>@onerow.Verify_status</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    </div>
+}
+

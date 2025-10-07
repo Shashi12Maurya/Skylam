@@ -1,0 +1,32 @@
+select  '2'+ qrcode, * from SPLHapur.dbo.ProductOpStockDetails
+where ProductOpStockDetails.QRCode in ('S7BE80B11283','S288BAB11359','S7D222B11530')
+
+--update SPLHapur.dbo.ProductOpStockDetails set qrcode = '2'+ ProductOpStockDetails.QRCode 
+--where ProductOpStockDetails.QRCode in ('S7BE80B11283','S288BAB11359','S7D222B11530')
+
+select * from SPLHapur.dbo.DispatchChild 
+where QRCode in ('S7BE80B11283','S288BAB11359','S7D222B11530')
+--update SPLHapur.dbo.DispatchChild set qrcode = '2'+ DispatchChild.QRCode 
+--where DispatchChild.QRCode in ('S7BE80B11283','S288BAB11359','S7D222B11530')
+++++++++++++++
+
+
+select * from DispatchChild where QRCode='S7D222B11530'
+select * from DispatchChild where DispatchMasterId = 1633
+select * from DispatchMaster where DispatchMasterId = 1633
+select * from SPLHapur.dbo.ProductOpStockDetails 
+where qrcode in (select QRCode from DispatchChild where DispatchMasterId = 1633)
+
+select * from SKYLAM.dbo.ProductOpStockDetails  where BatchNo = 'B11529'
+select * from SKYLAM.dbo.ProductOpStockDetails where BatchNo = 'B11530'
+select * from SPLHapur.dbo.ProductOpStockDetails where BatchNo = 'B11531'
+select * from SKYLAM.dbo.ProductOpStockDetails where QRCode='S7D222B11530'
+select * from SPLHapur.dbo.ProductOpStockDetails where QRCode='S7D222B11530'
+
+select * from SPLHapur.dbo.SheetsReturnMaster  where SheetsReturnMaster.SheetsReturnNo ='R/25-26/0012'
+select * from SPLHapur.dbo.SheetsReturnChild where SheetsReturnId = 14 and QRCode='S7D222B11530'
+select * from SPLHapur.dbo.ProductOpStockDetails where SourceOfQR = 2
+select * from SPLHapur.dbo.ProductOpStockDetails where LoadId='R/25-26/0012'
+
+select * from  SKYLAM.dbo.ProductOpStockDetails where qrcode in 
+(select qrcode from SPLHapur.dbo.ProductOpStockDetails where SourceOfQR = 2) and QRDispatchStatus = 0

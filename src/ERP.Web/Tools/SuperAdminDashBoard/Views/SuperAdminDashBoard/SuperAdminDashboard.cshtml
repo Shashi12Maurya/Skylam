@@ -1,0 +1,161 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>ERP Admin Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(to right, #0f2027, #203a43, #2c5364);
+            color: #fff;
+            min-height: 100vh;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .welcome-header {
+            text-align: center;
+            padding: 50px 0 20px;
+        }
+
+        .dashboard-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 20px;
+            color: #fff;
+            text-align: center;
+            padding: 30px 20px;
+            transition: all 0.3s ease;
+            height: 100%;
+        }
+
+            .dashboard-card:hover {
+                background: rgba(255, 255, 255, 0.2);
+                transform: translateY(-5px) scale(1.02);
+            }
+
+            .dashboard-card i {
+                font-size: 36px;
+                margin-bottom: 15px;
+            }
+
+        a.dashboard-link {
+            text-decoration: none;
+            color: inherit;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="welcome-header">
+            <h1>🚀 Welcome to ERP Admin Portal</h1>
+            <p class="lead">Monitor your business performance in real-time</p>
+        </div>
+
+        <div class="row g-4 justify-content-center">
+            <!-- Sales -->
+            <div class="col-md-3">
+                <a href="SalesDashboard" class="dashboard-link">
+                    <div class="dashboard-card">
+                        <i class="bi bi-bar-chart-line"></i>
+                        <h4 class="mt-2">Sales & Dispatch</h4>
+                        <p>Sales insights and performance</p>
+                    </div>
+                </a>
+            </div>
+            <!-- Production -->
+            <div class="col-md-3">
+                <a href="ProductionDashboard" class="dashboard-link">
+                    <div class="dashboard-card">
+                        <i class="bi bi-gear-wide-connected"></i>
+                        <h4 class="mt-2">Production</h4>
+                        <p>Factory output insights</p>
+                    </div>
+                </a>
+            </div>
+
+            <!-- FG Inventory -->
+            <div class="col-md-3">
+                <a href="FGInventoryDashboard" class="dashboard-link">
+                    <div class="dashboard-card">
+                        <i class="bi bi-box-seam"></i>
+                        <h4 class="mt-2">FG Inventory</h4>
+                        <p>Finished Goods availability</p>
+                    </div>
+                </a>
+            </div>
+
+           @*  <!-- Sales -->
+            <div class="col-md-3">
+                <a href="SalesDashboard" class="dashboard-link">
+                    <div class="dashboard-card">
+                        <i class="bi bi-bar-chart-line"></i>
+                        <h4 class="mt-2">Sales & Dispatch</h4>
+                        <p>Sales insights and performance</p>
+                    </div>
+                </a>
+            </div> *@
+
+            <!-- Dispatch -->
+@*             <div class="col-md-3">
+                <a href="dispatch-dashboard.html" class="dashboard-link">
+                    <div class="dashboard-card">
+                        <i class="bi bi-truck-front"></i>
+                        <h4 class="mt-2">Dispatch</h4>
+                        <p>Shipment tracking and returns</p>
+                    </div>
+                </a>
+            </div> *@
+
+            <!-- Returns -->
+@*             <div class="col-md-3">
+                <a href="returns-dashboard.html" class="dashboard-link">
+                    <div class="dashboard-card">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                        <h4 class="mt-2">Returns</h4>
+                        <p>Returned goods analytics</p>
+                    </div>
+                </a>
+            </div> *@
+            <div class="row g-4 justify-content-center">
+                <!-- RM Inventory -->
+                <div class="col-md-3">
+                    <a href="RMInventoryDashboard" class="dashboard-link">
+                        <div class="dashboard-card">
+                            <i class="bi bi-boxes"></i>
+                            <h4 class="mt-2">RM Inventory</h4>
+                            <p>Raw Material stock details</p>
+                        </div>
+                    </a>
+                </div>
+            <!-- Suppliers -->
+            <div class="col-md-3">
+                <a href="SuppliersDashboard" class="dashboard-link">
+                    <div class="dashboard-card">
+                        <i class="bi bi-truck"></i>
+                        <h4 class="mt-2">Suppliers</h4>
+                        <p>Purchase & delivery status</p>
+                    </div>
+                </a>
+            </div>
+            <!-- Carpenters -->
+            <div class="col-md-3">
+                    <a href='@Url.Action("CarpenterDashBoard","CarpenterDashBoard",new{@area="CarpenterDashBoard"})' class="dashboard-link">
+                    <div class="dashboard-card">
+                        <i class="bi bi-hammer"></i>
+                            <h4 class="mt-2">🛠️ Carpenters/Fabricators</h4>
+                        <p>Carpenters & Fabricators</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

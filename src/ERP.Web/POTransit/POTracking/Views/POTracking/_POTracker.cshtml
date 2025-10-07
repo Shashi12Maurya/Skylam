@@ -1,0 +1,38 @@
+﻿@using ERP.Domain.Entities;
+@using Microsoft.AspNetCore.Http;
+@model IEnumerable<ViewPOTracking>
+@if (Model.Count() > 0)
+{
+    <section class="root">
+        <figure>
+            <figcaption>
+                <h4>@Model.FirstOrDefault().SupplierName</h4>
+                <h2>@Model.FirstOrDefault().PONO</h2>
+            </figcaption>
+        </figure>
+
+        <div class="order-track">
+            @foreach (ViewPOTracking onerow in Model)
+            {
+
+                <div class="order-track-step">
+                    <div class="order-track-status">
+                        <span class="order-track-status-dot"></span>
+                        <span class="order-track-status-line"></span>
+                    </div>
+                    <div class="order-track-text">
+
+                        <p class="order-track-text-stat">@onerow.POTransitTagName</p>
+                        <span class="order-track-text-sub">@onerow.EntryDate.ToString("dd/MMM/yyyy hh:mm tt")</span><br />
+                        <span class="order-track-text-sub">@onerow.Remark</span>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+}
+else
+{
+    <div><h1>No Record Found</h1></div>
+}
+

@@ -1,0 +1,90 @@
+﻿
+@using ERP.Domain.Entities;
+
+@model IEnumerable<ViewIssueRMForChangeMaster>
+
+@*@(Html
+                .Grid(Model)
+                .Build(columns =>
+                {
+
+                    columns.Add(model => model.SNo).RenderedAs(model => model.SNo == 1 ? $"<a href=" + Url.Action("PrintJW", "IssueRMForChange", new { IssueRMChangeID = model.IssueRMChangeID }) + $" target='blank'> <img src=" + @Url.Content("~/images/print.png") + " data-toggle='tooltip' data-placement='bottom' title='Print'> </a>" : "").Encoded(false).Filterable(false);
+                    columns.Add(model => $" <a href = 'javascript:void(0)' > " + model.IssueRMChangeNo + " </a>").Titled("JW No.").Css("details td-nowrap").Encoded(false).Filterable(true);
+                    columns.Add(model => model.IssueRMChangeDate).Titled("JW Date").Formatted("{0:dd/MMM/yyyy}").Css("td-nowrap");
+                    columns.Add(model => model.SupplierName).Titled("Supplier");
+                    columns.Add(model => model.SubCategoryName).Titled("SubCategory");
+                    columns.Add(model =>  model.Name).Titled("RawMaterial");
+                    columns.Add(model => model.JWQty).Titled("JW Qty.").Css("td-nowrap");
+                    columns.Add(model => model.JWQty - model.Balance).Titled("Recv.");
+                    columns.Add(model => model.Balance).Titled("Bal.");
+                    columns.Add(model => model.USName).Titled("Unit");
+                    columns.Add(model => model.Remark).Titled("Remark");
+                    columns.Add(model => model.SuppAddressId).RenderedAs(model => model.SuppAddressId == 1 ? model.SupplierAddress : model.SupplierSecondAddress).Encoded(false).Filterable(false).Titled("Address").Css("td-nowrap");
+                    columns.Add(model => model.IssueRMChangeID).Titled("id").Css("rmchangeid hidden");
+                    columns.Add(model => model.IssueRMChangeItemID).Titled("id").Css("rmchangeitemid hidden");
+                })
+                .Sortable()
+                .Pageable()
+                .Filterable()
+                .Pageable(pager =>
+                {
+                    pager.PagesToDisplay = 10;
+                    pager.CurrentPage = 1;
+                    pager.RowsPerPage = 10;
+                })
+                .Css("table-hover")
+)*@
+
+<div id="WPDetails"></div>
+<div id="WPBOM"></div>
+
+<div id="dialog-confirm" title="Delete Confirmation" style="display:none;">
+    <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;  "></span>This items will be permanently deleted and cannot be recovered. Are you sure?</p>
+</div>
+
+<script type="text/javascript">
+    function showJqueryDialog(id) {
+        $("#dialog-confirm").dialog({
+            resizable: false,
+            height: "auto",
+            width: 400,
+            modal: true,
+            buttons: {
+                "Yes": function () {
+
+                    $.ajax({
+                        cache: false,
+                        url: '@Url.Action("DeleteIssueRMChange")',
+                        type: "GET",
+                        data: { issuermchangeid: id },
+                        dataType: 'JSON',
+                        success: function (data) {
+                        },
+                    });
+
+                    $(this).dialog("close");
+                    //ShowSuccess("Delete Sucessfully.");
+                    window.location.href = "../../IssueRMForChange/IssueRMForChange/IssueRMChangeList";
+                },
+                Cancel: function () {
+                    $(this).dialog("close");
+                }
+            }
+        });
+    }
+
+    $(document).on('click', '.details', function () {
+        //alert("click");
+        var id = parseInt($(this).parents('tr').find(".rmchangeitemid").text());
+        //alert(id);
+        $('#JWDetails').html('');
+        var url = '@Url.Action("RecvJWList_Partial", "IssueRMForChange")';
+        $('#JWDetails').load(url, { IssueRMChangeItemID: id });
+    });
+
+    $(document).ready(function () {
+        $('[data-toggle="tooltip"]').tooltip();
+    });
+
+</script>
+

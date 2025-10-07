@@ -1,0 +1,22 @@
+﻿@using ERP.Domain.Entities;
+@using Microsoft.AspNetCore.Http;
+@model ViewProductForList
+<form class="form" id="productphotoform">
+
+    <div class="productphoto" style="display:flex;justify-content:space-around">
+        <div>
+            <label>Upload Photo</label>
+            <input type="file" id="fileupload" name="file" multiple="" accept=".jpg" style="padding-bottom:1rem;width:100%" />
+            <input type="text" value="@Model.FitemId" name="FitemId" id="fitemid" class="hidden" />
+
+            <div>
+                <input id="uploadphoto" type="submit" value="Upload Photo" style="width:100%">
+            </div>
+        </div>
+        <div>
+            <img id="image_preview" src="@Url.Content("~/")@Model.PhotoPath" height="350" style="margin:10px 0px;object-fit:cover;border-radius:12px" />
+        </div>
+    </div>
+
+</form>
+

@@ -1,0 +1,141 @@
+﻿@using ERP.Domain.Entities;
+@using Microsoft.AspNetCore.Http;
+@model IEnumerable<TransportDetails>
+<table id="WTDataTable" class="table table-striped table-bordered dt-responsive nowrap" width="100%" cellspacing="0">
+    <thead>
+        <tr>
+            <th class="hidden"></th>
+            @if (Context.Session.GetInt32("allowedit") == 1)
+            {
+                <th class="edit_del_width">Edit</th>
+            }
+            @if (Context.Session.GetInt32("allowdel") == 1)
+            {
+                <th class="edit_del_width">Del</th>
+            }
+            <th>Transport</th>
+            <th>Remark</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (TransportDetails onerow in Model)
+        {
+            <tr>
+                <td class="hidden"> @onerow.TransportId</td>
+                @if (Context.Session.GetInt32("allowedit") == 1)
+                {
+                    <td> <a href=@Url.Action("EditTransport", "Transport", new { id = onerow.TransportId }) target="_blank"> <img src=@Url.Content("~/images/edit.png")></a></td>
+                }
+                @if (Context.Session.GetInt32("allowdel") == 1)
+                {
+                    <td> <a href='#'> <img src=@Url.Content("~/images/delete.png") onclick=showJqueryDialog(@onerow.TransportId);></a></td>
+                }
+                <td> @onerow.TranportName</td>
+                <td> @onerow.TransportDesc</td>
+            </tr>
+        }
+    </tbody>
+</table>
+@*@(Html
+        .Grid(Model)
+        .Build(columns =>
+        {
+            //columns.Add(model => Html.ActionLink("Edit", "EditUnit", new { id = model.Uid }));
+            //columns.Add(model => Html.ActionLink("Edit", "EditUnit", new { id = model.Uid }));
+            //columns.Add(model => $"<a href='/Unit/Unit/EditUnit/{model.Uid}'> <img src='@Url.Content('~/images/edit.png')' /> </a> ").Encoded(false);
+            //columns.Add(model => $"<button data-id=\"{model.Uid}\" onclick=showJqueryDialog(\"{model.Uid}\");> Delete</button>").Encoded(false);
+
+            columns.Add(model => $"<a href='../Transport/EditTransport/{model.TransportId}'> <img src=\"../../images/edit.png\"></a>").Encoded(false);
+            columns.Add(model => $"<a href='#' > <img src=\"../../images/delete.png\"   onclick=showJqueryDialog(\"{model.TransportId}\"); > </a>").Encoded(false);
+            columns.Add(model => model.TransportId).Css("hidden");
+            columns.Add(model => model.TranportName ).Titled("Transport");
+            columns.Add(model => model.TransportDesc ).Titled("Remark");
+        })
+        .Filterable()
+         .Sortable()
+        .Pageable(pager =>
+        {
+            pager.PagesToDisplay = 10;
+            pager.CurrentPage = 1;
+            pager.RowsPerPage = 10;
+        })
+        .Empty("No data found")
+         .Css("table-hover")
+)*@
+
+
+<!-- The loading-area will be where we display a message during the AJAX call.
+    This way, the user knows something is happening in the background.-->
+<div id="loading-area" class="load" style="display:none;">
+    <div class='alert alert-info'><strong>Sending...</strong></div>
+</div>
+
+<!-- The message-area will be where we display a message after the AJAX call
+    about whether or not the contact form was successfully sent-->
+<div id="message-area"></div>
+
+<!--jQuery Modal Div-->
+<div id="dialog-confirm" title="Delete Confirmation" style="display:none;">
+    <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;"></span>This items will be permanently deleted and cannot be recovered. Are you sure?</p>
+</div>
+
+
+<div id="dataConfirmModal" class="modal" role="dialog" aria-labelledby="dataConfirmLabel" aria-hidden="true">
+    <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+        <h3 id="dataConfirmLabel">Please Confirm</h3>
+    </div><div class="modal-body"></div><div class="modal-footer"><button class="btn" data-dismiss="modal" aria-hidden="true">Cancel</button><a class="btn btn-primary" id="dataConfirmOK">OK</a></div>
+</div>
+
+<!-- These methods are invoked at different stages of the AJAX call-->
+<script type="text/javascript">
+    function showJqueryDialog(id) {
+        $("#dialog-confirm").dialog({
+            resizable: false,
+            height: "auto",
+            width: 400,
+            modal: true,
+            buttons: {
+                "Yes": function () {
+
+                    $.ajax({
+                        cache: false,
+                        url: '@Url.Action("DeleteTransport")',
+                        type: "GET",
+                        data: { id: id },
+                        dataType: 'JSON',
+                        success: function (data) {
+                        },
+                    });
+
+                    $(this).dialog("close");
+                    //ShowSuccess("Delete Sucessfully.");
+                    window.location.href = "@Url.Action("TransportList", "Transport")";
+                },
+                Cancel: function () {
+                    $(this).dialog("close");
+                }
+            }
+        });
+    }
+
+    function showJavascriptDelete() {
+        var deleteUser = window.confirm('Are you sure you want to delete?');
+        if (deleteUser) {
+            //Logic to delete the item
+            alert('deleted');
+        }
+        else {
+            return false;
+        }
+    }
+
+    function ShowSuccess(data) {
+        alert(data);
+    }
+
+    function HideForm() {
+        //When the form is submitted, we hide the form
+        $("#form-area").hide();
+    }
+</script>

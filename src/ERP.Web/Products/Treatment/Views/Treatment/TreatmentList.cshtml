@@ -1,0 +1,28 @@
+﻿@model ERP.Domain.Entities.TreatmentDetails
+
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "List Treatment";
+}
+<p>
+    <strong>Treatment List  &nbsp;&nbsp;&nbsp;&nbsp;  </strong> @Html.ActionLink("Create New Treatment", "CreateTreatment", "Treatment") &nbsp;&nbsp;&nbsp; Search &nbsp;&nbsp;<input class="grid-search" />
+</p> 
+
+@*<div> 
+</div>*@ 
+
+@*@Html.AjaxGrid(Url.Action("TreatmentList_Partial"))*@
+
+@section Scripts {
+<script type="text/javascript">
+
+        $(document).on('keyup', '.grid-search', function () {
+            //alert("query");
+            $('.mvc-grid').mvcgrid({
+                query: 'search=' + this.value,
+                reload: true
+            });
+        });
+</script>
+}

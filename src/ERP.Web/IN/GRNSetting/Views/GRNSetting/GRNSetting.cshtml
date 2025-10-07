@@ -1,0 +1,156 @@
+﻿@model ERP.Domain.Entities.GRNSetUp
+@{
+	Layout = "~/Views/Shared/_Layout.cshtml";
+	ViewData["Title"] = "GRN Settings";
+}
+<meta charset="UTF-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="" />
+<meta name="keywords" content="" />
+
+@section Scripts {
+	<script type="text/javascript">
+		prevententertosubmit();
+	</script>
+}
+
+
+
+<style>
+	.thumbnail-mod-1 {
+		max-width: 432px;
+		margin-left: auto;
+		margin-right: auto;
+		background-color: #fff;
+		border-top: 4px solid #3C8DBC;
+		border-radius: 5px;
+	}
+</style>
+<script type="text/javascript">
+	function ShowSuccess(data) {
+		window.location.href = "../../GRNSetting/GRNSetting/GRNSetting";
+		alert(data);
+	}
+
+	function HideForm() {
+		//When the form is submitted, we hide the form
+		$("#form-area").hide();
+	}
+
+	function ShowFailure(data) {
+		alert(data);
+		//In the case that the AJAX call fails to communicate with the server
+		//(e.g. the user's internet connection cuts out), we should display a message to that effect
+		$('#message-area').html("<div class='alert alert-danger'><strong>Error!</strong>The server could not be contacted and your message has not been sent. Please check your internet connection and try again later.</div>");
+	}
+</script>
+
+<form asp-controller="GRNSetting" asp-action="GRNSetting" data-ajax="true" data-ajax-success="ShowSuccess" data-ajax-failure="ShowFailure" data-ajax-method="POST">
+	@Html.ValidationSummary(true)
+	<div class="clear"></div>
+	<div class="container">
+		<div class="tab-content">
+			<div id="tab1" class="tab-pane active">
+				<div class="row clearleft-custom flow-offset-1">
+					<div class="col-xs-12 col-sm-6 col-lg-6">
+						<div class="thumbnail thumbnail-mod-1">
+							<div class="form" style="width:417px;">
+
+								<div>
+									<h2>GRN Set Up</h2>
+								</div>
+
+								@Html.HiddenFor(a => a.GRNSetUpID)
+
+								<p class="contact">
+									<label>GRN Prefix</label>
+								</p>
+								@Html.TextBoxFor(a => a.GRNPrefix, new { @required = "true", autocomplete = "off", maxlength = "100", @class = "form-control" })
+								
+								<div>
+									<label >Extra Receive Allowed</label>
+							
+										<div style="width: 100px; display: inline-block;">
+										@Html.RadioButtonFor(a => a.ExtraReceiveAllowed, "1", new { @id = "isExtraYes" })
+											<label for="isExtraYes">Yes</label>
+										</div>
+										<div style="width: 100px; display: inline-block;">
+										@Html.RadioButtonFor(a => a.ExtraReceiveAllowed, "0", new { @id = "isExtraNo" })
+											<label for="isExtraNo">No</label>
+										</div>
+										</div>
+
+									
+
+
+
+								<div id="extravalue">
+									<p class="contact">
+										<label>Extra value(%)</label>
+									</p>
+									@Html.TextBoxFor(a => a.ExtraValue, new { @class = "form-control rightalign", @placeholder = "Enter extra value", @type = "number", min = "0" })
+								</div>
+							
+
+								<p class="contact">
+									<label>Need Approval</label>
+								</p>
+								@Html.TextBoxFor(a => a.NeedApproval, new { @required = "true", @class = "form-control rightalign", @type = "number", min = "0", max = "1" })
+
+								<p class="contact">
+									<label>User Name</label>
+								</p>
+								@Html.TextBoxFor(a => a.UserName, new { @required = "true", autocomplete = "off", maxlength = "250", @class = "form-control" })
+
+								<p class="contact">
+									<label>Remark</label>
+								</p>
+								@Html.TextAreaFor(a => a.Remark, new { autocomplete = "off", rows = "4", maxlength = "150", @class = "form-control" })
+
+								<p class="contact">
+									<label>&nbsp;</label>
+								</p>
+								<input id="Submit1" type="submit" value="Save" class="btn btn-primary" />
+
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+		</div>
+	</div>
+	
+</form>
+
+	<script>
+
+	$(document).on('keydown', ' #ExtraValue,#NeedApproval', function (e) { -1 !== $.inArray(e.keyCode, [46, 8, 9, 27, 13, 110, 190]) || (/65|67|86|88/.test(e.keyCode) && (e.ctrlKey === true || e.metaKey === true)) && (!0 === e.ctrlKey || !0 === e.metaKey) || 35 <= e.keyCode && 40 >= e.keyCode || (e.shiftKey || 48 > e.keyCode || 57 < e.keyCode) && (96 > e.keyCode || 105 < e.keyCode) && e.preventDefault() });
+
+		$(document).ready(function () {
+			function toggleExtraField() {
+				if ($("#isExtraYes").is(":checked")) {
+					$("#extravalue").slideDown();
+				} else {
+					$("#extravalue").slideUp();
+					$("#ExtraValue").val(''); // optional: clear value
+				}
+			}
+
+			// Run on load
+			toggleExtraField();
+
+			// Run on change
+		$("input[name='ExtraReceiveAllowed']").change(function () {
+				toggleExtraField();
+			});
+		});
+	</script>
+
+
+
+
+
+
+

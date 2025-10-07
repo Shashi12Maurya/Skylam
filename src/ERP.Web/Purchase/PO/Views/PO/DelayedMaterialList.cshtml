@@ -1,0 +1,311 @@
+﻿@model ERP.Web.Areas.PO.Models.POModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Delayed Material List";
+}
+<div id="loading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+    <p style="position: absolute; top: 30%; left: 45%; color: White;">
+        Loading, please wait...<img src="../../images/ajax-loading.gif" />
+    </p>
+</div>
+
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+
+
+@section Scripts {
+    <script type="text/javascript">
+
+        @*$(function () {
+            $("#cbo_rmcat").change(function () {
+                var catid = $("#cbo_rmcat :selected").val();
+                $.ajax({
+                    cache: false,
+                    url: '@Url.Action("GetSubCategory")',
+                    type: "GET",
+                    data: { catid: catid },
+                    dataType: 'JSON',
+                    success: function (data) {
+                        var data = JSON.parse(data);
+                        var items = [];
+                        items.push("<option value=''>" + "-- Select --" + "</option>");
+                        for (var i = 0; i < data.length; i++) {
+                            items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                        }
+                        $("#cbo_rmsubcat").html(items.join(' '));
+                    },
+                });
+            });
+        });*@
+
+        var chkpodatefrom = 0;
+        $('input[name="ChkPODateFrom"]').on('click', function () {
+            if ($(this).is(':checked')) {
+                $('input[name="PODateFrom"]').prop('disabled', false)
+                $('input[name="ChkPODateTo"]').prop('disabled', false)
+                chkpodatefrom = 1;
+            }
+            else {
+                $('input[name="PODateFrom"]').prop('disabled', true)
+                $('input[name="PODateTo"]').prop('disabled', true)
+                $('input[name="ChkPODateTo"]').prop('checked', false)
+                $('input[name="ChkPODateTo"]').prop('disabled', true)
+                chkpodatefrom = 0;
+            }
+        });
+
+        var chkpodateto = 0;
+        $('input[name="ChkPODateTo"]').on('click', function () {
+            if ($(this).is(':checked')) {
+                $('input[name="PODateTo"]').prop('disabled', false)
+                chkpodateto = 1;
+            }
+            else {
+                $('input[name="PODateTo"]').prop('disabled', true)
+                chkpodateto = 0;
+            }
+        });
+
+        var chkdeliverydatefrom = 0;
+        $('input[name="ChkDeliveryDate"]').on('click', function () {
+            if ($(this).is(':checked')) {
+                $('input[name="DeliveryDateFrom"]').prop('disabled', false)
+                $('input[name="ChkDeliveryDateTo"]').prop('disabled', false)
+                chkdeliverydatefrom = 1;
+            }
+            else {
+                $('input[name="DeliveryDateFrom"]').prop('disabled', true)
+                $('input[name="DeliveryDateTo"]').prop('disabled', true)
+                $('input[name="ChkDeliveryDateTo"]').prop('checked', false)
+                $('input[name="ChkDeliveryDateTo"]').prop('disabled', true)
+                chkdeliverydatefrom = 0;
+            }
+        });
+
+        var chkdeliverydateto = 0;
+        $('input[name="ChkDeliveryDateTo"]').on('click', function () {
+            if ($(this).is(':checked')) {
+                $('input[name="DeliveryDateTo"]').prop('disabled', false)
+                chkdeliverydateto = 1;
+            }
+            else {
+                $('input[name="DeliveryDateTo"]').prop('disabled', true)
+                chkdeliverydateto = 0;
+            }
+        });
+        @*$(function () {
+            $('#search').click(function () {
+                //alert("in");
+                $("#loading").show();
+                $("#Polist").html('');
+
+                var RMSubCategoryID = $("#cbo_rmsubcat :selected").val();
+                var RMCategoryID = $("#cbo_rmcat :selected").val();
+                //alert(RMCategoryID);
+                var data = {
+                    Session_Year: $("#cbo_session :selected").text(),
+                    SupplierId: $("#cbo_supplier :selected").val(),
+                    //DeliveryStatus: "",
+
+                    CancelStatus: $("#cbo_cancel :selected").val(),
+                    RMSubCategoryID: $("#cbo_rmsubcat :selected").val(),
+                    RMCategoryID: $("#cbo_rmcat :selected").val(),
+                    PONO: $("#PONO").val(),
+                    RMName: $("#RMName").val(),
+                    ChkPODateFromInt: chkpodatefrom,
+                    PODateFrom: $('#PODateFrom').val(),
+                    MonthId: $("#cbo_month :selected").val(),
+                    YearName: $("#cbo_year :selected").text(),
+                    ChkPODateToInt: chkpodateto,
+                    PODateTo: $('#PODateTo').val(),
+
+                    ChkDeliveryDateFromInt: chkdeliverydatefrom,
+                    DeliveryDateFrom: $('#DeliveryDateFrom').val(),
+
+                    ChkDeliveryDateToInt: chkdeliverydateto,
+                    DeliveryDateTo: $('#DeliveryDateTo').val(),
+                    //ChkCancelStatusInt: ChkCancelStatus,
+                }
+                var url = '@Url.Action("DelayedMaterialList_Partial", "PO")';
+                $('#Polist').load(url, { po: data, }, function () {
+                    $("#loading").hide();
+                });
+            });
+        });*@
+
+          $(function () {
+            $('#search').click(function () {
+                $("#WTDataTable").DataTable().draw();
+            });
+        });
+
+        $(document).ready(function () {
+            $("#WTDataTable").DataTable({
+                "processing": true, // for show progress bar
+                "serverSide": true, // for process server side
+                "filter": true, // this is for disable filter (search box)
+                "orderMulti": false, // for disable multiple column at once
+                "searching": false,
+                "ajax": {
+                    "url": "@Url.Action("LoadDataForDelayedMaterial")",
+                    "type": "POST",
+                    "datatype": "json",
+                    "data": function (d) {
+                        return $.extend({}, d, {
+                            "Session_Year": $("#cbo_session :selected").text(),
+                            "SupplierId": $("#cbo_supplier :selected").val(),
+                            "CancelStatus": $("#cbo_cancel :selected").val(),
+                            "RMSubCategoryID": $("#cbo_rmsubcat :selected").val(),
+                            "RMCategoryID": $("#cbo_rmcat :selected").val(),
+                            "PONO": $("#PONO").val(),
+                            "RMName": $("#RMName").val(),
+                            "ChkPODateFromInt": chkpodatefrom,
+                            "PODateFrom": $('#PODateFrom').val(),
+                            "MonthId": $("#cbo_month :selected").val(),
+                            "YearName": $("#cbo_year :selected").text(),
+                            "ChkPODateToInt": chkpodateto,
+                            "PODateTo": $('#PODateTo').val(),
+
+                            "ChkDeliveryDateFromInt": chkdeliverydatefrom,
+                            "DeliveryDateFrom": $('#DeliveryDateFrom').val(),
+
+                            "ChkDeliveryDateToInt": chkdeliverydateto,
+                            "DeliveryDateTo": $('#DeliveryDateTo').val(),
+                        });
+                    }
+                },
+                "columns": [
+                    { "data": "pono", "name": "Pono", "autoWidth": true },
+                    {
+                        "data": "podate",
+                        "name": "Podate",
+                        "autoWidth": true,
+                        render: function (data) {
+                            return moment(data).format('DD/MMM/YYYY');
+                        }
+                    },
+                    {
+                        "data": "dldate",
+                        "autoWidth": true,
+                        "render": function (data, type, row, meta) {
+                            return moment(data).format('DD/MMM/YYYY');
+
+                        }
+                    },
+                    { "data": "supplierName", "name": "SupplierName", "autoWidth": true },
+                    {
+                        "data": null, "autoWidth": true, "className": "rightalign",
+                        "render": function (data) {
+                            return data.qty.toFixed(3) + " " + data.unit;
+                        }
+                    },
+                    { "data": "name", "name": "Name", "autoWidth": true },
+                    { "data": "delayDay", "name": "DelayDay", "autoWidth": true },
+                    { "data": "poid", "name": "Poid", "autoWidth": true, "className": "poid hidden" },
+                ]
+            });
+        });
+    </script>
+}
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+    });
+</script>
+
+<div class="clear"></div>
+<div class="row clearleft-custom flow-offset-1">
+    <div class="col-xs-12 col-sm-6 col-lg-4">
+        <div class="thumbnail thumbnail-mod-1 bordernone">
+            <div class="form">
+                <p class="contact">@Html.LabelFor(a => a.SupplierId)</p>
+                @Html.DropDownListFor(a => a.SupplierId, new SelectList(Model.SupplierList, "Value", "Text", Model.SupplierId), "-- Select --", new { id = "cbo_supplier", @required = "true", @class = "selectpicker show-tick" })
+
+                @*<p class="contact">@Html.LabelFor(a => a.Session_Year)</p>
+                    @Html.DropDownListFor(a => a.Session_Year, new SelectList(Model.SessionList, "Value", "Text", Model.Session_Year), "-- Select --", new { @required = "true", id = "cbo_session", @class = "selectpicker show-tick" })*@
+
+                @*<p class="contact">@Html.LabelFor(a => a.YearName)</p>
+                    @Html.DropDownListFor(a => a.YearName, new SelectList(Model.YearList, "Value", "Text", Model.YearName), "-- Select --", new { @required = "true", id = "cbo_year", @class = "selectpicker show-tick" })*@
+
+                @*<p class="contact">@Html.LabelFor(a => a.MonthId)</p>
+                    @Html.DropDownListFor(a => a.MonthId, new SelectList(Model.MonthList, "Value", "Text", Model.MonthId), "-- Select --", new { @required = "true", id = "cbo_month", @class = "selectpicker show-tick" })*@
+
+                <p class="contact">@Html.LabelFor(x => x.PONO, new { @placeholder = "PO No like" })   </p>
+                @Html.TextBoxFor(x => x.PONO, new { @placeholder = "PO No like" })
+
+                @*<p class="contact">@Html.LabelFor(a => a.CancelStatus)</p>
+                    @Html.DropDownListFor(a => a.CancelStatus, new SelectList(Model.CancelStatusList, "Value", "Text", Model.CancelStatus), new { @required = "true", id = "cbo_cancel" })*@
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xs-12 col-sm-6 col-lg-4">
+        <div class="thumbnail thumbnail-mod-1 bordernone">
+            <div class="form">
+                <p class="contact">@Html.LabelFor(a => a.PODateFrom) </p>
+                @Html.CheckBoxFor(x => x.ChkPODateFrom, new { @class = "chksearch" })
+                @Html.TextBoxFor(a => a.PODateFrom, "{0:yyyy-MM-dd}", new { @class = "datesearch", @type = "date", @disabled = "true" })
+
+                <p class="contact">@Html.LabelFor(a => a.PODateTo) </p>
+                @Html.CheckBoxFor(x => x.ChkPODateTo, new { @class = "chksearch", @disabled = "true" })
+                @Html.TextBoxFor(a => a.PODateTo, "{0:yyyy-MM-dd}", new { @class = "datesearch", @type = "date", @disabled = "true" })
+
+                @*<p class="contact">@Html.LabelFor(a => a.DeliveryDateFrom) </p>
+                    @Html.CheckBoxFor(x => x.ChkDeliveryDate , new { @class = "chksearch" })
+                    @Html.TextBoxFor(a => a.DeliveryDateFrom, "{0:yyyy-MM-dd}", new { @class = "datesearch", @type = "date", @disabled = "true" })*@
+
+                @*<p class="contact">@Html.LabelFor(a => a.DeliveryDateTo) </p>
+                    @Html.CheckBoxFor(x => x.ChkDeliveryDateTo , new { @class = "chksearch", @disabled = "true" })
+                    @Html.TextBoxFor(a => a.DeliveryDateTo, "{0:yyyy-MM-dd}", new { @class = "datesearch", @type = "date", @disabled = "true" })*@
+                <p class="contact">&nbsp;</p>
+                <input type="submit" value="Search" class="" id="search" style="width:28%;" />
+                <input type="submit" value="Excel" class="" id="excel" style="width:29%;" />
+            </div>
+        </div>
+    </div>
+    @*<div class="col-xs-12 col-sm-6 col-lg-4">
+            <div class="thumbnail thumbnail-mod-1 bordernone">
+                <div class="form">
+                    <input type="submit" value="Search" class="" id="search" />
+                </div>
+            </div>
+        </div>*@
+</div>
+
+@*<div id="Polist" style="height:345px; border:groove; overflow:auto;"></div>*@
+@*<div id="Polist" style="min-height:400px"></div>*@
+
+<table id="WTDataTable" class="table table-striped table-bordered dt-responsive nowrap" width="100%" cellspacing="0">
+    <thead>
+        <tr>
+            <th>PO NO</th>
+            <th>PO Date</th>
+            <th>DL Date</th>
+            <th>Supplier</th>
+            <th class="">PO  Qty (SUnit)</th>
+            <th>Raw Material</th>
+            <th>Delay Days</th>
+            <th>&nbsp;</th>
+        </tr>
+    </thead>
+</table>
+<script src="~/js/table2excel.js" type="text/javascript"></script>
+<script type="text/javascript">
+    $(function () {
+        $("#excel").click(function () {
+            //alert("excel");
+            $(".table").table2excel({
+                filename: "ERPExcel"
+            });
+        });
+    });
+</script>
+
+<link href="~/datatables/css/dataTables.bootstrap4.min.css" rel="stylesheet" />
+<script src="~/datatables/js/jquery.dataTables.min.js"></script>
+<script src="~/datatables/js/dataTables.bootstrap4.min.js"></script>

@@ -1,0 +1,181 @@
+﻿@model List<ERP.Domain.Entities.ViewGRNForStoreKeeping>
+
+<div class="form">
+    <div class="details">
+        <table class="table table-responsive">
+            <tr class="">
+                <td class="tableheading" style="width:250px;">PO/RM</td>
+                <td class="selectwidth tableheading">GRN Qty.(SUnit)</td>
+                <td class="selectwidth tableheading">GRN Qty.(FUnit)</td>
+                <td class="selectwidth tableheading">&nbsp;</td>
+                <td class="selectwidth tableheading">GRN Qty.(Side)</td>
+                <td class="selectwidth tableheading">&nbsp;</td>
+
+                <td class="selectwidth tableheading">Return Qty</td>
+                <td class="selectwidth tableheading">&nbsp;</td>
+                <td class="selectwidth tableheading">Amount</td>
+                <td class="selectwidth tableheading">&nbsp;</td>
+                <td class="selectwidth tableheading">Tax</td>
+            </tr>
+        </table>
+
+        @if (Model != null)
+            {
+            @for (int i = 0; i < Model.Count; i++)
+            {
+                if (Model[i].BalQty > 0)
+                {
+                    <div id="divonerm">
+                        <table class="table table-responsive rmtable">
+                            <tr class="mycontainer">
+                                <td class="selectwidth">
+                                    <table>
+                                        <tr>
+                                            <td class="selectwidth td-nowrap greenrow" style="width:240px;">@Html.DisplayTextFor(m => m[i].PONO)</td>
+                                        </tr>
+                                        <tr> <td> &nbsp;</td></tr>
+                                        <tr>
+                                            <td class="selectwidth purpletext">@Html.DisplayTextFor(m => m[i].Name)</td>
+                                        </tr>
+                                    </table>
+                                </td>
+
+                                <td class="selectwidth greentext">@Html.DisplayTextFor(m => m[i].GRNQtySuppUnit)&nbsp;@Html.DisplayTextFor(m => m[i].Unit)  </td>
+
+                                <td class="selectwidth">
+                                    <table>
+                                        <tr>
+                                            <td class="selectwidth greentext cnteralign" colspan="2"> @Html.DisplayTextFor(m => m[i].GRNQty)&nbsp;@Html.DisplayTextFor(m => m[i].CostUnit)</td>
+                                        </tr>
+                                        <tr> <td> &nbsp;</td></tr>
+                                        <tr>
+                                            <td class="selectwidth cancelred"><label>SKQty</label></td>
+                                            <td class="selectwidth cancelred">@Html.TextBoxFor(m => m[i].SKQty, "{0:0.000}", new { @class = "skqty ratewidth rightalign", @disabled = "true" }) </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="selectwidth cancelred"><label>RTGRNQty</label></td>
+                                            <td class="selectwidth cancelred">@Html.TextBoxFor(m => m[i].RTSGRNQty, "{0:0.000}", new { @class = "rtsgrnqty ratewidth rightalign", @disabled = "true" }) </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="selectwidth cancelred"><label>BalQty</label></td>
+                                            <td class="selectwidth cancelred">@Html.TextBoxFor(m => m[i].BalQty, "{0:0.000}", new { @class = "balqty ratewidth rightalign", @disabled = "true" }) </td>
+                                        </tr>
+                                    </table>
+                                </td>
+
+                                <td class="selectwidth">
+                                    <table>
+                                        <tr>
+                                            <td class="selectwidth greentext cnteralign" colspan="2"> @Html.DisplayTextFor(m => m[i].SKQtySide)</td>
+                                        </tr>
+                                        <tr> <td> &nbsp;</td></tr>
+                                        <tr>
+                                            <td class="selectwidth cancelred"><label>SKSide</label></td>
+                                            <td class="selectwidth cancelred">@Html.TextBoxFor(m => m[i].SKQtySide, "{0:0}", new { @class = "skqtyside ratewidth rightalign", @disabled = "true" }) </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="selectwidth cancelred"><label>RTSGRNSide</label></td>
+                                            <td class="selectwidth cancelred">@Html.TextBoxFor(m => m[i].RTSGRNQtySide, "{0:0}", new { @class = "rtsgrnqtyside ratewidth rightalign", @disabled = "true" }) </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="selectwidth cancelred"><label>BalQtySide</label></td>
+                                            <td class="selectwidth cancelred">@Html.TextBoxFor(m => m[i].BalQtySide, "{0:0}", new { @class = "balqtyside ratewidth rightalign", @disabled = "true" }) </td>
+                                        </tr>
+                                    </table>
+                                </td>
+
+                                <td class="selectwidth">
+                                    <table class="tblgrnqty">
+                                        <tr>
+                                            <td class="ratewidth odd">@Html.DisplayTextFor(m => m[i].Unit)</td>
+                                            <td class="ratewidth">@Html.TextBoxFor(m => m[i].GRNQtySuppUnit, "{0:0.000}", new { @class = "rtsqtysunit ratewidth rightalign", @autocomplete = "off" }) </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="ratewidth"><label>Conversion</label></td>
+                                            <td class="ratewidth">@Html.TextBoxFor(m => m[i].ConversionFactor, "{0:0.000}", new { @class = "conv ratewidth rightalign", @disabled = "true" }) </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="ratewidth even">@Html.DisplayTextFor(m => m[i].CostUnit)</td>
+                                            @if (Model[i].CostUnit == Model[i].Unit)
+                                            {
+                                                <td class="ratewidth">@Html.TextBoxFor(m => m[i].GRNQty, "{0:0.000}", new { @class = "rtsqty ratewidth rightalign", @disabled = "true" }) </td>
+                                            }
+                                            else
+                                            {
+                                                <td class="ratewidth">@Html.TextBoxFor(m => m[i].GRNQty, "{0:0.000}", new { @class = "rtsqty ratewidth rightalign", @autocomplete = "off" }) </td>
+                                            }
+                                        </tr>
+                                        <tr>
+                                            <td class="ratewidth">@Html.Label("Side/Roll")</td>
+                                            @if (Model[i].BalQtySide == 0)
+                                            {
+                                                <td class="ratewidth">@Html.TextBoxFor(m => m[i].GRNQtySide, "{0:0}", new { @class = "rtsqtyside ratewidth rightalign", @disabled = "true" }) </td>
+                                            }
+                                            else
+                                            {
+                                                <td class="ratewidth">@Html.TextBoxFor(m => m[i].GRNQtySide, "{0:0}", new { @class = "rtsqtyside ratewidth rightalign", @autocomplete = "off" }) </td>
+                                            }
+                                        </tr>
+                                    </table>
+                                </td>
+
+                                <td class="selectwidth">
+                                    <table class="tblrateamount">
+                                        <tr>
+                                            <td class="ratewidth odd">Rate/@Html.DisplayTextFor(m => m[i].Unit)</td>
+                                            <td class="ratewidth">@Html.TextBoxFor(m => m[i].Rate, "{0:0.00}", new { @class = "rate ratewidth rightalign", @disabled = "true" })</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="ratewidth">@Html.LabelFor(m => m[i].Amount)</td>
+                                            <td class="ratewidth">@Html.TextBoxFor(m => m[i].Amount, "{0:0.00}", new { @class = "amount ratewidth rightalign", @disabled = "true" }) </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="ratewidth">@Html.LabelFor(m => m[i].HSNCode)</td>
+                                            <td class="ratewidth">@Html.DisplayTextFor(m => m[i].HSNCode)</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="ratewidth"><label>Tax</label></td>
+                                            <td class="ratewidth">@Html.DisplayTextFor(m => m[i].TaxFullName)</td>
+                                        </tr>
+                                    </table>
+                                </td>
+
+                                <td class="selectwidth">
+                                    <table class="tbltax">
+                                        <tr>
+                                            <td class="ratewidth">@Html.LabelFor(m => m[i].CGSTAmt)</td>
+                                            <td class="ratewidth">@Html.TextBoxFor(m => m[i].CGSTAmt, "{0:0.00}", new { @class = "cgstamt ratewidth rightalign", @disabled = "true" }) </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="ratewidth">@Html.LabelFor(m => m[i].SGSTAmt)</td>
+                                            <td class="ratewidth">@Html.TextBoxFor(m => m[i].SGSTAmt, "{0:0.00}", new { @class = "sgstamt ratewidth rightalign", @disabled = "true" }) </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="ratewidth">@Html.LabelFor(m => m[i].IGSTAmt)</td>
+                                            <td class="ratewidth">@Html.TextBoxFor(m => m[i].IGSTAmt, "{0:0.00}", new { @class = "igstamt ratewidth rightalign", @disabled = "true" }) </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="ratewidth">@Html.LabelFor(m => m[i].AmtAfterTax)</td>
+                                            <td class="ratewidth">@Html.TextBoxFor(m => m[i].AmtAfterTax, "{0:0.00}", new { @class = "aftertax ratewidth rightalign", @disabled = "true" }) </td>
+                                        </tr>
+                                    </table>
+                                </td>
+                                @Html.HiddenFor(m => m[i].GRNQtySuppUnit, new { @class = "grnqtysuppunit" })
+                                @Html.HiddenFor(m => m[i].GRNChildID, new { @class = "grnchildid" })
+                                @Html.HiddenFor(m => m[i].RItem_Id, new { @class = "ritemid" })
+
+                                @Html.HiddenFor(m => m[i].HSNCode, new { @class = "hsncode" })
+                                @Html.HiddenFor(m => m[i].TaxId, new { @class = "taxid" })
+                                @Html.HiddenFor(m => m[i].CGSTPer, new { @class = "cgstper" })
+                                @Html.HiddenFor(m => m[i].SGSTPer, new { @class = "sgstper" })
+                                @Html.HiddenFor(m => m[i].IGSTPer, new { @class = "igstper" })
+                                @Html.HiddenFor(m => m[i].PO_JobWork, new { @class = "pojobwork" })
+                                @Html.HiddenFor(m => m[i].POChildID, new { @class = "pochildid" })
+                            </tr>
+                        </table>
+                    </div>
+                }
+            }
+        }
+    </div>
+</div>

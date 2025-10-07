@@ -1,0 +1,130 @@
+﻿@model ERP.Web.Areas.Costing.Models.CostingModel
+@using Microsoft.AspNetCore.Http;
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+    });
+</script>
+@{
+    var sno = 1;
+}
+<div class="form">
+    <div class="details">
+        <table class="table table-responsive" style='border-style: dotted' id="sizermtable">
+            <thead style="font-size:large">
+                <tr>
+                    <td>Size</td>
+                     <td>RM Code - Name </td>
+                    <td>RM Qty.</td>
+                    <td>Unit</td>
+                  @*  <td>Group</td>*@
+                    <td>Component</td>
+                    <td>Comp Qty</td>
+                   @* <td>Supplier</td>*@
+                    <td>Process</td>
+                   @* <td>Remark</td>*@
+                    <td>&nbsp;</td>
+                    <td>&nbsp;</td>
+                </tr>
+                <tr class="mycontainer">
+                    <td>
+                        @Html.DropDownListFor(a => a.SizeId, new SelectList(Model.SizeListOfProduct, "Value", "Text", Model.SizeId), "Size", new { @class = "size ratewidth",id="rmsizeid"})
+                    </td>
+
+                    <td>
+                        @Html.DropDownListFor(a => a.RawMaterial, new SelectList(Model.RMList, "Value", "Text", Model.RawMaterial), "-- RM --", new { @class = "rm largeinputwidth selectpicker show-tick",id="sizerawmaterial" })
+                    </td>
+
+                    <td>
+                        @Html.TextBoxFor(a => a.Qty, new { @class = "qty ratewidth rightalign", @maxlength = "8", @placeholder = "RM Qty", id="sizeqty"})
+                    </td>
+
+                    <td>
+                        @Html.TextBoxFor(a => a.Unit, new { @class = "unit ratewidth", @disabled = "true", @placeholder = "Unit",id="sizeunit" })
+                    </td>
+
+                    @*  <td>
+                    @Html.DropDownListFor(a => a.CompGroupId, new SelectList(Model.CompGroupList, "Value", "Text", Model.CompGroupId), "-- Group --", new { @class = "compgroup selectwidth" })
+                    </td>*@
+
+                    <td>
+                        @Html.DropDownListFor(a => a.Comp_Id, new SelectList(Model.ComponentList, "Value", "Text", Model.Comp_Id), "-- Component --", new { @class = "comp selectwidth selectpicker show-tick",id="sizecomponent" })
+                    </td>
+
+                    <td>
+                        @Html.TextBoxFor(a => a.CompQty, new { @class = "compqty ratewidth rightalign", maxlength = "5", @placeholder = "Comp Qty" ,id="sizecompqty"})
+                    </td>
+                    @*
+                    <td>
+                    @Html.DropDownListFor(a => a.SupplierId, new SelectList(Model.SupplierList, "Value", "Text", Model.SupplierId), "-- Supplier --", new { @class = "supp selectwidth" })
+                    </td>*@
+
+                    <td>
+                        @Html.DropDownListFor(a => a.ProcessID, new SelectList(Model.ProcessList, "Value", "Text", Model.ProcessID), "-- Process --", new { @class = "process ratewidth" ,id="sizeprocess"})
+                    </td>
+                    @*
+                    <td>
+                    @Html.TextBoxFor(a => a.Remark, new { @class = "remark inputwidth", @placeholder = "Remark" })
+                    </td>*@
+
+                    <td>
+                        <input type="button" id="newsize" value="Add" style="width:80px" class="btn btn-success" />
+                    </td>
+
+                    <td>
+                        @Html.HiddenFor(a => a.RItem_ID, new { @class = "rmid",id="sizermid" })
+                        @Html.HiddenFor(a => a.SupplierId, new { @class = "suppid",id="sizesuppid" })
+                        @Html.HiddenFor(a => a.CompGroupId, new { @class = "compgroupid",id="sizecompgroupid" })
+                        @Html.HiddenFor(a => a.Comp_Id, new { @class = "compid",id="sizecompid" })
+                        @Html.HiddenFor(a => a.ProcessID, new { @class = "processid",id="sizeprocessid" })
+                        @Html.HiddenFor(a => a.SizeId, new { @class = "size",id="size" })
+                        @Html.HiddenFor(a => a.Rate, new { @class = "rate",id="sizerate" })
+                        @Html.HiddenFor(a => a.CWAS, new { @class = "cwas",id="sizecwas" })
+                        @Html.HiddenFor(a => a.BOMWAS, new { @class = "bomwas",id="sizebomwas" })
+                    </td>
+
+                </tr>
+            </thead>
+            <tbody>
+             
+
+                @if (Model.CostingSizeRMModel != null)
+                {
+                    @foreach (var onerow in Model.CostingSizeRMModel)
+                    {
+                        <tr class="mycontainer">
+                            <td class="sno hidden">@(sno++)</td>
+                            <td>@onerow.SizeName</td>
+                            <td class="editsize"><a href="#">@onerow.RMCode</a></td>
+                            <td>
+                                @Html.TextBoxFor(a => onerow.RMQty, new { @class = "qty ratewidth rightalign",})
+                            </td>
+                      @*      <td class="qty ratewidth rightalign">@onerow.RMQty</td>*@
+                            <td class="unit ratewidth">@onerow.USName</td>
+                            <td>@onerow.CompName</td>
+                            <td>
+                                @Html.TextBoxFor(a => @onerow.CompQty, new {@class = "compqty ratewidth rightalign"})
+                            </td>
+                        @*    <td class="compqty ratewidth rightalign">@onerow.CompQty</td>*@
+                            <td>@onerow.ProcessName</td>
+                            <td><input type="button" value="X" style="width:80px" class="btn removerow btn-danger" /></td>
+                            <td class="rate hidden">@onerow.RMPrice</td>
+                            <td class="size hidden">@onerow.SizeId</td>
+                            <td class="cwas hidden">@onerow.CWAS</td>
+                            <td class="bomwas hidden">@onerow.BOMWAS</td>
+                            <td class="rmid hidden">@onerow.RItemID</td>
+                            <td class="iscomponent hidden">@onerow.IsComponent</td>
+                            <td class="compgroupid hidden">@onerow.CompGroupId</td>
+                            <td class="compid hidden">@onerow.CompID</td>
+                            <td class="suppid hidden">@onerow.SupplierId</td>
+                            <td class="processid hidden">@onerow.ProcessID</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

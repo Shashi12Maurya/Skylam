@@ -1,0 +1,43 @@
+﻿@using ERP.Domain.Entities;
+@using Microsoft.AspNetCore.Http;
+@model IEnumerable<ViewDryerPlanDetails>
+
+@{
+    int rowNumber = 1;
+    string ReportServiceUrl = @Context.Session.GetString("crurl");
+    double totalQuantity = 0; 
+}
+
+<table id="WTDataTable" class="table table-striped table-bordered dt-responsive nowrap" width="100%" cellspacing="0">
+    <thead>
+        <tr style="font-size: small;">
+            <th class="hidden">DryerPlanMasterId</th>
+            <th>SNo</th>
+            <th>Master Code</th>
+            <th>RC</th>
+            <th>Plan Qty</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (ViewDryerPlanDetails onerow in Model)
+        {
+            totalQuantity += onerow.PlanQty; 
+            <tr>
+                <td class="hidden">@onerow.DryerPlanMasterId</td>
+                <td class="td-nowrap cnteralign">@(@rowNumber++)</td>
+                <td class="">@onerow.MasterCode</td>
+                <td class="">@onerow.RCName</td>
+                <td class="rightalign td-nowrap">@onerow.PlanQty</td>
+            </tr>
+        }
+    </tbody>
+    <tfoot>
+        <tr>
+            <td colspan="3" class="text-right"><strong>Total Qty:</strong></td>
+            <td class="rightalign">@totalQuantity</td>
+             
+        </tr>
+    </tfoot>
+</table>
+
+

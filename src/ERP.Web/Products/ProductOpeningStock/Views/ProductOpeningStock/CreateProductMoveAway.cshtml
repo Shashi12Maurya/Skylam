@@ -1,0 +1,232 @@
+﻿@model ERP.Web.Areas.ProductOpeningStock.Models.ProductOpeningStockModel;
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Product Move Away";
+}
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+@section Scripts {
+    <script type="text/javascript">
+
+        // $(function () {
+        //     $("#ProductQRCode").change(function () {
+        //         $("#loading").css("display", "block");
+        //         $(".rackerrormsg").html("");
+        //         var ProductQRCode = $("#ProductQRCode").val();
+        //         var url = '@Url.Action("ProductBarcodeDetails")';
+        //         $('#FromBarcodeDetails').load(url, { ProductQRCode: ProductQRCode }, function (response, status, xhr) {
+        //             $("#loading").css("display", "none");
+        //             let rackid = $(".rackidfrom").val();
+        //             if (rackid) {
+
+        //             } else {
+        //                 let errortext = "No records found!!";
+        //                 $(".rackerrormsg").html(errortext);
+        //             }
+        //             $("#RackBarcode").focus();
+        //         });
+        //     });
+        // });
+
+
+        // $(function () {
+        //     $("#RackBarcode").change(function () {
+        //         $("#loading").css("display", "block");
+        //         $(".rmerrormsg").html("");
+        //         var RackBarcode = $("#RackBarcode").val();
+        //         var url = '@Url.Action("ProductRackDetails")';
+        //         $('#rackdetails').load(url, { ProductRackBarcode: RackBarcode }, function (response, status, xhr) {
+        //             $("#loading").css("display", "none");
+        //         });
+        //     });
+        // });
+
+
+        // $(function () {
+        //     $('#submit').click(function () {
+        //         let rackBarcode = $("#RackBarcode").val();
+        //         if (rackBarcode == "") {
+        //             alert("Please scan To QR");
+        //             return;
+        //         }
+
+        //         let ProductQRCode = $("#ProductQRCode").val();
+        //         if (ProductQRCode == "") {
+        //             alert("Please scan From QR");
+        //             return;
+        //         }
+        //         let rackId = $("#ProductRackId").val();
+        //         let FromRackId = $("#rackidfrom").val();
+
+        //         var requestedData = {
+        //             ToRackId: parseInt(rackId),
+        //             FromRackId: parseInt(FromRackId),
+        //             ProductQRCode: parseInt(ProductQRCode),
+        //         }
+        //         if ((requestedData.ToRackId !== NaN && requestedData.ToRackId) && (requestedData.ProductQRCode !== NaN && requestedData.ProductQRCode)) {
+        //             $(this).val('Please wait...');
+        //             $.ajax({
+        //                 type: 'POST',
+        //                 url: '@Url.Action("SaveProductRackMoveAway")',
+        //                 data: JSON.stringify(requestedData),
+        //                 contentType: 'application/json',
+        //                 success: function (data) {
+        //                     if (data == "Record Saved") {
+        //                         $(".successmsg").html("Successfully saved");
+        //                         $("#FromBarcodeDetails").html("");
+        //                         $("#ProductQRCode").focus();
+        //                         $("#ProductQRCode").val("");
+        //                         $(".successmsg").show();
+        //                         setTimeout(function () {
+        //                             $(".successmsg").hide();
+        //                         }, 3000);
+        //                     }
+        //                     else {
+        //                         alert('Error');
+        //                     }
+        //                     $('#submit').val('Move');
+        //                 },
+        //                 error: function (error) {
+        //                     console.log(error);
+        //                     $('#submit').val('Save');
+        //                 }
+        //             });
+        //         } else {
+        //             alert("No records for save!!");
+        //         }
+
+
+
+
+        //     });
+        // });
+        //end rack move
+
+        //For Product move start
+        // $(function () {
+        //     $("#grnbarcodeforproduct").change(function () {
+        //         $("#loading").css("display", "block");
+        //         $(".producterrormsg").html("");
+        //         var GrnBarcodeId = $("#grnbarcodeforproduct").val();
+        //         var url = '@Url.Action("GRNBarcodeProductDetailsForMoveFrom", "ProductGRN")';
+        //         $('#FromBarcodeDetailsForProduct').load(url, { id: GrnBarcodeId }, function (response, status, xhr) {
+        //             $("#loading").css("display", "none");
+        //             let FitemIdFrom = $("#fitemidfrom").val();
+        //             if (FitemIdFrom) {
+
+        //             } else {
+        //                 let errortext = "No records found!!";
+        //                 $(".producterrormsg").html(errortext);
+        //             }
+        //         });
+        //     });
+        // });
+
+        $(document).ready(function () {
+            $("#ProductQRCode").change(function (event) {
+                var Value = $("#ProductQRCode").val();
+                if (Value == null || Value == "" || Value == "0") {
+                    return;
+                }
+
+                var rackid = $("#cbo_rackno").val();
+                if (isNaN(rackid) || rackid == 0) {
+                    alert("Please slect Rack");
+                    $("#ProductQRCode").val('');
+                    $("#RackID").focus();
+                    return;
+                }
+
+                var masterdata = {
+                    QRCode: Value,
+                    RackId: parseInt(rackid),
+                };
+
+                $("#loading").show();
+                var re = JSON.stringify(masterdata);
+                console.log(re);
+                $.ajax({
+                    type: 'POST',
+                    url: '@Url.Action("PutProductMoveAwayByQR")',  // Ensure this URL is correctly generated server-side
+                    data: JSON.stringify(masterdata),
+                    contentType: 'application/json',
+                    success: function (data) {
+                        console.log(data);
+                        var result = JSON.parse(data);
+                        console.log(result);
+                        if (result.statusCode == 200) {
+                            $("#successmsg").html(result.message).css({
+                                "color": "green",
+                                "display": "block"
+                            });
+
+                            setTimeout(function () {
+                                $("#successmsg").fadeOut();
+                            }, 2000); // Hide after 2 second (2000 milliseconds)
+                            $("#ProductQRCode").val('');
+                            $("#ProductQRCode").focus();
+                        } else {
+                            $("#successmsg").html(result.message).css({
+                                "color": "red",
+                                "display": "block"
+                            });
+                            setTimeout(function () {
+                                $("#successmsg").fadeOut();
+                            }, 2000); // Hide after 2 second (2000 milliseconds)
+                            $("#ProductQRCode").val('');
+                            $("#ProductQRCode").focus();
+                        }
+                        $("#loading").hide(); // Hide loading indicator after success
+                    },
+                    error: function (error) {
+                        console.log(error);
+                        $("#loading").hide(); // Hide loading indicator after error
+                    }
+                });
+            });
+        });
+    </script>
+}
+<div id="loading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+    <p style="position: absolute; top: 30%; left: 45%; color: White;">
+        Loading, please wait...<img src="../../images/ajax-loading.gif" />
+    </p>
+</div>
+<div class="clear"></div>
+<div class="container containerheight">
+    <div class="row clearleft-custom flow-offset-1">
+
+        <div class="col-xs-12 col-sm-6 col-lg-6">
+            <div class="thumbnail thumbnail-mod-1">
+                <div class="form">
+                    <h4>Move To Rack</h4>
+
+                    <p class="contact">                       
+                    </p>
+                    @Html.DropDownListFor(a => a.RackID, new SelectList(Model.RackNoList, "Value", "Text", Model.RackID), "-- Select Rack --", new { id = "cbo_rackno", @required = "true", @class = "selectpicker show-tick largeinputwidth" })
+
+
+                    <p class="contact"><label>Scan QR Code</label><span style="margin-left:5px"><img src="@Url.Content("~/images/qr-code.png")" style="width:18px;" /></span></p>
+                    @Html.TextBoxFor(a => a.ProductQRCode)
+                    <div id="FromBarcodeDetails">
+                    </div>
+
+                    @* <p class="contact"><label>To Rack</label><span style="margin-left:5px"><img src="@Url.Content("~/images/qr.png")" style="width:18px;" /></span></p>
+                    @Html.TextBoxFor(a => a.RackQRCode)
+                    <div id="rackdetails">
+                    </div>*@
+
+                    <span id="successmsg"></span>
+                    @* <div class="sidecontent rightalign">
+                        <input id="submit" type="submit" value="Move Rack" class="button" style="margin: 10px 5px 0px 0px;" />
+                        <div id="successmsg"></div>
+                    </div> *@
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+

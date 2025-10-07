@@ -1,0 +1,139 @@
+﻿@using ERP.Domain.Entities;
+@using ERP.Web.Areas.ProductionPlan.Models;
+@using Microsoft.AspNetCore.Http;
+@model IEnumerable<ViewProductionPlanPackDetails>
+<div class="form">
+    <h3>Craft/Design Paper</h3>
+    <table id="WTDataTable" class="table table-bordered dt-responsive nowrap" width="100%" cellspacing="0" style="max-height:400px;">
+        @*         <thead>
+        <tr>
+        <th>Raw Material</th>
+        <th>Thickness</th>
+        <th>Finish</th>
+        <th>Qty</th>
+        <td class="hidden">ProductionPlanId</td>
+        <td class="hidden">PackMasterId</td>
+        <td class="hidden">PackChildId</td>
+        <td class="hidden">RItemId</td>
+        <td class="hidden">RItemId</td>
+        <td class="hidden">MasterFinishId</td>
+        <td class="hidden">ThicknessId</td>
+        </tr>
+        </thead> *@
+        <tbody>
+            @if (Model != null && Model.Any())
+            {
+                
+                var packlist = @Model.Select(x => new { x.PackName, x.PackMasterId }).GroupBy(x => new{x.PackMasterId,x.PackName}).ToList();
+                foreach (var onepack in packlist)
+                {
+                    <tr>
+                        <td>
+                            <h4>@onepack.Key.PackName</h4>
+                        </td>
+                    </tr>
+                    foreach (ViewProductionPlanPackDetails onerecord in @Model.Where(x=> x.PackMasterId == onepack.Key.PackMasterId))
+                    {
+                        <tr class="packdetails">
+                            <td class="">@onerecord.RawMaterialName</td>
+                       @*      <td class="">@onerecord.THName</td>
+                            <td class="">@onerecord.FinishName</td> *@
+                            <td class="qty rightalign">@onerecord.RawMaterialQty</td>
+                            <td class="remarks rightalign">@onerecord.Remarks</td>
+
+                            <td class="hidden productionplanid">@onerecord.ProductionPlanId</td>
+                            <td class="hidden packmasterid">@onerecord.PackMasterId</td>
+                            <td class="hidden packchildid">@onerecord.PackChildId</td>
+                            <td class="hidden ritemid">@onerecord.RitemId</td>
+@*                             <td class="hidden thicknessid">@onerecord.ThicknessId</td>
+                            <td class="hidden finishid">@onerecord.MasterFinishId</td> *@
+                        </tr>
+                    }
+                }
+
+            }
+            else
+            {
+                <tr>
+                    <td colspan="8" class="text-center">No data available</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <input type="submit" class="button" id="submit" value="Save" />
+</div>
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+    });
+
+    $(function () {
+        $(document).on('click', '#submit', function () {
+            //alert("save");
+            var isAllValid = true;
+            var UserId = @Context.Session.GetInt32("userid");
+            $("#loading").show();
+            var list = [];
+            $('#WTDataTable tbody tr.packdetails').each(function (index, ele) {
+                var childata = {
+                    ProductionPlanPackId: 0,
+                    ProductionPlanId: parseInt($('.productionplanid', this).text()),
+                    PackMasterId: parseInt($('.packmasterid', this).text()),
+                    PackChildId: parseInt($('.packchildid', this).text()),
+                    RItemId: parseInt($('.ritemid', this).text()),
+                    ThicknessId: parseInt($('.thicknessid', this).text()),
+                    FinishId: parseInt($('.finishid', this).text()),
+                    Quantity: parseInt($('.qty', this).text()),
+                    UserId: parseInt(UserId)
+                };
+                list.push(childata);
+                var re = JSON.stringify(childata);
+                console.log(re);
+            });
+
+            if (isAllValid) {
+                var re = JSON.stringify(list);
+                console.log(re);
+                $(this).val('Please wait...');
+                $.ajax({
+                    type: 'POST',
+                    url: '@Url.Action("SavePrdPlanPackDetails")',
+                    data: JSON.stringify(list),
+                    contentType: 'application/json',
+                    success: function (data) {
+                        if (data == "Record Save") {
+                            alert('Successfully saved');
+                            window.location.href = '@Url.Action("ProductionPlanList", "ProductionPlan")';
+
+                            $("#loading").hide();
+                        }
+                        else {
+                            alert('Error');
+                            $("#loading").hide();
+                        }
+                        $('#submit').val('Save');
+                        $("#loading").hide();
+                    },
+                    error: function (error) {
+                        console.log(error);
+                        $('#submit').val('Save');
+                    }
+                });
+            }
+        });
+    });
+</script>
+
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+
+<div id="loading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+    <p style="position: absolute; top: 30%; left: 45%; color: White;">
+        Loading, please wait...<img src="../../images/ajax-loading.gif" />
+    </p>
+</div>

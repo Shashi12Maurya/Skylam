@@ -1,0 +1,173 @@
+﻿@model ERP.Web.Areas.Home.Models.HomeModel
+@using Microsoft.AspNetCore.Http;
+@{
+    ViewData["Title"] = "Home Page";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+
+<script type="text/javascript">
+
+    $(function () {
+        $(document).ready(function () {
+            var url = '@Url.Action("GetDashBoardUpcomingOrder", "Dashboard", new { Area = "Dashboard" })';
+            $('#uporder_div').load(url, function () {
+            });
+            var url = '@Url.Action("GetDashBoardUpcomingPO", "Dashboard", new { Area = "Dashboard" })';
+            $('#uppo_div').load(url, function () {
+            });
+        });
+    });
+    google.charts.load('current', {
+        packages: ['corechart', 'bar']
+    });
+
+    google.charts.setOnLoadCallback(RMData);
+    google.charts.setOnLoadCallback(OrderData);
+
+    function RMData() {
+        $.ajax({
+
+            url: '@Url.Action("GetDashBoardRMMinLevel", "Dashboard", new { Area = "Dashboard" })',
+            dataType: "json",
+            type: "GET",
+            //error: function (xhr, status, error) {
+            //    var err = eval("(" + xhr.responseText + ")");
+            //    toastr.error(err.message);
+            //},
+            success: function (data) {
+                RMChart(data);
+                return false;
+            }
+        });
+        return false;
+    }
+
+    function RMChart(data) {
+        var dataArray = [
+            ['Code', 'Min_Stock', 'CurrentStock']
+        ];
+        $.each(data, function (i, item) {
+            dataArray.push([item.code, item.min_Stock, item.currentStock]);
+        });
+        console.log(dataArray);
+        var data = google.visualization.arrayToDataTable(dataArray);
+        var view = new google.visualization.DataView(data);
+
+        var options = {
+            //title: 'Top 10 Min Level RM List',
+            chartArea: {
+            },
+            colors: ['green', 'red'],
+            hAxis: {
+                //title: 'RM',
+                minValue: 0,
+                //slantedText: true, slantedTextAngle: 90
+            },
+            vAxis: {
+                title: 'Stock',
+                minValue: 0
+            },
+            legend: {
+                position: 'top'
+            }
+        };
+        var chart = new google.visualization.ColumnChart(document.getElementById('chart_div'));
+
+
+        chart.draw(data, options);
+        return false;
+    }
+
+    function OrderData() {
+        $.ajax({
+
+            url: '@Url.Action("GetDashBoardDelayedOrder", "Dashboard", new { Area = "Dashboard" })',
+            dataType: "json",
+            type: "GET",
+            //error: function (xhr, status, error) {
+            //    var err = eval("(" + xhr.responseText + ")");
+            //    toastr.error(err.message);
+            //},
+            success: function (data) {
+                OrderChart(data);
+                return false;
+            }
+        });
+        return false;
+    }
+
+    function OrderChart(data) {
+        var dataArray = [
+            ['OrderNo', 'DelayDays', { role: 'annotation' }]
+        ];
+        $.each(data, function (i, item) {
+            dataArray.push([item.orderNo, item.delayDays, item.deliveryDate]);
+        });
+        console.log(dataArray);
+        var data = google.visualization.arrayToDataTable(dataArray);
+        var view = new google.visualization.DataView(data);
+
+        var options = {
+            //title: 'Top 5 Most delayed order ',
+            chartArea: {
+            },
+            colors: ['red'],
+            hAxis: {
+                //title: 'Order',
+                minValue: 0,
+                //slantedText: true, slantedTextAngle: 90
+            },
+            vAxis: {
+                title: 'Delay Days',
+                minValue: 0,
+                format: '0',
+            },
+            legend: {
+                position: 'top'
+            }
+        };
+        var chart = new google.visualization.ColumnChart(document.getElementById('order_div'));
+
+
+        chart.draw(data, options);
+        return false;
+    }
+</script>
+@if (1 != 1)
+{
+    <div style="width:100%">
+        <div id="" style="width: 50%; height: 320px; float:left;border:groove;">
+            <p class="cnteralign">Top 10 Min Level RM List  @Html.ActionLink("more..", "RMMinimumLevel", "RM", new{area="RM"},new { target = "_blank" })</p>
+            <div id="chart_div" style="width: 100%;height: 280px;">
+            </div>
+        </div>
+        <div id="" style="width: 50%; height: 320px; float:right;border:groove;">
+            <p class="cnteralign">Top 5 Most delayed order  @Html.ActionLink("more..", "BalanceOrderForDispatchReport", "SaleOrder", new{area="SaleOrder"},new { target = "_blank" })</p>
+
+            <div id="order_div" style="width: 100%;height: 280px;">
+            </div>
+        </div>
+    </div>
+    <div style="width:100%">
+        <div id="" style="width: 50%; height: 320px; float:left;border:groove;overflow:auto">
+            <p class="cnteralign">Upcoming Delivery Order Next 15 Days List  @Html.ActionLink("more..", "OrderStatusUpcomingDelivery", "WorkPlan", new{area="WorkPlan"},new { target = "_blank" })</p>
+            <div id="uporder_div" style="width: 100%;height: 280px;">
+            </div>
+        </div>
+        <div id="" style="width: 50%; height: 320px; float:right;border:groove;overflow:auto">
+            <p class="cnteralign">Upcoming PO Next 15 Days List  @Html.ActionLink("more..", "UpcomingPOList", "PO", new{area="PO"},new { target = "_blank" })</p>
+            <div id="uppo_div" style="width: 100%;height: 280px;">
+            </div>
+        </div>
+    </div>
+
+}
+else
+{
+    <div style="text-align:center;">
+        <img src="~/images/dashboard.jpg" />
+    </div>
+}
+
+

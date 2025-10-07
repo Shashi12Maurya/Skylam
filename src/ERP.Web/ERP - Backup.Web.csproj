@@ -1,0 +1,385 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>netcoreapp3.1</TargetFramework>
+    <PreserveCompilationContext>true</PreserveCompilationContext>
+
+    <MvcRazorCompileOnPublish>false</MvcRazorCompileOnPublish>
+    <CopyRazorGenerateFilesToPublishDirectory>true</CopyRazorGenerateFilesToPublishDirectory>
+    
+    <AssemblyName>ERP.Web</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <PackageId>ERP.Web</PackageId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Content Remove="IN\GRN\Views\GRN\_othertransfer.cshtml" />
+    <Content Remove="PackingInvoice\Invoice\Views\Invoice\CreateDomesticInvoice.cshtml" />
+    <Content Remove="PackingInvoice\Invoice\Views\Invoice\DomesticInvoiceList.cshtml" />
+    <Content Remove="PackingInvoice\Invoice\Views\Invoice\_CreateDomestic_Invoice.cshtml" />
+    <Content Remove="PackingInvoice\Packing\Views\Packing\PackingListForExcel.cshtml" />
+    <Content Remove="Purchase\PO\Views\PO\POListForApproval.cshtml" />
+    <Content Remove="Purchase\PO\Views\PO\PORMScheduling.cshtml" />
+    <Content Remove="Purchase\PO\Views\PO\UpcomingPOList.cshtml" />
+    <Content Remove="Purchase\PO\Views\PO\_CreateImport_MultiPO.cshtml" />
+    <Content Remove="Purchase\PO\Views\PO\_PORMHistory.cshtml" />
+    <Content Remove="RawMaterial\RMGroup\Views\RMGroup\CreateRMGroup.cshtml" />
+    <Content Remove="RawMaterial\RMGroup\Views\RMGroup\EditRMGroup.cshtml" />
+    <Content Remove="RawMaterial\RMGroup\Views\RMGroup\RMGroupList.cshtml" />
+    <Content Remove="RawMaterial\RMGroup\Views\RMGroup\_RMGroupList.cshtml" />
+    <Content Remove="Store\IssueRMForChange\Views\IssueRMForChange\JWRMBalanceList.cshtml" />
+    <Content Remove="Store\IssueRMForChange\Views\IssueRMForChange\JWSummaryList.cshtml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <_WebToolingArtifacts Remove="Properties\PublishProfiles\Lap6.pubxml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="App.config" />
+    <None Include="ExcelReaderWeb\ImportExcel\Views\ImportCategory\ImportCategoryExcel.cshtml" />
+    <None Include="ExcelReaderWeb\ImportExcel\Views\ImportCity\ImportCityExcel.cshtml" />
+    <None Include="ExcelReaderWeb\ImportExcel\Views\ImportColor\ImportColorExcel.cshtml" />
+    <None Include="ExcelReaderWeb\ImportExcel\Views\ImportCountry\ImportCountryExcel.cshtml" />
+    <None Include="ExcelReaderWeb\ImportExcel\Views\ImportCurrency\ImportCurrencyExcel.cshtml" />
+    <None Include="ExcelReaderWeb\ImportExcel\Views\ImportHSN\ImportHSNExcel.cshtml" />
+    <None Include="ExcelReaderWeb\ImportExcel\Views\ImportProductCategory\ImportProductCategoryExcel.cshtml" />
+    <None Include="ExcelReaderWeb\ImportExcel\Views\ImportProductSize\ImportProductSizeExcel.cshtml" />
+    <None Include="ExcelReaderWeb\ImportExcel\Views\ImportProductSubCategory\ImportProductSubCategoryExcel.cshtml" />
+    <None Include="ExcelReaderWeb\ImportExcel\Views\ImportProduct\ImportProductExcel.cshtml" />
+    <None Include="ExcelReaderWeb\ImportExcel\Views\ImportRawMaterial\ImportRawMaterialExcel.cshtml" />
+    <None Include="ExcelReaderWeb\ImportExcel\Views\ImportSize\ImportSizeExcel.cshtml" />
+    <None Include="ExcelReaderWeb\ImportExcel\Views\ImportState\ImportStateExcel.cshtml" />
+    <None Include="ExcelReaderWeb\ImportExcel\Views\ImportStyle\ImportStyleExcel.cshtml" />
+    <None Include="ExcelReaderWeb\ImportExcel\Views\ImportSubCategory\ImportSubCategoryExcel.cshtml" />
+    <None Include="ExcelReaderWeb\ImportExcel\Views\ImportSupplier\ImportSupplierExcel.cshtml" />
+    <None Include="ExcelReaderWeb\ImportExcel\Views\ImportTax\ImportTaxExcel.cshtml" />
+    <None Include="ExcelReaderWeb\ImportExcel\Views\ImportUnit\ImportUnitExcel.cshtml" />
+    <None Include="IN\GRN\Views\GRN\CreateGRN.cshtml" />
+    <None Include="IN\GRN\Views\GRN\CreateGRNManual.cshtml" />
+    <None Include="IN\GRN\Views\GRN\CreateJWGRN.cshtml" />
+    <None Include="IN\GRN\Views\GRN\GRNCancelList.cshtml" />
+    <None Include="IN\GRN\Views\GRN\GRNList.cshtml" />
+    <None Include="IN\GRN\Views\GRN\StockTransferGRN.cshtml" />
+    <None Include="IN\GRN\Views\GRN\UploadGRNFiles.cshtml" />
+    <None Include="IN\GRN\Views\GRN\_OtherTransfer.cshtml" />
+    <None Include="IN\GRN\Views\GRN\_CreateGRN.cshtml" />
+    <None Include="IN\GRN\Views\GRN\_CreateGRN_multipo.cshtml" />
+    <None Include="IN\GRN\Views\GRN\_CreateJWGRN_mult.cshtml" />
+    <None Include="IN\GRN\Views\GRN\_GRNCancelList.cshtml" />
+    <None Include="IN\GRN\Views\GRN\_MultiJWIssueRMList.cshtml" />
+    <None Include="IN\GRN\Views\GRN\_StockTransferIssue_mult.cshtml" />
+    <None Include="Masters\Buyer\Views\Buyer\BuyerBank.cshtml" />
+    <None Include="Masters\Buyer\Views\Buyer\BuyerInstruction.cshtml" />
+    <None Include="Masters\Buyer\Views\Buyer\BuyerInstructionList.cshtml" />
+    <None Include="Masters\Buyer\Views\Buyer\BuyerInstructionListForSaleOrder.cshtml" />
+    <None Include="Masters\Buyer\Views\Buyer\BuyerList.cshtml" />
+    <None Include="Masters\Buyer\Views\Buyer\CreateBuyer.cshtml" />
+    <None Include="Masters\Buyer\Views\Buyer\CreateBuyer_Backup.cshtml" />
+    <None Include="Masters\Buyer\Views\Buyer\EditBuyer.cshtml" />
+    <None Include="Masters\Buyer\Views\Buyer\EditBuyerInstruction.cshtml" />
+    <None Include="Masters\Buyer\Views\Buyer\_BuyerInstructionList.cshtml" />
+    <None Include="Masters\Buyer\Views\Buyer\_BuyerList.cshtml" />
+    <None Include="Masters\ExtraIssueReason\Views\ExtraIssueReason\CreateExtraIssueReason.cshtml" />
+    <None Include="Masters\ExtraIssueReason\Views\ExtraIssueReason\EditExtraIssueReason.cshtml" />
+    <None Include="Masters\ExtraIssueReason\Views\ExtraIssueReason\ExtraIssueReasonList.cshtml" />
+    <None Include="Masters\ExtraIssueReason\Views\ExtraIssueReason\_IssueReasonList.cshtml" />
+    <None Include="Masters\TransportMaster\Views\Transport\CreateTransport.cshtml" />
+    <None Include="Masters\TransportMaster\Views\Transport\EditTransport.cshtml" />
+    <None Include="Masters\TransportMaster\Views\Transport\TransportList.cshtml" />
+    <None Include="Masters\TransportMaster\Views\Transport\_TranportList.cshtml" />
+    <None Include="PackingInvoice\BuyerIfOtherThenConsignee\Views\BuyerIfOtherThenConsignee\BuyerIfOtherThenConsigneeList.cshtml" />
+    <None Include="PackingInvoice\BuyerIfOtherThenConsignee\Views\BuyerIfOtherThenConsignee\CreateBuyerIfOtherThenConsignee.cshtml" />
+    <None Include="PackingInvoice\BuyerIfOtherThenConsignee\Views\BuyerIfOtherThenConsignee\EditBuyerIfOtherThenConsignee.cshtml" />
+    <None Include="PackingInvoice\BuyerIfOtherThenConsignee\Views\BuyerIfOtherThenConsignee\_BuyerIfOtherThenConsigneeList.cshtml" />
+    <None Include="PackingInvoice\InvoiceDeliveryTerms\Views\InvoiceDeliveryTerms\CreateInvoiceDeliveryTerms.cshtml" />
+    <None Include="PackingInvoice\InvoiceDeliveryTerms\Views\InvoiceDeliveryTerms\EditInvoiceDeliveryTerms.cshtml" />
+    <None Include="PackingInvoice\InvoiceDeliveryTerms\Views\InvoiceDeliveryTerms\InvoiceDeliveryTermsList.cshtml" />
+    <None Include="PackingInvoice\InvoiceDeliveryTerms\Views\InvoiceDeliveryTerms\_InvoiceDeliveryTermsList.cshtml" />
+    <None Include="PackingInvoice\InvoiceNotify\Views\InvoiceNotify\CreateInvoiceNotify.cshtml" />
+    <None Include="PackingInvoice\InvoiceNotify\Views\InvoiceNotify\EditInvoiceNotify.cshtml" />
+    <None Include="PackingInvoice\InvoiceNotify\Views\InvoiceNotify\InvoiceNotifyList.cshtml" />
+    <None Include="PackingInvoice\InvoiceNotify\Views\InvoiceNotify\_InvoiceNotifyList.cshtml" />
+    <None Include="PackingInvoice\InvoicePaymentTerms\Views\InvoicePaymentTerms\CreateInvoicePaymentTerms.cshtml" />
+    <None Include="PackingInvoice\InvoicePaymentTerms\Views\InvoicePaymentTerms\EditInvoicePaymentTerms.cshtml" />
+    <None Include="PackingInvoice\InvoicePaymentTerms\Views\InvoicePaymentTerms\InvoicePaymentTermsList.cshtml" />
+    <None Include="PackingInvoice\InvoicePaymentTerms\Views\InvoicePaymentTerms\_InvoicePaymentTermsList.cshtml" />
+    <None Include="PackingInvoice\Invoice\Views\Invoice\CreateDomesticInvoice.cshtml" />
+    <None Include="PackingInvoice\Invoice\Views\Invoice\CreateInvoice.cshtml" />
+    <None Include="PackingInvoice\Invoice\Views\Invoice\InvoiceDetailsList.cshtml" />
+    <None Include="PackingInvoice\Invoice\Views\Invoice\DomesticInvoiceList.cshtml" />
+    <None Include="PackingInvoice\Invoice\Views\Invoice\InvoiceList.cshtml" />
+    <None Include="PackingInvoice\Invoice\Views\Invoice\_CreateDomestic_Invoice.cshtml" />
+    <None Include="PackingInvoice\Invoice\Views\Invoice\_CreateInvoice_Invoice.cshtml" />
+    <None Include="PackingInvoice\Invoice\Views\Invoice\_CreateInvoice_PackingList.cshtml" />
+    <None Include="PackingInvoice\Invoice\Views\Invoice\_InvoiceDetailsList.cshtml" />
+    <None Include="PackingInvoice\Invoice\Views\Invoice\_InvoiceList.cshtml" />
+    <None Include="PackingInvoice\Packing\Views\Packing\BuyerCartonStickerTemplate.cshtml" />
+    <None Include="PackingInvoice\Packing\Views\Packing\CreatePacking.cshtml" />
+    <None Include="PackingInvoice\Packing\Views\Packing\PackingDetailsReport.cshtml" />
+    <None Include="PackingInvoice\Packing\Views\Packing\PackingListForExcel.cshtml" />
+    <None Include="PackingInvoice\Packing\Views\Packing\PackingList.cshtml" />
+    <None Include="PackingInvoice\Packing\Views\Packing\ReadyBoxes.cshtml" />
+    <None Include="PackingInvoice\Packing\Views\Packing\ShoesCarton.cshtml" />
+    <None Include="PackingInvoice\Packing\Views\Packing\ShoesCartonList.cshtml" />
+    <None Include="PackingInvoice\Packing\Views\Packing\ShoesPacking.cshtml" />
+    <None Include="PackingInvoice\Packing\Views\Packing\ShoesPackingList.cshtml" />
+    <None Include="PackingInvoice\Packing\Views\Packing\_OrderItemsForPacking.cshtml" />
+    <None Include="PackingInvoice\Packing\Views\Packing\_PackingList.cshtml" />
+    <None Include="PackingInvoice\PI\Views\PI\CreatePI.cshtml" />
+    <None Include="PackingInvoice\PI\Views\PI\PIList.cshtml" />
+    <None Include="PackingInvoice\PI\Views\PI\PIReport.cshtml" />
+    <None Include="PackingInvoice\PI\Views\PI\_CreatePI.cshtml" />
+    <None Include="PackingInvoice\PI\Views\PI\_PIList.cshtml" />
+    <None Include="PackingInvoice\PortOfDischarge\Views\PortOfDischarge\CreatePortOfDischarge.cshtml" />
+    <None Include="PackingInvoice\PortOfDischarge\Views\PortOfDischarge\EditPortOfDischarge.cshtml" />
+    <None Include="PackingInvoice\PortOfDischarge\Views\PortOfDischarge\PortOfDischargeList.cshtml" />
+    <None Include="PackingInvoice\PortOfDischarge\Views\PortOfDischarge\_PortOfDischargeList.cshtml" />
+    <None Include="PackingInvoice\PortOfLoading\Views\PortOfLoading\CreatePortOfLoading.cshtml" />
+    <None Include="PackingInvoice\PortOfLoading\Views\PortOfLoading\EditPortOfLoading.cshtml" />
+    <None Include="PackingInvoice\PortOfLoading\Views\PortOfLoading\PortOfLoadingList.cshtml" />
+    <None Include="PackingInvoice\PortOfLoading\Views\PortOfLoading\_PortOfLoadingList.cshtml" />
+    <None Include="Products\Backing\Views\Backing\BackingList.cshtml" />
+    <None Include="Products\Backing\Views\Backing\CreateBacking.cshtml" />
+    <None Include="Products\Backing\Views\Backing\EditBacking.cshtml" />
+    <None Include="Products\Backing\Views\Backing\_BackingList.cshtml" />
+    <None Include="Products\Brand\Views\Brand\BrandList.cshtml" />
+    <None Include="Products\Brand\Views\Brand\CreateBrand.cshtml" />
+    <None Include="Products\Brand\Views\Brand\EditBrand.cshtml" />
+    <None Include="Products\Brand\Views\Brand\_BrandList.cshtml" />
+    <None Include="Products\CareLabel\Views\CareLabel\CareLabelList.cshtml" />
+    <None Include="Products\CareLabel\Views\CareLabel\CreateCareLabel.cshtml" />
+    <None Include="Products\CareLabel\Views\CareLabel\EditCareLabel.cshtml" />
+    <None Include="Products\CareLabel\Views\CareLabel\_CareLabelList.cshtml" />
+    <None Include="Products\Cloth\Views\Cloth\ClothList.cshtml" />
+    <None Include="Products\Cloth\Views\Cloth\CreateCloth.cshtml" />
+    <None Include="Products\Cloth\Views\Cloth\EditCloth.cshtml" />
+    <None Include="Products\Cloth\Views\Cloth\_ClothList.cshtml" />
+    <None Include="Products\Construction\Views\Construction\ConstructionList.cshtml" />
+    <None Include="Products\Construction\Views\Construction\CreateConstruction.cshtml" />
+    <None Include="Products\Construction\Views\Construction\EditConstruction.cshtml" />
+    <None Include="Products\Construction\Views\Construction\_ConstructionList.cshtml" />
+    <None Include="Products\Designer\Views\Designer\CreateDesigner.cshtml" />
+    <None Include="Products\Designer\Views\Designer\DesignerList.cshtml" />
+    <None Include="Products\Designer\Views\Designer\EditDesigner.cshtml" />
+    <None Include="Products\Designer\Views\Designer\_DesignerList.cshtml" />
+    <None Include="Products\Embossment\Views\Embossment\CreateEmbossment.cshtml" />
+    <None Include="Products\Embossment\Views\Embossment\EditEmbossment.cshtml" />
+    <None Include="Products\Embossment\Views\Embossment\EmbossmentList.cshtml" />
+    <None Include="Products\Embossment\Views\Embossment\_EmbossmentList.cshtml" />
+    <None Include="Products\FinishMetal\Views\FinishMetal\CreateFinishMetal.cshtml" />
+    <None Include="Products\FinishMetal\Views\FinishMetal\EditFinishMetal.cshtml" />
+    <None Include="Products\FinishMetal\Views\FinishMetal\FinishMetalList.cshtml" />
+    <None Include="Products\FinishMetal\Views\FinishMetal\_FinishMetalList.cshtml" />
+    <None Include="Products\Gender\Views\Gender\CreateGender.cshtml" />
+    <None Include="Products\Gender\Views\Gender\EditGender.cshtml" />
+    <None Include="Products\Gender\Views\Gender\GenderList.cshtml" />
+    <None Include="Products\Gender\Views\Gender\_GenderList.cshtml" />
+    <None Include="Products\Group\Views\Group\CreateGroup.cshtml" />
+    <None Include="Products\Group\Views\Group\EditGroup.cshtml" />
+    <None Include="Products\Group\Views\Group\GroupList.cshtml" />
+    <None Include="Products\Group\Views\Group\_GroupList.cshtml" />
+    <None Include="Products\HandTag\Views\HandTag\CreateHandTag.cshtml" />
+    <None Include="Products\HandTag\Views\HandTag\EditHandTag.cshtml" />
+    <None Include="Products\HandTag\Views\HandTag\HandTagList.cshtml" />
+    <None Include="Products\HandTag\Views\HandTag\_HandTagList.cshtml" />
+    <None Include="Products\Heel\Views\Heel\CreateHeel.cshtml" />
+    <None Include="Products\Heel\Views\Heel\EditHeel.cshtml" />
+    <None Include="Products\Heel\Views\Heel\HeelList.cshtml" />
+    <None Include="Products\Heel\Views\Heel\_HeelList.cshtml" />
+    <None Include="Products\IssuedBy\Views\IssuedBy\CreateIssuedBy.cshtml" />
+    <None Include="Products\IssuedBy\Views\IssuedBy\EditIssuedBy.cshtml" />
+    <None Include="Products\IssuedBy\Views\IssuedBy\IssuedByList.cshtml" />
+    <None Include="Products\IssuedBy\Views\IssuedBy\_IssuedByList.cshtml" />
+    <None Include="Products\Label\Views\Label\CreateLabel.cshtml" />
+    <None Include="Products\Label\Views\Label\EditLabel.cshtml" />
+    <None Include="Products\Label\Views\Label\LabelList.cshtml" />
+    <None Include="Products\Label\Views\Label\_LabelList.cshtml" />
+    <None Include="Products\Lining\Views\Lining\CreateLining.cshtml" />
+    <None Include="Products\Lining\Views\Lining\EditLining.cshtml" />
+    <None Include="Products\Lining\Views\Lining\LiningList.cshtml" />
+    <None Include="Products\Lining\Views\Lining\_LiningList.cshtml" />
+    <None Include="Products\MetalPart\Views\MetalPart\CreateMetalPart.cshtml" />
+    <None Include="Products\MetalPart\Views\MetalPart\EditMetalPart.cshtml" />
+    <None Include="Products\MetalPart\Views\MetalPart\MetalPartList.cshtml" />
+    <None Include="Products\MetalPart\Views\MetalPart\_MetalPartList.cshtml" />
+    <None Include="Products\Panning\Views\Panning\CreatePanning.cshtml" />
+    <None Include="Products\Panning\Views\Panning\EditPanning.cshtml" />
+    <None Include="Products\Panning\Views\Panning\PanningList.cshtml" />
+    <None Include="Products\Panning\Views\Panning\_PanningList.cshtml" />
+    <None Include="Products\Print\Views\Print\CreatePrint.cshtml" />
+    <None Include="Products\Print\Views\Print\EditPrint.cshtml" />
+    <None Include="Products\Print\Views\Print\PrintList.cshtml" />
+    <None Include="Products\Print\Views\Print\_PrintList.cshtml" />
+    <None Include="Products\ProductCategory\Views\ProductCategory\CreateProductCategory.cshtml" />
+    <None Include="Products\ProductCategory\Views\ProductCategory\EditProductCategory.cshtml" />
+    <None Include="Products\ProductCategory\Views\ProductCategory\ProductCategoryList.cshtml" />
+    <None Include="Products\ProductCategory\Views\ProductCategory\_ProductCategoryList.cshtml" />
+    <None Include="Products\ProductSize\Views\ProductSize\CreateProductSize.cshtml" />
+    <None Include="Products\ProductSize\Views\ProductSize\EditProductSize.cshtml" />
+    <None Include="Products\ProductSize\Views\ProductSize\ProductSizeList.cshtml" />
+    <None Include="Products\ProductSize\Views\ProductSize\_ProductSizeList.cshtml" />
+    <None Include="Products\ProductSubCategory\Views\ProductSubCategory\Create.cshtml" />
+    <None Include="Products\ProductSubCategory\Views\ProductSubCategory\Edit.cshtml" />
+    <None Include="Products\ProductSubCategory\Views\ProductSubCategory\List.cshtml" />
+    <None Include="Products\ProductSubCategory\Views\ProductSubCategory\MCreateProductSubCategory.cshtml" />
+    <None Include="Products\ProductSubCategory\Views\ProductSubCategory\MEditProductSubCategory.cshtml" />
+    <None Include="Products\ProductSubCategory\Views\ProductSubCategory\MProductSubCategoryList.cshtml" />
+    <None Include="Products\ProductSubCategory\Views\ProductSubCategory\_List.cshtml" />
+    <None Include="Products\ProductSubCategory\Views\ProductSubCategory\_MProductSubCategoryList.cshtml" />
+    <None Include="Products\ProductSubCategory\Views\ProductSubCategory\_ZProductSubCategoryList.cshtml" />
+    <None Include="Products\Sticker\Views\Sticker\CreateSticker.cshtml" />
+    <None Include="Products\Sticker\Views\Sticker\EditSticker.cshtml" />
+    <None Include="Products\Sticker\Views\Sticker\StickerList.cshtml" />
+    <None Include="Products\Sticker\Views\Sticker\_StickerList.cshtml" />
+    <None Include="Products\Stitching\Views\Stitching\CreateStitching.cshtml" />
+    <None Include="Products\Stitching\Views\Stitching\EditStitching.cshtml" />
+    <None Include="Products\Stitching\Views\Stitching\StitchingList.cshtml" />
+    <None Include="Products\Stitching\Views\Stitching\_StitchingList.cshtml" />
+    <None Include="Products\Style\Views\Style\CreateStyle.cshtml" />
+    <None Include="Products\Style\Views\Style\EditStyle.cshtml" />
+    <None Include="Products\Style\Views\Style\StyleList.cshtml" />
+    <None Include="Products\Style\Views\Style\_StyleList.cshtml" />
+    <None Include="Products\Treatment\Views\Treatment\CreateTreatment.cshtml" />
+    <None Include="Products\Treatment\Views\Treatment\EditTreatment.cshtml" />
+    <None Include="Products\Treatment\Views\Treatment\TreatmentList.cshtml" />
+    <None Include="Products\Treatment\Views\Treatment\_TreatmentList.cshtml" />
+    <None Include="Products\Trimming\Views\Trimming\CreateTrimming.cshtml" />
+    <None Include="Products\Trimming\Views\Trimming\EditTrimming.cshtml" />
+    <None Include="Products\Trimming\Views\Trimming\TrimmingList.cshtml" />
+    <None Include="Products\Trimming\Views\Trimming\_TrimmingList.cshtml" />
+    <None Include="Products\Wash\Views\Wash\CreateWash.cshtml" />
+    <None Include="Products\Wash\Views\Wash\EditWash.cshtml" />
+    <None Include="Products\Wash\Views\Wash\WashList.cshtml" />
+    <None Include="Products\Wash\Views\Wash\_WashList.cshtml" />
+    <None Include="Products\Wax\Views\Wax\CreateWax.cshtml" />
+    <None Include="Products\Wax\Views\Wax\EditWax.cshtml" />
+    <None Include="Products\Wax\Views\Wax\WaxList.cshtml" />
+    <None Include="Products\Wax\Views\Wax\_WaxList.cshtml" />
+    <None Include="Purchase\POSetting\Views\POSetting\POSetting.cshtml" />
+    <None Include="Purchase\PO\Views\PO\BalanceList.cshtml" />
+    <None Include="Purchase\PO\Views\PO\CancelPOList.cshtml" />
+    <None Include="Purchase\PO\Views\PO\CompletedPOList.cshtml" />
+    <None Include="Purchase\PO\Views\PO\CreatePO.cshtml" />
+    <None Include="Purchase\PO\Views\PO\DelayedMaterialList.cshtml" />
+    <None Include="Purchase\PO\Views\PO\POListForApproval.cshtml" />
+    <None Include="Purchase\PO\Views\PO\UpcomingPOList.cshtml" />
+    <None Include="Purchase\PO\Views\PO\POBalanceList.cshtml" />
+    <None Include="Purchase\PO\Views\PO\POList.cshtml" />
+    <None Include="Purchase\PO\Views\PO\RunningPOList.cshtml" />
+    <None Include="Purchase\PO\Views\PO\SupplierAverageDelayList.cshtml" />
+    <None Include="Purchase\PO\Views\PO\_CreateImport_MultiPO.cshtml" />
+    <None Include="Purchase\PO\Views\PO\PORMScheduling.cshtml" />
+    <None Include="Purchase\PO\Views\PO\_PORMHistory.cshtml" />
+    <None Include="Purchase\PO\Views\PO\_CancelPOList.cshtml" />
+    <None Include="Purchase\PO\Views\PO\_SupplierAverageDelayList.cshtml" />
+    <None Include="Purchase\PO\Views\PO\_SupplierPerformanceList.cshtml" />
+    <None Include="RawMaterial\RMGroup\Views\RMGroup\CreateRMGroup.cshtml" />
+    <None Include="RawMaterial\RMGroup\Views\RMGroup\EditRMGroup.cshtml" />
+    <None Include="RawMaterial\RMGroup\Views\RMGroup\RMGroupList.cshtml" />
+    <None Include="RawMaterial\RMGroup\Views\RMGroup\_RMGroupList.cshtml" />
+    <None Include="Store\IssueRMForChange\Views\IssueRMForChange\BalanceList.cshtml" />
+    <None Include="Store\IssueRMForChange\Views\IssueRMForChange\CompletedList.cshtml" />
+    <None Include="Store\IssueRMForChange\Views\IssueRMForChange\Create - Copy.cshtml" />
+    <None Include="Store\IssueRMForChange\Views\IssueRMForChange\Create.cshtml" />
+    <None Include="Store\IssueRMForChange\Views\IssueRMForChange\JWIssueRMList.cshtml" />
+    <None Include="Store\IssueRMForChange\Views\IssueRMForChange\JWRMBalanceList.cshtml" />
+    <None Include="Store\IssueRMForChange\Views\IssueRMForChange\List.cshtml" />
+    <None Include="Store\IssueRMForChange\Views\IssueRMForChange\JWSummaryList.cshtml" />
+    <None Include="Store\IssueRMForChange\Views\IssueRMForChange\RTS.cshtml" />
+    <None Include="Store\IssueRMForChange\Views\IssueRMForChange\RTSFromGRN.cshtml" />
+    <None Include="Store\IssueRMForChange\Views\IssueRMForChange\ViewRTS.cshtml" />
+    <None Include="Store\IssueRMForChange\Views\IssueRMForChange\_BalanceList.cshtml" />
+    <None Include="Store\IssueRMForChange\Views\IssueRMForChange\_CompletedList.cshtml" />
+    <None Include="Store\IssueRMForChange\Views\IssueRMForChange\_JWIssueRMList.cshtml" />
+    <None Include="Store\IssueRMForChange\Views\IssueRMForChange\_List.cshtml" />
+    <None Include="Store\IssueRMForChange\Views\IssueRMForChange\_ListRecvJW.cshtml" />
+    <None Include="Store\IssueRMForChange\Views\IssueRMForChange\_MasterList.cshtml" />
+    <None Include="Store\IssueRMForChange\Views\IssueRMForChange\_RTSFromGRN.cshtml" />
+    <None Include="Store\IssueRMForChange\Views\IssueRMForChange\_ViewRTS.cshtml" />
+    <None Include="wwwroot\excelfile\CatSampleExcel.xlsx" />
+    <None Include="wwwroot\excelfile\CityExcelSample.xlsx" />
+    <None Include="wwwroot\excelfile\ColorExcelSample.xlsx" />
+    <None Include="wwwroot\excelfile\CountryExcelSample.xlsx" />
+    <None Include="wwwroot\excelfile\CurrencyExcelSample.xlsx" />
+    <None Include="wwwroot\excelfile\HSNExcelSample.xlsx" />
+    <None Include="wwwroot\excelfile\ProductCategoryExcelSample.xlsx" />
+    <None Include="wwwroot\excelfile\ProductSampleExcel.xlsx" />
+    <None Include="wwwroot\excelfile\ProductSizeExcelSample.xlsx" />
+    <None Include="wwwroot\excelfile\ProductSubcategoryExcelSample.xlsx" />
+    <None Include="wwwroot\excelfile\RMSampleExcel.xlsx" />
+    <None Include="wwwroot\excelfile\StateExcelSample.xlsx" />
+    <None Include="wwwroot\excelfile\StyleExcelSample.xlsx" />
+    <None Include="wwwroot\excelfile\SubCatSampleExcel %281%29.xlsx" />
+    <None Include="wwwroot\excelfile\SubCatSampleExcel.xlsx" />
+    <None Include="wwwroot\excelfile\SupplierExcelSample.xlsx" />
+    <None Include="wwwroot\excelfile\TaxExcelSample.xlsx" />
+    <None Include="wwwroot\excelfile\UnitSampleExcel.xlsx" />
+    <None Update="wwwroot\**\*">
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ERP.Business\ERP.Business.csproj" />
+  </ItemGroup>
+  
+  <ItemGroup>
+    <PackageReference Include="BundlerMinifier.Core" Version="2.2.306" />
+    <PackageReference Include="CrystalDecisions.CrystalReports.Engine" Version="1.0.0" />
+    <PackageReference Include="CrystalDecisions.ReportSource" Version="1.0.0" />
+    <PackageReference Include="CrystalDecisions.Shared" Version="1.0.0" />
+    <PackageReference Include="ExcelDataReader" Version="3.6.0" />
+    <PackageReference Include="ExcelDataReader.DataSet" Version="3.6.0" />
+    <PackageReference Include="FastMember" Version="1.1.0" />
+    <PackageReference Include="Microsoft.AspNet.Http.Extensions" Version="1.0.0-rc1-final" />
+    <PackageReference Include="Microsoft.AspNetCore.Diagnostics" Version="1.1.1" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc" Version="1.1.2" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation" Version="3.1.10" />
+    <PackageReference Include="Microsoft.AspNetCore.Routing" Version="1.1.1" />
+    <PackageReference Include="Microsoft.AspNetCore.Server.IISIntegration" Version="1.1.1" />
+    <PackageReference Include="Microsoft.AspNetCore.Session" Version="1.0.2" />
+    <PackageReference Include="Microsoft.AspNetCore.Server.Kestrel" Version="1.1.1" />
+    <PackageReference Include="Microsoft.AspNetCore.StaticFiles" Version="1.1.1" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="6.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="6.0.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="6.0.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="6.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="6.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="6.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging" Version="6.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="6.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="6.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="6.0.0" />
+    <PackageReference Include="Microsoft.VisualStudio.Web.BrowserLink" Version="1.1.0" />
+
+    <PackageReference Include="MySql.Data" Version="8.0.12" />
+    <PackageReference Include="BarcodeLib" Version="1.0.0.23" />
+    <PackageReference Include="NETStandard.Library" Version="2.0.0" />
+  </ItemGroup>
+  
+  <ItemGroup>
+    <Folder Include="wwwroot\uploads\catpdf\" />
+  </ItemGroup>
+  
+  <ItemGroup>
+    <Content Update="PackingInvoice\Invoice\Views\Invoice\CreateInvoice.cshtml">
+      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+    <Content Update="PackingInvoice\Invoice\Views\Invoice\InvoiceDetailsList.cshtml">
+      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+    <Content Update="PackingInvoice\Invoice\Views\Invoice\InvoiceList.cshtml">
+      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+    <Content Update="Store\IssueRMForChange\Views\IssueRMForChange\_JWRMBalanceList.cshtml">
+      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+  </ItemGroup>
+
+
+</Project>

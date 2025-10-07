@@ -1,0 +1,123 @@
+﻿@* @model ERP.Domain.Entities.FinishMetalDetails *@
+@model ERP.Web.Areas.FinishMetal.Models.FinishMetalModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Edit Finish";
+}
+<br />
+
+<meta charset="UTF-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="" />
+<meta name="keywords" content="" />
+<script src="~/js/1.7.1/jquery.min.js"></script>
+<script src="~/js/1.9.1/jquery-ui.min.js"></script>
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+<div id="message-area"></div>
+<div id="message-area"></div>
+
+@section Scripts {
+    <script type="text/javascript">
+        prevententertosubmit();
+        $(document).ready(function () {
+            $('input[name="ChkIsTexture"]').on('click', function () {
+                if ($(this).is(':checked')) {
+                    $("#Texture").prop('readonly', false); // Enable editing
+                } else {
+                    $("#Texture").prop('readonly', true);  // Make it read-only
+                }
+            });
+        });
+    </script>
+}
+
+<script type="text/javascript">
+    function ShowSuccess(data) {
+        window.location.href = "../../FinishMetal/FinishMetalList";
+        alert(data);
+    }
+
+    function HideForm() {
+        //When the form is submitted, we hide the form
+        $("#form-area").hide();
+    }
+
+    function ShowFailure(data) {
+        alert(data);
+        //In the case that the AJAX call fails to communicate with the server
+        //(e.g. the user's internet connection cuts out), we should display a message to that effect
+        $('#message-area').html("<div class='alert alert-danger'><strong>Error!</strong>The server could not be contacted and your message has not been sent. Please check your internet connection and try again later.</div>");
+    }
+</script>
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+        $('#ordersearchdiv').hide();
+        $('form').on('submit', function () {
+            var masterfinish = $('#cbo_masterfinish :selected').text();
+            $('#Description').val(masterfinish);
+        });
+    });
+
+</script>
+<form asp-controller="FinishMetal" asp-action="EditFinishMetal" data-ajax="true" data-ajax-success="ShowSuccess" data-ajax-failure="ShowFailure" data-ajax-method="POST">
+    @Html.ValidationSummary(true)
+    <div class="clear"></div>
+    <div class="container containerheight">
+        <p>
+            @Html.ActionLink("Finish List", "FinishMetalList", "FinishMetal", "", new { @class = "btn btn-info" })
+        </p>
+        <div class="row clearleft-custom flow-offset-1">
+            <div class="col-xs-12 col-sm-6 col-lg-4">
+                <div class="thumbnail thumbnail-mod-1">
+                    <div class="form">
+                        <div>
+                            <h2>Edit Finish Details</h2>
+                        </div>
+                        @Html.HiddenFor(a => a.Mfid)
+                        @Html.HiddenFor(a => a.Description)
+
+                        <p class="contact">
+                            <label>Finish Name </label>
+                        </p>
+                        @Html.TextBoxFor(a => a.Mfname, new { @required = "true", autocomplete = "off", maxlength = "50" })
+
+                        @* <p class="contact">
+                            <label>Master Finish</label>
+                        </p>
+                        @Html.TextBoxFor(a => a.Description, new { autocomplete = "off", rows = "4", maxlength = "50" }) *@
+                        <p class="contact">
+                            @Html.LabelFor(a => a.MasterFinishId)
+                        </p>
+                        @Html.DropDownListFor(a => a.MasterFinishId, new SelectList(Model.MasterFinishList, "Value", "Text", Model.MasterFinishId), "-- Select --", new { id = "cbo_masterfinish", @required = "true", @class = "selectpicker show-tick " })
+
+                        @* <div style="display: flex; align-items: center; gap: 2px;">
+                            <p class="contact" style="margin:0;"><label>Texture</label></p>
+                            <input type="checkbox" name="ChkIsTexture" id="ChkIsTexture" style="margin:1px -26px 7px 35px;" />
+                            @Html.TextBoxFor(a => a.Texture, new { @readonly = "true", style = "flex-grow: 1;width: 105%!important;margin-right: 8px;", @autocomplete = "off" })
+                        </div> *@
+                        <p class="contact">
+                            <label>Texture</label>
+                        </p>
+                        @Html.TextBoxFor(a => a.Texture, new { @required = "true", autocomplete = "off", maxlength = "50" })
+                        <p class="contact">
+                            <label>Display Level </label>
+                        </p>
+                        @Html.TextBoxFor(a => a.FinishDisplayLevel, new { @required = "true", autocomplete = "off", maxlength = "50" })
+
+                        <p class="contact">
+                            <label>&nbsp;</label>
+                        </p>
+                        <input id="Submit1" type="submit" value="Edit Finish" />
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>

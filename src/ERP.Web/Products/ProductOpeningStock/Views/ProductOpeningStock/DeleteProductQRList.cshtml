@@ -1,0 +1,228 @@
+﻿@using Microsoft.AspNetCore.Http
+@model ERP.Web.Areas.ProductOpeningStock.Models.ProductOpeningStockModel;
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Delete QR List";
+    string ReportServiceUrl = @Context.Session.GetString("crurl");
+}
+
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+
+<div id="loading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+    <p style="position: absolute; top: 30%; left: 45%; color: White;">
+        Loading, please wait...<img src="../../images/ajax-loading.gif" />
+    </p>
+</div>
+@section Scripts {
+    <script type="text/javascript">
+        var chkqrcodedeletedatetimefrom = 0;
+        $('input[name="ChkQRCodeDeleteDateTimeFrom"]').on('click', function () {
+
+            if ($(this).is(':checked')) {
+
+                $('input[name="QRCodeDeleteDateTimeFrom"]').prop('disabled', false)
+                $('input[name="ChkQRCodeDeleteDateTimeTo"]').prop('disabled', false)
+                chkqrcodedeletedatetimefrom = 1;
+            }
+            else {
+                $('input[name="QRCodeDeleteDateTimeFrom"]').prop('disabled', true)
+                $('input[name="QRCodeDeleteDateTimeTo"]').prop('disabled', true)
+                $('input[name="ChkQRCodeDeleteDateTimeTo"]').prop('checked', false)
+                $('input[name="ChkQRCodeDeleteDateTimeTo"]').prop('disabled', true)
+                chkqrcodedeletedatetimefrom = 0;
+            }
+        });
+
+        var chkqrcodedeletedatetimeto = 0;
+        $('input[name="ChkQRCodeDeleteDateTimeTo"]').on('click', function () {
+            if ($(this).is(':checked')) {
+                $('input[name="QRCodeDeleteDateTimeTo"]').prop('disabled', false)
+                chkqrcodedeletedatetimeto = 1;
+            }
+            else {
+                $('input[name="QRCodeDeleteDateTimeTo"]').prop('disabled', true)
+                chkqrcodedeletedatetimeto = 0;
+            }
+        });
+
+        $(function () {
+            $('#search').click(function () {
+                LoadQRData();
+                // $("#WTDataTable").DataTable().draw();
+            });
+        });
+
+        function LoadQRData() {
+            $("#WTDataTable").DataTable({
+                aLengthMenu: [
+                    [10, 25, 50, 100, 500, 1000, 2500, 5000, 10000],
+                    [10, 25, 50, 100, 500, 1000, 2500, 5000, 10000]
+                ],
+                destroy: true,
+                "processing": true,
+                "serverSide": true,
+                "filter": true,
+                "orderMulti": false,
+                "searching": false,
+                "ajax": {
+                    "url": "@Url.Action("LoadProductStockQRData")",
+                    "type": "POST",
+                    "datatype": "json",
+                    "data": function (d) {
+                        return $.extend({}, d, {
+                            "ProductId": parseInt($("#cbo_product :selected").val()),
+                            "UserId": parseInt($("#cbo_user :selected").val()),
+                            "BatchNo": $("#BatchNo").val(),
+                            "QRCode": $("#QRCode").val(),
+                            "ReasonForDelete": $("#ReasonForDelete").val(),
+                            "Name": $("#Name").val(),
+
+                            "ProductOpStockLogId": parseInt($("#ProductOpStockLogId").val()),
+
+                            "ChkQRCodeDeleteDateTimeFromInt": chkqrcodedeletedatetimefrom,
+                            "QRCodeDeleteDateTimeFrom": $('#QRCodeDeleteDateTimeFrom').val(),
+
+                            "ChkQRCodeDeleteDateTimeToInt": chkqrcodedeletedatetimeto,
+                            "QRCodeDeleteDateTimeTo": $('#QRCodeDeleteDateTimeTo').val(),
+                        });
+                    }
+                },
+                "columns": [
+                    {
+                        "data": "qrCodeDeleteDateTime",
+                        "name": "QRCodeDeleteDateTime",
+                        "autoWidth": true,
+                        render: function (data) {
+                            return moment(data).format('DD/MMM/YYYY');
+                        }
+                    },
+                    
+                    { "data": "code", "name": "Code", "autoWidth": true },
+                    { "data": "name", "name": "Name", "autoWidth": true },
+                    { "data": "batchNo", "name": "BatchNo", "autoWidth": true },
+                    { "data": "qrCode", "name": "QRCode", "autoWidth": true },
+                    { "data": "gradeCode", "name": "GradeCode", "autoWidth": true },
+                    { "data": "deleteType", "name": "DeleteType", "autoWidth": true },
+                    { "data": "reasonForDelete", "name": "ReasonForDelete", "autoWidth": true },
+                    { "data": "userName", "name": "UserName", "autoWidth": true },
+                    { "data": "productOpStockLogId", "name": "ProductOpStockLogId", "autoWidth": true, "className": "productOpStockLogId hidden noExl" }
+                ]
+            });
+        }
+
+    </script>
+}
+
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+    });
+</script>
+
+<div class="row clearleft-custom flow-offset-1">
+    <div class="col-xs-12 col-sm-6 col-lg-3">
+        <div class="thumbnail thumbnail-mod-1 bordernone">
+            <div class="form">
+                <p class="contact">
+                    @Html.LabelFor(a => a.ProductId)
+                </p>
+                @Html.DropDownListFor(a => a.ProductId, new SelectList(Model.ProductList, "Value", "Text", Model.ProductId), "-- Select --", new { id = "cbo_product", @required = "true", @class = "selectpicker show-tick " })
+                <p class="contact">
+                    @Html.LabelFor(a => a.UserID)
+                </p>
+                @Html.DropDownListFor(a => a.UserID, new SelectList(Model.UserList, "Value", "Text", Model.UserID), "-- Select --", new { id = "cbo_user", @required = "true", @class = "selectpicker show-tick " })
+                @*  <p class="contact">@Html.LabelFor(x => x.Name)</p>
+                @Html.TextBoxFor(x => x.Name, new {@placeholder="Product Name like" }) *@
+            </div>
+        </div>
+    </div>
+    <div class="col-xs-12 col-sm-6 col-lg-3">
+        <div class="thumbnail thumbnail-mod-1 bordernone">
+            <div class="form">
+                <p class="contact">@Html.LabelFor(x => x.BatchNo)</p>
+                @Html.TextBoxFor(x => x.BatchNo, new { @placeholder = "Batch No " })
+                <p class="contact">@Html.LabelFor(x => x.QRCode)</p>
+                @Html.TextBoxFor(x => x.QRCode, new { @placeholder = "QR code " })
+                <p class="contact">@Html.LabelFor(x => x.ReasonForDelete)</p>
+                @Html.TextBoxFor(x => x.ReasonForDelete, new { @placeholder = "Reason For Delete" })
+            </div>
+        </div>
+    </div>
+    <div class="col-xs-12 col-sm-6 col-lg-3">
+        <div class="thumbnail thumbnail-mod-1 bordernone">
+            <div class="form">
+                <p class="contact">@Html.LabelFor(a => a.QRCodeDeleteDateTimeFrom) </p>
+                @Html.CheckBoxFor(x => x.ChkQRCodeDeleteDateTimeFrom, new { @class = "chksearch" })
+                @Html.TextBoxFor(a => a.QRCodeDeleteDateTimeFrom, "{0:yyyy-MM-dd}", new { @class = "datesearch", @type = "date", @disabled = "true" })
+
+                <p class="contact">@Html.LabelFor(a => a.QRCodeDeleteDateTimeTo) </p>
+                @Html.CheckBoxFor(x => x.ChkQRCodeDeleteDateTimeTo, new { @class = "chksearch", @disabled = "true" })
+                @Html.TextBoxFor(a => a.QRCodeDeleteDateTimeTo, "{0:yyyy-MM-dd}", new { @class = "datesearch", @type = "date", @disabled = "true" })
+
+            </div>
+        </div>
+    </div>
+    <div class="col-xs-12 col-sm-6 col-lg-3">
+        <div class="thumbnail thumbnail-mod-1 bordernone">
+            <div class="form">
+
+                <p class="contact">&nbsp;</p>
+                <input type="submit" value="Search" class="" id="search" style="width:28%;" />
+                <input type="submit" value="Excel" class="" id="excel" style="width:29%;" />
+            </div>
+        </div>
+    </div>
+</div>
+
+<table id="WTDataTable" class="table table-striped table-bordered dt-responsive nowrap" width="100%" cellspacing="0">
+    <thead>
+        <tr>
+            <th>Date</th>
+            <th>Code</th>
+            <th>Name</th>
+            <th>Batch No</th>
+            <th>QR Code</th>
+            <th>Grade Code</th>
+            <th>Delete Type</th>
+            <th>Reason For Delete</th>
+            <th>User</th>
+            <th class="hidden"></th>
+        </tr>
+    </thead>
+</table>
+
+<link href="~/datatables/css/dataTables.bootstrap4.min.css" rel="stylesheet" />
+<script src="~/datatables/js/jquery.dataTables.min.js"></script>
+<script src="~/datatables/js/dataTables.bootstrap4.min.js"></script>
+
+
+<script type="text/javascript">
+    $(function () {
+        $("#excel").click(function () {
+            //alert("excel");
+            $(".table").table2excel({
+                filename: "ERPExcel"
+            });
+        });
+    });
+</script>
+<!--jQuery Modal Div-->
+<div id="dialog-confirm" title="Delete Confirmation" style="display:none;">
+    <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;"></span>This items will be permanently deleted and cannot be recovered. Are you sure?</p>
+</div>
+
+
+<div id="dataConfirmModal" class="modal" role="dialog" aria-labelledby="dataConfirmLabel" aria-hidden="true">
+    <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+        <h3 id="dataConfirmLabel">Please Confirm</h3>
+    </div><div class="modal-body"></div><div class="modal-footer"><button class="btn" data-dismiss="modal" aria-hidden="true">Cancel</button><a class="btn btn-primary" id="dataConfirmOK">OK</a></div>
+</div>
+

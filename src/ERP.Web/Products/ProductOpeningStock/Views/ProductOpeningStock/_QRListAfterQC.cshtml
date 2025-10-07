@@ -1,0 +1,56 @@
+﻿@using ERP.Domain.Entities;
+@using Microsoft.AspNetCore.Http;
+@model IEnumerable<ViewProductionQCVerifyDetails>
+
+@{
+    int rowNumber = 1;
+    string ReportServiceUrl = @Context.Session.GetString("crurl");
+    decimal totalQuantity = 0; 
+}
+
+@* <div>
+    <strong>Dispatch No:</strong> @Model.FirstOrDefault()?.DispatchNo
+    <input type="hidden" id="dispatchMasterId" value="@Model.FirstOrDefault()?.DispatchMasterId" />
+</div> *@
+
+<table id="WTDataTable" class="table table-striped table-bordered dt-responsive nowrap" width="100%" cellspacing="0">
+    <thead>
+        <tr style="font-size: small;">
+            <th class="hidden">QCVerifyId</th>
+            <th>SNo</th>
+            <th>Product</th>
+            <th>QR Code</th>
+            <th>Qty</th>
+            <th>QR Scan Date Time</th>
+            <th>Grade</th>
+            <th>Scan User</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (ViewProductionQCVerifyDetails onerow in Model)
+        {
+            totalQuantity += onerow.Quantity; 
+            <tr style="font-size: small;">
+                <td class="hidden">@onerow.QCVerifyId</td>
+                <td class="td-nowrap cnteralign">@(@rowNumber++)</td>
+                <td class="">@onerow.Code</td>
+                <td class="">@onerow.QRCode</td>
+                <td class="rightalign td-nowrap">@onerow.Quantity</td>
+                <td class="td-nowrap">
+                    @onerow.QCDateTime.ToString("dd/MMM/yyyy HH:mm:ss")
+                </td>
+                <td class="">@onerow.GradeCode</td>
+                <td class="">@onerow.UserName</td>
+            </tr>
+        }
+    </tbody>
+    <tfoot>
+        <tr>
+            <td colspan="3" class="text-right"><strong>Total Qty:</strong></td>
+            <td class="rightalign">@totalQuantity</td>
+             <td colspan="3"></td>
+        </tr>
+    </tfoot>
+</table>
+
+<div style="margin-top: 20px;"></div>

@@ -1,0 +1,344 @@
+﻿@model ERP.Web.Areas.Packing.Models.PackingModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Shoes Packing";
+}
+<script src="~/js/1.7.1/jquery.min.js"></script>
+<script src="~/js/1.9.1/jquery-ui.min.js"></script>
+@section Scripts {
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $('.mainbarcode').focus().select();
+            $("#printtb").hide();
+            $("#newtb").hide();
+        });
+    </script>
+}
+
+<script type="text/javascript">
+    var barstatus = 0;
+    $(function () {
+        $('#Barcode').on('input', function (e) {
+            //alert('1');
+            var barcode = "";
+            barcode = $('#Barcode').val();
+            if (barcode.length == 13) {
+                $('.mainpackqty').focus().select();
+            }
+        });
+    });
+
+    $(document).on('blur', '.mainbarcode', function () {
+        var barcode = "";
+        barcode = $('.mainbarcode').val();
+        if (barcode.length == 13) {
+            $.ajax({
+                cache: false,
+                url: '@Url.Action("GetBarcodeDetails")',
+                type: "GET",
+                data: { barcode: barcode },
+                dataType: 'JSON',
+                success: function (data) {
+                    if (data === null) {
+                        barstatus = 1;
+                    }
+                    else {
+                        //alert(data.fitemId);
+                        $('.mainfitemid').val(data.fitemId);
+                        //alert(data.dimension);
+                        $('.maindimension').val(data.dimension);
+                        barstatus = 0;
+                    }
+                },
+            });
+        }
+        else {
+            return;
+        }
+    });
+
+    $(function () {
+        $('#add').click(function () {
+            var tbno = 0;
+            tbno = parseInt($('.maintbno').val());
+            if (tbno <= 0) {
+                alert("Please check TB No");
+                $('.maincartonno').focus().select();
+                return;
+            }
+            var barcode = "";
+            barcode = $('.mainbarcode').val();
+
+            if (barcode.length != 13) {
+                alert("Barcode length should be 13 digits");
+                $('.mainbarcode').focus().select();
+                barstatus = 0;
+                return;
+            }
+            if (barstatus == 1) {
+                barstatus = 0;
+                alert("Barcode doesn't exist");
+                $('.mainbarcode').focus().select();
+                return;
+            }
+            var qty = 0;
+            qty = parseInt($('.mainpackqty').val());
+            if (qty <= 0) {
+                alert("Please check qty");
+                $('.mainpackqty').focus().select();
+                return;
+            }
+            var maintbno = 0;
+            var mainbcode = 0;
+            maintbno = $('.maintbno').val();
+            mainbcode = parseInt($('.mainbarcode').val());
+            //alert(maintbno);
+            //alert(mainbcode);
+            var bc;
+            var tbno;
+            var status = 0;
+            $('#orderdetailsItems tr').each(function () {
+                bc = parseInt($('.barcode', this).val());
+                tbno = parseInt($('.tbno', this).val());
+                if ((maintbno == tbno) && (mainbcode == bc)) {
+                    alert("TB No and Barcode exist");
+                    status = 1;
+                }
+            });
+            if (status == 1) {
+                return;
+            }
+            var rowCount = $('#orderdetailsItems tr').length;
+            //alert(rowCount);
+            if (parseInt(rowCount) >= 12) {
+                alert("You can only Add upto 12 Rows.");
+                return;
+            }
+            //Cloning of Row
+            var $newRow = $('#mainrow').clone().removeAttr('id');
+            $('#TBNo', $newRow).addClass('tbno').removeClass('maintbno');
+            $('#Barcode', $newRow).addClass('barcode').removeClass('mainbarcode').attr("readonly", "true");
+            $('#Qty', $newRow).addClass('packqty').removeClass('mainpackqty').addClass('selectwidth').attr("readonly", "true");
+            $('#FitemId', $newRow).addClass('fitemid').removeClass('mainfitemid').addClass('selectwidth');
+            $('#CartonDimensionNDesc', $newRow).addClass('dimension').removeClass('maindimension').addClass('selectwidth');
+            $('#add', $newRow).addClass('remove').val('Remove').removeClass('btn-success').addClass('btn-danger');
+            $('#orderdetailsItems').append($newRow);
+            $('.mainbarcode').val('');
+            $('.mainpackqty').val('0');
+            caltotalqty();
+            $('.mainbarcode').focus().select();
+        });
+
+        $('#orderdetailsItems').on('click', '.btn-danger', function () {
+            //alert("remove");
+            var old = $(this);
+            $("#dialog-confirm").dialog({
+                resizable: false,
+                height: "auto",
+                width: 400,
+                modal: true,
+                buttons: {
+                    "Yes": function () {
+                        $(this).dialog("close");
+                        old.parents('tr').remove();
+                        caltotalqty();
+                    },
+                    Cancel: function () {
+                        $(this).dialog("close");
+                    }
+                }
+            });
+        });
+    });
+
+    $(document).on('blur', '.mainpackqty', function () {
+        if ($(this).val().length === 0) {
+            $(this).val('0.00');
+        }
+    });
+
+    $(document).on('blur', '.packqty', function () {
+        caltotalqty();
+    });
+
+    function caltotalqty() {
+        //alert("inside CalTotal call");
+        var qty = 0;
+        $('.packqty').each(function () {
+            qty += parseFloat($(this).val());
+            //alert(qty);
+        });
+        $('.totalqty').val(qty);
+    }
+
+    $(function () {
+        $('#submit').click(function () {
+            //alert("save");
+
+            var isAllValid = true;
+
+            var editmode = $('#EditMode').val();
+            //alert(editmode);
+
+            var totalqty = parseFloat($("#TotalQty").val());
+            //alert(totalqty);
+            if (totalqty <= 0) {
+                alert("Please check TotalQty");
+                return;
+            }
+
+            var list = [];
+            //alert($('.fitemid').val());
+            $('#orderdetailsItems tr').each(function (index, ele) {
+                var childdata = {
+                    ReadyBoxesChildID: 0,
+                    ReadyBoxesID: 0,
+                    FitemID: $('.fitemid', this).val(),
+                    TBNo: 0,  //parseInt($('.tbno', this).val()),
+                    Qty: parseInt($('.packqty', this).val()),
+                }
+                list.push(childdata);
+                //alert(childdata);
+                //var re = JSON.stringify(childdata);
+                //alert(re);
+            })
+
+            //alert($('#EditMode').val());
+            //alert($('#ReadyBoxesID').val());
+            //alert($('#TotalQty').val());
+            //alert(parseInt($('.maintbno').val()));
+            //return;
+            if (isAllValid) {
+                var masterdata = {
+                    EditMode: $('#EditMode').val(),
+                    ReadyBoxesID: $('#ReadyBoxesID').val(),
+                    Remark: "-",
+                    TotalQty: $('#TotalQty').val(),
+                    TBNo: parseInt($('.maintbno').val()),
+                    ReadyBoxesChildModel: list
+                }
+                //alert(masterdata);
+                //var re = JSON.stringify(masterdata);
+                //alert(re);
+                //return;
+
+                $(this).val('Please wait...');
+
+                var TBNo = parseInt($('.maintbno').val());
+
+                $.ajax({
+                    type: 'POST',
+                    url: '@Url.Action("SaveReadyBoxes")',
+                    data: JSON.stringify(masterdata),
+                    contentType: 'application/json',
+                    success: function (data) {
+                        if (data.status > 0) {
+                            var id = data.status;
+                            //alert(data.status);
+                            //alert(id);
+                            alert('Successfully saved, please take a print');
+                            list = [];
+
+                            $("#submit").hide();
+                            $("#ReadyBoxesID").val(data.status);
+                            $("#printtb").show();
+                            $("#newtb").show();
+                            //window.location.href = '@Url.Action("ReadyBoxes", "Packing")';
+                        }
+                        else {
+                            alert('Something went wrong while create tb. ');
+                        }
+                    },
+                    error: function (error) {
+                        console.log(error);
+                        window.location.href = '@Url.Action("ReadyBoxes", "Packing")';
+                    }
+                });
+            }
+        });
+    });
+
+    $(function () {
+        $('#printtb').click(function () {
+            var id = $('#ReadyBoxesID').val();
+            window.open('@Url.Action("ReadyBoxesPrint", "Packing")?id=' + id, '_blank');
+           // window.location.href = '@Url.Action("ReadyBoxes", "Packing")';
+        });
+    });
+    $(function () {
+        $('#newtb').click(function () {
+            window.location.href = '@Url.Action("ReadyBoxes", "Packing")';
+        });
+    });
+</script>
+
+<script src="https://code.jquery.com/jquery-2.2.4.min.js"></script>
+
+<div class="clear"></div>
+<strong>List of Ready Boxes</strong>&nbsp;&nbsp;&nbsp;&nbsp;@Html.ActionLink("List", "ReadyBoxesList", "Packing")
+<p class="contact">
+    @Html.HiddenFor(a => a.ReadyBoxesID)
+    @Html.HiddenFor(a => a.EditMode)
+</p>
+
+<div class="form">
+    <div class="details">
+        <table class="table table-responsive">
+            <tr>
+                <td class="ratewidth ">@Html.LabelFor(a => a.TBNo, new { @class = "tableheading" })</td>
+                <td class="ratewidth ">@Html.LabelFor(a => a.Barcode, new { @class = "tableheading" })</td>
+                <td class="ratewidth tableheading">@Html.LabelFor(a => a.Qty)</td>
+                <td class="ratewidth tableheading">@Html.LabelFor(a => a.CartonDimensionNDesc)</td>
+                <td class="ratewidth tableheading">&nbsp;</td>
+            </tr>
+            <tr class="mycontainer" id="mainrow">
+                <td class="ratewidth">
+                    @Html.TextBoxFor(a => a.TBNo, new { @required = "true", @class = "maintbno inputwidth", @readonly = "true" })
+                </td>
+                <td class="ratewidth">
+                    @Html.TextBoxFor(a => a.Barcode, new { @required = "true", @class = "mainbarcode inputwidth ", maxlength = "13" })
+                </td>
+                <td class="ratewidth">
+                    @Html.TextBoxFor(a => a.Qty, new { @required = "true", @class = "mainpackqty inputwidth ", maxlength = "5", style = "text-align:right" })
+                    @Html.HiddenFor(a => a.FitemId, new { @required = "true", @class = "mainfitemid inputwidth ", id = "FitemId" })
+                </td>
+                <td class="ratewidth">
+                    @Html.TextBoxFor(a => a.CartonDimensionNDesc, new { @required = "true", @class = "maindimension inputwidth ", @readonly = "true" })
+                </td>
+                <td class="ratewidth">
+                    <input type="button" id="add" value="Add" style="width:80px" class="btn btn-success" />
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <div id="orderItems">
+        <table class="table table-responsive" id="orderdetailsItems">
+            <thead>
+            </thead>
+            <tbody></tbody>
+        </table>
+        <span id="orderItemError" style="color:red"></span>
+    </div>
+
+    <div class="panel-footer clearfix">
+        <div>
+            <table id="total" class="pull-right">
+                <tr>
+                    <td>@Html.LabelFor(a => a.TotalQty)</td>
+                    <td>@Html.TextBoxFor(a => a.TotalQty, new { @readonly = "true", @class = "amountwidth totalqty", style = "text-align:right" })</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div>
+    <input id="submit" type="button" value="Freeze TB" class="button" />
+    <input id="printtb" type="button" value="Print TB" class="button" />
+    <input id="newtb" type="button" value="New TB" class="button" />
+</div>
+
+<div id="dialog-confirm" title="Remove Confirmation" style="display:none;">
+    <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;"></span>This Row will be Remove. Are you sure?</p>
+</div>

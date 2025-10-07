@@ -1,0 +1,71 @@
+﻿@model ERP.Web.Areas.MasterCodeRM.Models.MasterCodeRMModel
+@using Microsoft.AspNetCore.Http;
+
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+
+
+
+
+
+<div class="clear"></div>
+<div class="container containerheight">
+    <div class="row clearleft-custom flow-offset-1">
+        <div class="card p-4" style="margin-top: 6rem; margin-bottom: 15px;">
+            <div class="thumbnail thumbnail-mod-1">
+
+    <form id="rmForm">
+        <input type="hidden" name="MasterCode" class="itemCode" value="@Model.MasterCode" />
+        <input type="hidden" name="MasterCodeRMId" class="MasterCodeRMId" value="@Model.MasterCodeRMId" />
+
+        <div class="form-group">
+            <p class="contact">
+                @Html.LabelFor(a => a.RItem_ID)
+            </p>
+            @Html.DropDownListFor(a => a.RItem_ID, new SelectList(Model.RawMaterialList, "Value", "Text", Model.RItem_ID), "-- Select --", new { @required = "true", @class = "selectpicker show-tick " })
+
+        
+        </div>
+
+                    <button type="button" class="button" onclick="saveRM()">Save</button>
+    </form>
+</div>
+</div>
+</div>
+</div>
+
+
+<script>
+    function saveRM() {
+        var formData = $('#rmForm').serialize();
+        console.log("Sending form data:", formData);
+
+        $.post('@Url.Action("SaveRM", "MasterCodeRM")', formData, function (response) {
+            alert(response);
+            location.reload();
+        });
+    }
+    
+
+</script>
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+    });
+</script>
+
+
+        <style>
+    .form input, textarea, select {
+        width: 106%;
+    }
+
+    .bootstrap-select:not([class*="col-"]):not([class*="form-control"]):not(.input-group-btn) {
+        /* width: 220px; */
+        width: 94%;
+    }
+        </style>
+

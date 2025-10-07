@@ -1,0 +1,367 @@
+﻿@model ERP.Web.Areas.Product.Models.ProductModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Product Process";
+}
+
+
+@section Scripts {
+    <script type="text/javascript">
+
+        var fitemid = 0;
+
+        function ShowAssignedProcess(fitemid) {
+            //var productid = $("#cbo_product :selected").val();
+            //var productid = 39300;
+            var data = {
+                fitemid: fitemid
+            };
+            //alert("ShowAssignedProcess");
+            var url = '@Url.Action("ShowAssignedProcess", "Product")';
+            $('#AssignProcessList').load(url, data, function () { });
+        }
+
+        $(function () {
+            $('#txtsearch').keypress(function (e) {
+                var key = e.which;
+                //alert(key);
+                if (key == 13)
+                {
+                    var code = $('#txtsearch').val();
+                    var data = {
+                        search: code
+                    };
+                    var url = '@Url.Action("SearchProcessChekedList", "Product")';
+                    $('#SearchProcessChekedList').load(url, data, function () {});
+                }
+            });
+        });
+
+        $(function () {
+            $('#productsearch').keypress(function (e) {
+                var key = e.which;
+                //alert(key);
+                if (key == 13) {
+                    var code = $('#productsearch').val();
+                    var data = {
+                        search: code
+                    };
+                    var url = '@Url.Action("SearchproductList", "Product")';
+                    $('#SearchproductList').load(url, data, function () { });
+                }
+            });
+        });
+
+        $(document).on('click', '.productcode', function () {
+            // clicked row
+            $(this).parents('table').find('tr').each(function (index, element) {
+                $(element).css('background-color', 'white');
+            });
+            $(this).parents('tr').css('background-color', '#b3daf1');
+
+            fitemid = $('.FitemId', this).val();
+            //   alert(fitemid);
+           
+            ShowAssignedProcess(fitemid);
+            var data = {
+                fitemid: fitemid
+            };
+            var url = '@Url.Action("_ProductImage", "Product")';
+            $('#productphoto').load(url, data, function () { });
+        });
+
+        //Select Process
+        $(function () {
+            $('#Submit2').click(function () {
+                //alert("Select Product");
+                var isAllValid = true;
+
+                //var productid = $("#cbo_product :selected").val();
+                //if (productid == "") {
+                //    alert("Please select the Product");
+                //    return;
+                //}
+                //alert(productid);
+
+                if (fitemid == 0) {
+                    alert("Please select the Product");
+                    return;
+                }
+
+                var processids = {};
+                var t = 0;
+                var status = 0;
+                var list = [];
+
+                $('#SearchProcessChekedList .chkboxprocess').each(function () {
+                    var row = $(this);
+                    if ($(".suppliercheckbox", this).prop('checked')) {
+                       // var process = $('.processid', row).val();
+                        status = 1;
+                        //processids[t] = process;
+                        //t = t + 1;
+                        //alert(process);
+
+                        var child = {
+                            ProcessID: parseInt($('.processid', row).val()),
+                            FitemId: parseInt(fitemid),
+                        }
+                        list.push(child);
+                        //var re = JSON.stringify(child);
+                        //alert(re);
+                    }
+                });
+                //alert(t + " Process selected");
+                if (status != 1) {
+                    alert("Please Check Process.");
+                    return;
+                }
+
+                if (isAllValid) {
+                    var masterdata = {
+                        //EditMode: $('#EditMode').val(),
+                        //FitemId: productid,
+
+                        ProductProcessModel: list,
+                    }
+                    //alert(masterdata);
+                    //var re = JSON.stringify(masterdata);
+                    //alert(re);
+
+                    $(this).val('Please wait...');
+
+                    $.ajax({
+                        type: 'POST',
+                        url: '@Url.Action("AssignProcesstoProduct")',
+                        data: JSON.stringify(masterdata),
+                        contentType: 'application/json',
+                        success: function (data) {
+                            if (data == "Process Assigned") {
+                                alert(data);
+                                @*window.location.href = '@Url.Action("AssignProducttoDie", "Die")';*@
+
+                                ShowAssignedProcess();
+                            }
+                            else {
+                                alert('Error');
+                            }
+                            $('#Submit2').val('Assign Process');
+                        },
+                        error: function (error) {
+                            console.log(error);
+                            $('#Submit2').val('Assign Process');
+                        }
+                    });
+                }
+            });
+        });
+
+        //Remove Process
+        $(function () {
+            $('#Submit3').click(function () {
+                //$("#SearchProcessChekedList").html('');  //empty
+                //ShowAssignedProcess();
+                //return;
+
+                //alert("Select Product");
+                var isAllValid = true;
+
+                //var productid = $("#cbo_product :selected").val();
+                //if (productid == "") {
+                //    alert("Please select the Product");
+                //    return;
+                //}
+                //alert(productid);
+
+                if (fitemid == 0) {
+                    alert("Please select the Product");
+                    return;
+                }
+
+                var processids = {};
+                var t = 0;
+                var status = 0;
+                var list = [];
+
+                $('#AssignProcessList .chkboxprocess').each(function () {
+                    var row = $(this);
+                    if ($(".suppliercheckbox", this).prop('checked')) {
+                       // var process = $('.processid', row).val();
+                        status = 1;
+                        //processids[t] = process;
+                        //t = t + 1;
+                        //alert(process);
+
+                        var child = {
+                            ProcessID: parseInt($('.processid', row).val()),
+                            FitemId: parseInt(fitemid),
+                        }
+                        list.push(child);
+                        //var re = JSON.stringify(child);
+                        //alert(re);
+                    }
+                });
+                //alert(t + " Process selected");
+                if (status != 1) {
+                    alert("Please Check Process.");
+                    return;
+                }
+
+                if (isAllValid) {
+                    var masterdata = {
+                        //EditMode: $('#EditMode').val(),
+                        //FitemId: productid,
+
+                        ProductProcessModel: list,
+                    }
+                    //alert(masterdata);
+                    //var re = JSON.stringify(masterdata);
+                    //alert(re);
+
+                    $(this).val('Please wait...');
+
+                    $.ajax({
+                        type: 'POST',
+                        url: '@Url.Action("RemoveAssignedProcessFromProduct")',
+                        data: JSON.stringify(masterdata),
+                        contentType: 'application/json',
+                        success: function (data) {
+                            if (data == "Removed Assigned Process") {
+                                alert(data);
+                                ShowAssignedProcess();
+                            }
+                            else {
+                                alert('Error');
+                            }
+                            $('#Submit3').val('Remove Process');
+                        },
+                        error: function (error) {
+                            console.log(error);
+                            $('#Submit3').val('Remove Process');
+                        }
+                    });
+                }
+            });
+        });
+
+        //Process Sequencing
+        $(function () {
+            $('#Sequencing').click(function () {
+                //alert("Select Product");
+                var isAllValid = true;
+
+                //var productid = $("#cbo_product :selected").val();
+                //if (productid == "") {
+                //    alert("Please select the Product");
+                //    return;
+                //}
+                //alert(productid);
+                if (fitemid == 0) {
+                    alert("Please select the Product");
+                    return;
+                }
+
+                var sno = 1;
+                var list = [];
+
+                $('#AssignProcessList .chkboxprocess').each(function () {
+                    var row = $(this);
+                  //  var process = $('.processid', row).val();
+                    var child = {
+                        ProcessID: parseInt($('.processid', row).val()),
+                        FitemId: parseInt(fitemid),
+                        SNo: parseInt( sno),
+                    }
+                    list.push(child);
+                    sno = sno + 1;
+                    //var re = JSON.stringify(child);
+                    //alert(re);
+                });
+
+                if (isAllValid) {
+                    var masterdata = {
+                        ProductProcessModel: list,
+                    }
+                    //alert(masterdata);
+                    //var re = JSON.stringify(masterdata);
+                    //alert(re);
+
+                    $(this).val('Please wait...');
+                    $.ajax({
+                        type: 'POST',
+                        url: '@Url.Action("ProcessSequencing")',
+                        data: JSON.stringify(masterdata),
+                        contentType: 'application/json',
+                        success: function (data) {
+                            if (data == "Process Assigned") {
+                                alert(data);
+                                ShowAssignedProcess(fitemid);
+                            }
+                            else {
+                                alert('Error');
+                            }
+                            $('#Sequencing').val('Save Sequencing');
+                        },
+                        error: function (error) {
+                            console.log(error);
+                            $('#Sequencing').val('Save Sequencing');
+                        }
+                    });
+                }
+            });
+        });
+
+    </script>
+}
+
+
+<div class="clear"></div>
+
+<div class="container">
+    <div class="row clearleft-custom flow-offset-1">
+
+        <div class="col-xs-12 col-sm-6 col-lg-4">
+            <div class="thumbnail thumbnail-mod-1">
+                <div class="form">
+                    <p class="contact tableheading">Select Product</p>
+                    <input type="text" id="productsearch" placeholder="Press enter key for search">
+                   
+                </div>
+                <div id="SearchproductList" style="height:300px; overflow:auto"></div>
+
+                <div id="productphoto" style="height:150px; overflow:auto; border:groove;">
+                    
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xs-12 col-sm-6 col-lg-4">
+            <div class="thumbnail thumbnail-mod-1">
+                <div class="form">
+                    <p class="contact tableheading">Select Process</p>
+                    <input type="text" id="txtsearch" placeholder="Press enter key for search">
+                    <div id="SearchProcessChekedList" style="height:400px; overflow:auto"></div>
+                </div>
+                <br />
+                <input id="Submit2" type="button" value="Assign Process" class="button" />
+            </div>
+        </div>
+
+        <div class="col-xs-12 col-sm-6 col-lg-4">
+            <div class="thumbnail thumbnail-mod-1">
+                <div class="form">
+                    <strong>Assigned Product Process</strong>
+                    <p id="selectedcode"> </p>
+                    <div id="AssignProcessList" style="min-height:420px; border-style: groove;"></div>
+                </div>
+                <input id="Submit3" type="button" value="Remove Process" class="button" />
+                <input id="Sequencing" type="button" value="Save Sequencing" class="button greenrow purpletext" />
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+
+

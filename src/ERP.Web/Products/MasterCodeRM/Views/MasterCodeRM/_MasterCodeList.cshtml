@@ -1,0 +1,69 @@
+﻿@using ERP.Domain.Entities;
+@model IEnumerable<ViewMasterCodeRMList>
+@using Microsoft.AspNetCore.Http;
+<div class="row">
+    <div class="col-md-8">
+        <table id="WTDataTable" class="table table-striped table-bordered dt-responsive nowrap" width="100%">
+            <thead>
+                <tr>
+                    <th>S.No</th>
+                    <th>Master Code</th>
+                    <th>RM</th>
+                    <th></th>
+                    <th class="hidden"></th>
+                </tr>
+            </thead>
+            <tbody>
+                @{
+                    int sno = 1;
+                }
+                @foreach (var onerow in Model)
+                {
+                    <tr>
+                        <td>@sno</td>
+                        <td class="itemCode">@onerow.MasterCode</td>
+                        <td>@onerow.Name</td>
+                        <td>
+                            <a href="javascript:void(0);" class="rmList" onclick="show(@onerow.RItem_ID, '@onerow.MasterCode', @onerow.MasterCodeRMId)">+</a>
+                            <input type="hidden" class="ritem-id" value="@onerow.RItem_ID" />
+                        </td>
+
+                        <td class="MasterCodeRMId hidden">@onerow.MasterCodeRMId</td>
+                    </tr>
+                    sno++;
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="col-md-4">
+        <div id="RM">
+        </div>
+    </div>
+</div>
+
+
+<!--jQuery Modal Div-->
+<div id="dialog-confirm" title="Delete Confirmation" style="display:none;">
+    <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;"></span>This items will be permanently deleted and cannot be recovered. Are you sure?</p>
+</div>
+
+<script>
+
+    $(document).on('click', '.rmList', function () {
+        $(this).parents('tbody').find('tr').each(function (index, element) {
+            $(element).css('background-color', 'white');
+        });
+        $(this).parents('tr').css('background-color', '#b3daf1');
+    });
+    function show(id, masterCode, masterCodeRMId) {
+ 
+        var url = '@Url.Action("MasterRMList")';
+        $('#RM').load(url, { id: id, masterCode: masterCode, masterCodeRMId: masterCodeRMId }, function () {
+          
+        });
+    }
+
+
+</script>
+

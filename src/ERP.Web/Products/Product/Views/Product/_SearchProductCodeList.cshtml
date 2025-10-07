@@ -1,0 +1,26 @@
+﻿
+@model ERP.Web.Areas.Product.Models.ProductModel
+<div class="form">
+    <div>
+        <table>
+            @for (int i = 0; i < Model.ProductProcessModel.Count; i++)
+            {
+                <tr>
+                    <td class="productcode">
+                        @Html.HiddenFor(m => m.ProductProcessModel[i].FitemId, new { @class = "FitemId" })
+                        <ul>
+                            <li><a href='javascript:void(0);'>@Model.ProductProcessModel[i].ProductCode</a></li>
+
+                            @*<li> <a>@Model.ProductProcessModel[i].ProductCode</a></li>*@
+                        </ul>
+                        @*@Html.(Model.ProductProcessModel[i].ProductCode)*@
+                        @*<a href='javascript:void(0);'>
+                            @Html.LabelFor(m => m.ProductProcessModel[i].ProductCode, Model.ProductProcessModel[i].ProductCode)
+                        </a>*@
+                    <td>
+                </tr>
+            }
+        </table>
+
+    </div>
+</div>

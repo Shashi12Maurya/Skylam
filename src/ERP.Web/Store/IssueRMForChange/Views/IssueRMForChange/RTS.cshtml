@@ -1,0 +1,279 @@
+﻿@model ERP.Web.Areas.IssueRMForChange.Models.IssueRMForChangeModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Return RM to Supplier";
+}
+
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+
+@section Scripts {
+    <script type="text/javascript">
+        $(function () {
+            $('#IssueQty').on('keydown', function (e) { -1 !== $.inArray(e.keyCode, [46, 8, 9, 27, 13, 110, 190]) || (/65|67|86|88/.test(e.keyCode) && (e.ctrlKey === true || e.metaKey === true)) && (!0 === e.ctrlKey || !0 === e.metaKey) || 35 <= e.keyCode && 40 >= e.keyCode || (e.shiftKey || 48 > e.keyCode || 57 < e.keyCode) && (96 > e.keyCode || 105 < e.keyCode) && e.preventDefault() });
+        });
+
+        $(function () {
+            $("#cbo_rm").change(function () {
+                var ritemid = $("#cbo_rm :selected").val();
+                //alert(ritemid);
+
+                $.ajax({
+                    cache: false,
+                    url: '@Url.Action("GetSupplierList")',
+                    type: "GET",
+                    data: { ritemid: ritemid },
+                    dataType: 'JSON',
+                    success: function (data) {
+                        var data = JSON.parse(data);
+                        var items = [];
+                        items.push("<option value=''>" + "-- Select --" + "</option>");
+                        for (var i = 0; i < data.length; i++) {
+                            items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                        }
+                        $("#cbo_supplier").html(items.join(' '));
+                        $("#cbo_supplier").selectpicker('refresh');
+                    },
+                });
+
+                $.ajax({
+                    cache: false,
+                    url: '@Url.Action("GetRitemDetails")',
+                    type: "GET",
+                    data: { ritemid: ritemid },
+                    dataType: 'JSON',
+                    success: function (data) {
+                        //alert(data);
+                        var result = JSON.parse(data);
+                        $("#CostUnitSName").val(result.costUnitSName);
+                        $("#costingunitsName").val(result.costUnitSName);
+                    },
+                });
+            });
+        });
+
+        $(function () {
+            $("#cbo_supplier").change(function () {
+                var supplierid = $("#cbo_supplier :selected").val();
+                var ritemid = $("#cbo_rm :selected").val();
+                //alert("supp:" + supplierid + ", ritemid:" + ritemid);
+
+                $.ajax({
+                    cache: false,
+                    url: '@Url.Action("GetRackListFromRitemNSupplierid")',
+                    type: "GET",
+                    data: { ritemid: ritemid, supplierid: supplierid },
+                    dataType: 'JSON',
+                    success: function (data) {
+                        var data = JSON.parse(data);
+                        var items = [];
+                        items.push("<option value=''>" + "-- Select --" + "</option>");
+                        for (var i = 0; i < data.length; i++) {
+                            items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                        }
+                        $("#cbo_rackno").html(items.join(' '));
+                        $("#cbo_rackno").selectpicker('refresh');
+                    },
+                });
+
+                $('#cbo_lotno').val('');
+                $('#CurrStock').val('0');
+            });
+        });
+
+        $(function () {
+            $("#cbo_rackno").change(function () {
+                var supplierid = $("#cbo_supplier :selected").val();
+                var ritemid = $("#cbo_rm :selected").val();
+                var rackid = $("#cbo_rackno :selected").val();
+                //alert("supp:" + supplierid + ", ritemid:" + ritemid);
+
+                $.ajax({
+                    cache: false,
+                    url: '@Url.Action("GetBatch_LotNoFromRM_Supp_Rack")',
+                    type: "GET",
+                    data: { ritemid: ritemid, suppid: supplierid, rackid: rackid },
+                    dataType: 'JSON',
+                    success: function (data) {
+                        var data = JSON.parse(data);
+                        var items = [];
+                        items.push("<option value=''>" + "-- Select --" + "</option>");
+                        for (var i = 0; i < data.length; i++) {
+                            items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                        }
+                        $("#cbo_lotno").html(items.join(' '));
+                        $("#cbo_lotno").selectpicker('refresh');
+                    },
+                });
+
+                $("#CurrStock").val(0);
+            });
+        });
+
+        $(function () {
+            $("#cbo_lotno").change(function () {
+                var ritemid = $("#cbo_rm :selected").val();
+                var supplierid = $('#cbo_supplier :selected').val();
+                var rackid = $('#cbo_rackno :selected').val();
+                var lotno = $('#cbo_lotno :selected').text();
+
+                $.ajax({
+                    cache: false,
+                    url: '@Url.Action("GetRMRackStock")',
+                    type: "GET",
+                    data: { ritemid: ritemid, suppid: supplierid, rackid: rackid, lotno: lotno },
+                    dataType: 'JSON',
+                    success: function (data) {
+                        var stock = parseFloat(data);
+                        $("#CurrStock").val(stock.toFixed(4));
+                    },
+                });
+            });
+        });
+
+        $(document).on('blur', '#IssueQty', function () {
+            var CurrStock = parseInt($("#CurrStock").val());
+            var IssueQty = parseInt($("#IssueQty").val());
+            if (IssueQty > CurrStock) {
+                alert("Return Qty Can't be More Then Current Stock");
+                $("#IssueQty").val('');
+                $("#IssueQty").focus()
+                return
+            }
+        });
+
+    </script>
+}
+    <script type="text/javascript">
+        $(function () {
+            $('#submit').click(function () {
+                //alert("save");
+                var isAllValid = true;
+                var CurrStock = $("#CurrStock").val();
+                if (CurrStock == 0) {
+                    alert("Please check stock.");
+                    return;
+                }
+                var IssueQty = $("#IssueQty").val();
+                if (IssueQty == 0) {
+                    alert("Please Check Return Qty.");
+                    $("#IssueQty").focus()
+                    return;
+                }
+                //var lastpoid = $("#lastpoid").val();
+                //if (lastpoid == 0) {
+                //    alert("PO not found, you can't return selcted raw material to this supplier.");
+                //    return;
+                //}
+                if (isAllValid) {
+                    var masterdata = {
+                        RTSDate: $('#IssueRMChangeDate').val(),
+                        RItem_Id: parseInt($("#cbo_rm :selected").val()),
+                        SupplierId: parseInt($("#cbo_supplier :selected").val()),
+                        RackId: parseInt($("#cbo_rackno :selected").val()),
+                        LotNo: $("#cbo_lotno :selected").text(),
+                        RTSQty: parseFloat($("#IssueQty").val()),
+                        RTSRemark: $('#Remark').val(),
+                        Unit: $('#CostUnitSName').val(),
+
+                        PONO: '-',
+                        POID: 0,
+                        //PONO: $('#lastpo').val(),
+                        //POID: $('#lastpoid').val(),
+                    }
+                    //alert(masterdata);
+                    //var re = JSON.stringify(masterdata);
+                    //alert(re);
+                    $(this).val('Please wait...');
+                    $.ajax({
+                        type: 'POST',
+                        url: '@Url.Action("PostRTS")',
+                        data: JSON.stringify(masterdata),
+                        contentType: 'application/json',
+                        success: function (data) {
+                            if (data == "Record Save") {
+                                alert('Successfully saved');
+                                window.location.href = '@Url.Action("RTS", "IssueRMForChange")';
+                            }
+                            else {
+                                alert(data);
+                            }
+                            $('#submit').val('Return RM');
+                        },
+                        error: function (error) {
+                            alert(data);
+                            console.log(error);
+                            $('#submit').val('Return RM');
+                        }
+                    });
+                }
+            });
+        });
+    </script>
+
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $('.selectpicker').selectpicker({
+                liveSearch: true,
+                showSubtext: true
+            });
+        });
+    </script>
+
+    <div class="clear"></div>
+    <div class="container containerheight">
+        <div class="row clearleft-custom flow-offset-1">
+            <div class="col-xs-7">
+                <div class="thumbnail ">
+                    <h3>Return RM to Supplier From Rack</h3>
+                    <div class="form">
+                        <p class="contact"><label> Return No/Date</label></p>
+                        @Html.TextBoxFor(a => a.RTSNo, new { @Disabled = "true", @style = "width:190px" })
+                        @Html.TextBoxFor(a => a.IssueRMChangeDate, "{0:yyyy-MM-dd}", new { @Disabled = "true", @type = "date", @style = "width:140px" })
+
+                        <p class="contact">
+                            @Html.LabelFor(a => a.RitemID)
+                        </p>
+                        @Html.DropDownListFor(a => a.RitemID, new SelectList(Model.RMList, "Value", "Text", Model.RitemID), "-- Select --", new { id = "cbo_rm", @required = "true", @class = "normaldropdownwidth selectpicker show-tick" })
+                        <p class="contact">
+                            @Html.LabelFor(a => a.SupplierID)
+                        </p>
+                        @Html.DropDownListFor(a => a.SupplierID, new SelectList(Model.SupplierList, "Value", "Text", Model.SupplierID), "-- Select --", new { id = "cbo_supplier", @required = "true", @class = "normaldropdownwidth selectpicker show-tick" })
+
+                        <p class="contact">
+                            @Html.LabelFor(a => a.RackID)
+                        </p>
+                        @Html.DropDownListFor(a => a.RackID, new SelectList(Model.RackNoList, "Value", "Text", Model.RackID), "-- Select --", new { id = "cbo_rackno", @required = "true", @class = "normaldropdownwidth selectpicker show-tick" })
+
+                        <p class="contact">
+                            @Html.LabelFor(a => a.LotNo)
+                        </p>
+                        @Html.DropDownListFor(a => a.LotNo, new SelectList(Model.LotNoList, "Value", "Text", Model.LotNo), "-- Select --", new { id = "cbo_lotno", @required = "true", @class = "normaldropdownwidth selectpicker show-tick" })
+                       
+                        <p class="contact">
+                            @Html.LabelFor(a => a.CurrStock)
+                        </p>
+
+                        @Html.TextBoxFor(a => a.CurrStock, new { @Disabled = "true", @required = "true", maxlength = "25", @style = "width:150px", autocomplete = "off", @class = "rightalign" })
+                        @Html.TextBoxFor(a => a.CostUnitSName, new { @Disabled = "true", @style = "width:180px" })
+                        @*@Html.TextBoxFor(a => a.CurrStock, new { @readonly = "true", @class = "selectmaxwidth rightalign" })*@
+                      
+                        <p class="contact">
+                            <label>Return Qty</label>
+                        </p>
+                        @Html.TextBoxFor(a => a.IssueQty, new { @required = "true", maxlength = "25", @style = "width:150px", autocomplete = "off", @class="rightalign" })
+                        @Html.TextBoxFor(a => a.CostUnitSName, new {id = "costingunitsName", @Disabled = "true", @style = "width:180px" })
+                        <p class="contact">
+                            <label>Return Remark</label>
+                        </p>
+                        @Html.TextAreaFor(a => a.Remark, new { @required = "true", autocomplete = "off", rows = "3", @class = "selectmaxwidth" })
+
+                        <p class="contact">
+                            &nbsp;
+                        </p>
+                        <input id="submit" type="submit" value="Return RM" class="selectmaxwidth" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>

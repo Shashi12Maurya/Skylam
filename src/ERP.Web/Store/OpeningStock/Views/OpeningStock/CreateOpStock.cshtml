@@ -1,0 +1,306 @@
+﻿@model ERP.Web.Areas.OpeningStock.Models.OpeningStockModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Opening Stock";
+}
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+
+<script type="text/javascript">
+    $(document).on('keydown', '#OpeningStockQty,#Rate', function (e) { -1 !== $.inArray(e.keyCode, [46, 8, 9, 27, 13, 110, 190]) || (/65|67|86|88/.test(e.keyCode) && (e.ctrlKey === true || e.metaKey === true)) && (!0 === e.ctrlKey || !0 === e.metaKey) || 35 <= e.keyCode && 40 >= e.keyCode || (e.shiftKey || 48 > e.keyCode || 57 < e.keyCode) && (96 > e.keyCode || 105 < e.keyCode) && e.preventDefault() });
+
+    function ShowSuccess(data) {
+        $(".container").find("#cbo_rackno").val('');
+        $(".container").find("#OpeningStockQty").val('0.0');
+        $(".container").find("#Side").val('0.0');
+        $(".container").find("#Rate").val('0.0');
+        $(".container").find("#Amount").val('0.0');
+        show();
+        alert(data);
+    }
+
+    function ShowFailure(data) {
+        //alert(data);
+            alert("This Rack No already occupied by the Supplier Or Check Opening Date");
+    }
+</script>
+
+@section Scripts {
+    <script type="text/javascript">
+        prevententertosubmit();
+          $(function () {
+            $(".osentrydate").change(function () {
+          if (new Date($('.osentrydate').val()) > new Date()) {
+                    alert("Opening Stock date can't be greater than today.");
+                    $('.osentrydate').focus();
+                    return;
+                }             
+            });
+          });
+        $(function () {
+            $("#cbo_store").change(function () {
+                var storeid = $("#cbo_store :selected").val();
+                //alert(store_id);
+                $.ajax({
+                    cache: false,
+                    url: '@Url.Action("GetRackList")',
+                    type: "GET",
+                    data: { storeid: storeid },
+                    dataType: 'JSON',
+                    success: function (data) {
+                        var data = JSON.parse(data);
+                        var items = [];
+                        items.push("<option value=''>" + "-- Select --" + "</option>");
+                        for (var i = 0; i < data.length; i++) {
+                            items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                        }
+                        $("#cbo_rackno").html(items.join(' '));
+                        $("#cbo_rackno").selectpicker('refresh');
+                    },
+                });
+            });
+        });
+
+        $(function () {
+            $("#cbo_rm").change(function () {
+                var ritemid = $("#cbo_rm :selected").val();
+                //alert(ritemid);
+
+                $.ajax({
+                    cache: false,
+                    url: '@Url.Action("GetSupplierList")',
+                    type: "GET",
+                    data: { ritemid: ritemid },
+                    dataType: 'JSON',
+                    success: function (data) {
+                        var data = JSON.parse(data);
+                        var items = [];
+                        items.push("<option value=''>" + "-- Select --" + "</option>");
+                        for (var i = 0; i < data.length; i++) {
+                            items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                        }
+                        $("#cbo_supplier").html(items.join(' '));
+                    },
+                });
+
+                $.ajax({
+                    cache: false,
+                    url: '@Url.Action("GetRItemShow")',
+                    type: "GET",
+                    data: { ritemid: ritemid },
+                    dataType: 'JSON',
+                    success: function (data) {
+                        //alert(data);
+                        //var re = JSON.stringify(data);  //
+                        //alert(re);
+                        $("#Unit").val(data.costUnitSName);
+                        $("#ConversionFactor").val(data.conversionFactor);
+                        $("#PUnit").val(data.pUnitSName);
+                    },
+                });
+                $("#WTDataTable").html('');
+                var url = $(this).data('url');
+                $('#WTDataTable').load(url, { ritemid: ritemid });
+
+            });
+        });
+        function show() {
+            var ritemid = $("#cbo_rm :selected").val();
+            if (ritemid > 0) {
+                $("#WTDataTable").html('');
+                var url = '@Url.Action("CreateOpStock_Partial")';
+                $('#WTDataTable').load(url, { ritemid: ritemid });
+            }
+        }
+        $(document).on('blur', '#OpeningStockQty,#Rate', function () {
+            var qty = 0;
+            var rate = 0;
+            var amount = 0;
+
+            qty = parseFloat($('#OpeningStockQty').val());
+            rate = parseFloat($('#Rate').val());
+            amount = qty * rate;
+            $('#Amount').val(amount.toFixed(2));
+        });
+
+        $(function () {
+            $("#cbo_supplier").change(function () {
+                var ritemid = $("#cbo_rm :selected").val();
+                var suppid = $("#cbo_supplier :selected").val();
+               //alert(ritemid);
+                //alert(suppid);
+                $.ajax({
+                    cache: false,
+                    url: '@Url.Action("GetRMSuppRate")',
+                    type: "GET",
+                    data: { ritemid: ritemid, suppid: suppid },
+                    dataType: 'JSON',
+                    success: function (data) {
+                        //alert("data : " + data);
+
+                        var result = JSON.parse(data);
+                        $("#SupplierRate").val(result.price.toFixed(2));
+
+                        ConversionFactor = parseFloat($('#ConversionFactor').val());
+                        SupplierRate = parseFloat($('#SupplierRate').val());
+                        rate = SupplierRate / ConversionFactor;
+                        $('#Rate').val(rate.toFixed(2));
+
+                    },
+                });
+            });
+        });
+
+
+        $(function () {
+            $("#refreshstore").click(function () {
+                //alert(value);
+                $.ajax({
+                    cache: false,
+                    url: '@Url.Action("RefreshStore")',
+                    type: "GET",
+                    data: {},
+                    dataType: 'JSON',
+                    success: function (data) {
+                        var data = JSON.parse(data);
+                        var items = [];
+                        items.push("<option value=''>" + "-- Select --" + "</option>");
+                        for (var i = 0; i < data.length; i++) {
+                            items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                        }
+                        $("#cbo_store").html(items.join(' '));
+                    },
+                });
+            });
+        });
+
+        $(function () {
+            $("#refreshrack").click(function () {
+                 var storeid = $("#cbo_store :selected").val();
+             
+                $.ajax({
+                    cache: false,
+                    url: '@Url.Action("GetRackList")',
+                    type: "GET",
+                    data: { storeid: storeid },
+                    dataType: 'JSON',
+                    success: function (data) {
+                        var data = JSON.parse(data);
+                        var items = [];
+                        items.push("<option value=''>" + "-- Select --" + "</option>");
+                        for (var i = 0; i < data.length; i++) {
+                            items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                        }
+                        $("#cbo_rackno").html(items.join(' '));
+                        $("#cbo_rackno").selectpicker('refresh');
+                    },
+                });
+            });
+        });
+    </script>
+}   
+
+
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+    });
+</script>
+<form asp-controller="OpeningStock" asp-action="CreateOpStock" data-ajax="true" data-ajax-success="ShowSuccess" data-ajax-failure="ShowFailure" data-ajax-method="POST">
+    @Html.ValidationSummary(true)
+
+    <div class="clear"></div>
+    <div class="container containerheight">
+        <p>
+            @Html.ActionLink("Opening Stock List", "OpStockList", "OpeningStock", "", new { @class = "btn btn-info" })
+        </p>
+        <div class="row clearleft-custom flow-offset-1">
+            <div class="col-xs-12 col-sm-6 col-lg-4">
+                <div class="thumbnail thumbnail-mod-1">
+                    <div class="form">
+                        <div>
+                            @Html.HiddenFor(a => a.OpeningStockID)
+                        </div>
+                            <p class="contact">
+                            @Html.LabelFor(a => a.OpeningStockEntryDate)
+                        </p>
+                        @Html.TextBoxFor(a => a.OpeningStockEntryDate,  "{0:yyyy-MM-dd}", new { @class = "osentrydate", @type = "date",})
+                        <p class="contact">
+                            @Html.LabelFor(a => a.RitemID)
+                        </p>
+                        @Html.DropDownListFor(a => a.RitemID, new SelectList(Model.RMList, "Value", "Text", Model.RitemID), "-- Select --", new { id = "cbo_rm", @required = "true", @class = "selectpicker show-tick ", data_url = Url.Action("CreateOpStock_Partial", "OpeningStock") })
+                        <p class="contact">
+                            @Html.LabelFor(a => a.SupplierID)
+                        </p>
+                        @Html.DropDownListFor(a => a.SupplierID, new SelectList(Model.SupplierList, "Value", "Text", Model.SupplierID), "-- Select --", new { id = "cbo_supplier", @required = "true", })
+
+                        <p class="contact"><label>Supplier Rate</label></p>
+                        @Html.TextBoxFor(a => a.SupplierRate, "{0:0}", new { @class = "rightalign", disabled = "true", @style = "width:100px !important;" })
+                        @Html.TextBoxFor(a => a.PUnit, new { disabled = "true", @style = "width:100px !important;" })
+
+                        <p class="contact">
+                            @Html.LabelFor(a => a.ConversionFactor)
+                        </p>
+                        @Html.TextBoxFor(a => a.ConversionFactor, new { disabled = "true", style = "text-align:right" })
+
+                        <p class="contact">
+                            <strong><a href="@Url.Action("CreateStoreMaster", "StoreMaster" , new { @area = "StoreMaster" }) " target='_blank' style="display:inline;"> Store </a></strong>&nbsp;&nbsp;&nbsp;&nbsp;
+                            <a href="#" id="refreshstore" style="display:inline;"><span class="glyphicon glyphicon-refresh "></span></a>
+                        </p>
+                        @Html.DropDownListFor(a => a.StoreId, new SelectList(Model.StoreNameList, "Value", "Text", Model.StoreId), "-- Select --", new { id = "cbo_store", @required = "true" })
+
+                        <p class="contact">
+                            <strong><a href="@Url.Action("CreateRack", "Rack" , new { @area = "Rack" }) " target='_blank' style="display:inline;"> Rack </a></strong>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                            <a href="#" id="refreshrack" style="display:inline;"><span class="glyphicon glyphicon-refresh "></span></a>
+                        </p>
+                        @Html.DropDownListFor(a => a.RackID, new SelectList(Model.RackNoList, "Value", "Text", Model.RackID), "-- Select --", new { id = "cbo_rackno", @required = "true", @class = "selectpicker show-tick " })
+
+                        <p class="contact"><label>Opening Stock</label></p>
+                        @Html.TextBoxFor(a => a.OpeningStockQty, "{0:0}", new { @class = "rightalign", @style = "width:100px !important;" })
+                        @Html.TextBoxFor(a => a.Unit, new { @class = "", disabled = "true", @style = "width:100px !important;" })
+
+                        <p class="contact">
+                            @Html.LabelFor(a => a.Side)
+                        </p>
+                        @Html.TextBoxFor(a => a.Side, new { @required = "true", @type = "number", autocomplete = "off", @class = "rightalign" })
+
+                        <p class="contact">
+                            @Html.LabelFor(a => a.LotNo)
+                        </p>
+                        @if (Model.IsBatchOfRM == 1)
+                        {
+                            @Html.TextBoxFor(a => a.LotNo, new { @required = "true", autocomplete = "off" })
+                        }
+                        else
+                        {
+                            @Html.TextBoxFor(a => a.LotNo, new { @required = "true", autocomplete = "off", @readonly = "readonly" })
+                        }
+
+                        <p class="contact"><label>Rate & Amount</label></p>
+                        @Html.TextBoxFor(a => a.Rate, "{0:0}", new { @class = "rightalign", @style = "width:100px !important;" })
+                        @Html.TextBoxFor(a => a.Amount, new { @class = "rightalign", @readOnly = "true", @style = "width:100px !important;" })
+
+                        <p class="contact">
+                            <label>&nbsp;</label>
+                        </p>
+                        <input id="Submit1" type="submit" value="Save Opening Stock" />
+                    </div>
+                </div>
+            </div>
+            <div>
+                <div id="WTDataTable"></div>
+            </div>
+        </div>
+    </div>
+</form>
+
+
+
+
+
+
+

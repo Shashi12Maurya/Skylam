@@ -1,0 +1,291 @@
+﻿@model ERP.Web.Areas.Product.Models.ProductModel
+@using Microsoft.AspNetCore.Http;
+<script src="~/js/1.7.1/jquery.min.js"></script>
+<script src="~/js/1.9.1/jquery-ui.min.js"></script>
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Product Part";
+    string ReportServiceUrl = @Context.Session.GetString("crurl");
+}
+
+<script src="~/js/jquery-2.2.4.min.js"></script>
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+
+<link rel="stylesheet" type="text/css" href="~/css/jquery.multiselect.css" />
+<script src="~/css/jquery.multiselect.js" type="text/javascript"></script>
+
+
+<div id="loading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+    <p style="position: absolute; top: 30%; left: 45%; color: White;">
+        Loading, please wait...<img src="../../images/ajax-loading.gif" />
+    </p>
+</div>
+
+@section Scripts {
+    <script type="text/javascript">
+        $('#weight,#qty').on('keydown', function (e) { -1 !== $.inArray(e.keyCode, [46, 8, 9, 27, 13, 110, 190]) || (/65|67|86|88/.test(e.keyCode) && (e.ctrlKey === true || e.metaKey === true)) && (!0 === e.ctrlKey || !0 === e.metaKey) || 35 <= e.keyCode && 40 >= e.keyCode || (e.shiftKey || 48 > e.keyCode || 57 < e.keyCode) && (96 > e.keyCode || 105 < e.keyCode) && e.preventDefault() });
+    </script>
+}
+<script type="text/javascript">
+    $(function () {
+        $("#cbo_component").change(function () {
+            var compid = $("#cbo_component :selected").val();
+            var fitemid = $("#FItemId").val();
+            //var code = $("#Code").val();
+            $.ajax({
+                cache: false,
+                url: '@Url.Action("GetPartCode")',
+                type: "GET",
+                data: { compid: compid, fitemid: fitemid },
+                dataType: 'JSON',
+                success: function (data) {
+                    //alert(data);
+                    //var re = JSON.parse(data);
+                    //console.log(re);
+                    if (data.id == 0) {
+                        $("#partcode").val(data.value);
+                    } else {
+                        alert("This Component Already Existing for this Item.");
+                        $("#dwgno").val('');
+                        $("#partcode").val('');
+                        // $("#mat").val('');
+                        $("#weight").val('');
+                        $("#recovery").val('');
+                        $("#sheetthikness").val('');
+                        $("#surfacetreatment").val('');
+                        $("#qty").val('');
+                        $("#remark").val('');
+                    }
+                },
+            });
+            show();
+        });
+    });
+    function show() {
+        var fitemid = $("#FItemId").val();
+        //if (fitemid > 0) {
+        $("#WTDataTable1").html('');
+        var url = '@Url.Action("Part_Partial")';
+        $('#WTDataTable1').load(url, { fitemid: fitemid });
+        // }
+    }
+
+
+    $(function () {
+        $('#submit').click(function () {
+            //alert("save");
+            var isAllValid = true;
+
+            var comptypeid = $("#cbo_componenttype :selected").val();
+            if (comptypeid == "") {
+                alert("Please select Component Type");
+                $("#cbo_componenttype").focus();
+                return;
+            }
+            var compid = $("#cbo_component :selected").val();
+            if (compid == "") {
+                alert("Please select Component.");
+                return;
+            }
+            var dwgno = $("#dwgno").val();
+            if (dwgno == "") {
+                alert("Please enter DWG No.");
+                $('#dwgno').focus();
+                return;
+            }
+            var partcode = $("#partcode").val();
+            if (partcode == "") {
+                alert("Please enter PartCode");
+                $('#partcode').focus();
+                return;
+            }
+            //var mat = $("#mat").val();
+            //if (mat == "") {
+            //    alert("Please enter MAT");
+            //    $('#mat').focus();
+            //    return;
+            //}
+            var ritemid = $("#cbo_rm :selected").val();
+            if (ritemid == "") {
+                alert("Please select Raw Material.");
+                return;
+            }
+            var weight = 0;
+            weight = parseFloat($('#weight').val());
+            if (weight == "" || isNaN(weight)) {
+                alert("Please enter Weight");
+                $('#weight').focus();
+                return;
+            }
+            var recovery = $("#recovery").val();
+            if (recovery == "") {
+                alert("Please enter Recovery");
+                $('#recovery').focus();
+                return;
+            }
+            var sheetthikness = $("#sheetthikness").val();
+            if (sheetthikness == "") {
+                alert("Please enter Sheet Thikness");
+                $('#sheetthikness').focus();
+                return;
+            }
+            var surfacetreatment = $("#surfacetreatment").val();
+            if (surfacetreatment == "") {
+                alert("Please enter Surface Treatment");
+                $('#surfacetreatment').focus();
+                return;
+            }
+            var qty = 0;
+            qty = parseInt($('#qty').val());
+            if (qty == "" || isNaN(qty)) {
+                alert("Please enter Qty");
+                $('#qty').focus();
+                return;
+            }
+
+            if (isAllValid) {
+                var masterdata = {
+                    PartID: parseInt($('#partid').val()),
+                    ComponentTypeID: parseInt($('#cbo_componenttype').val()),
+                    CompId: parseInt($('#cbo_component').val()),
+                    FItemId: parseInt($('#FItemId').val()),
+                    DWGNo: $("#dwgno").val(),
+                    PartCode: $("#partcode").val(),
+                    MAT: '-',//$("#mat").val(),
+                    RitemId: parseInt($('#cbo_rm').val()),
+                    Weight: parseFloat($("#weight").val()),
+                    Recovery: $("#recovery").val(),
+                    SheetThikness: $("#sheetthikness").val(),
+                    SurfaceTreatment: $("#surfacetreatment").val(),
+                    Qty: parseInt($("#qty").val()),
+                    Remark: $("#remark").val(),
+                    EditMode: parseInt($('#editmode').val()),
+                }
+                $(this).val('Please wait...');
+                var re = JSON.stringify(masterdata);
+                console.log(re);
+                //alert(re);
+                //return;
+
+                $.ajax({
+                    type: 'POST',
+                    url: '@Url.Action("PostPart")',
+                    data: JSON.stringify(masterdata),
+                    contentType: 'application/json',
+                    success: function (data) {
+                        if (data == "Record Save") {
+                            alert('Successfully saved');
+                            $("#cbo_component").change();
+                            //window.location.href = '@Url.Action("Productlist", "Product")';
+                        }
+                        else {
+                            alert(data);
+                        }
+                        $('#submit')
+                            .val('Save');
+                    },
+                    error: function (error) {
+                        //alert(data);
+                        console.log(error);
+                        $('#submit').val('Error');
+
+                    }
+                });
+            }
+        });
+    });
+
+    $(function () {
+        $('#printclick').click(function () {
+            var fitemId = $("#FItemId").val();
+            var argument = "?id=" + fitemId;
+            var printurl = '@ReportServiceUrl' + 'Product/Product/PartPrint/' + argument;
+            console.log(printurl);
+            window.open(printurl);
+        });
+    });
+</script>
+<script type="text/javascript">
+    $(document).ready(function () {
+        show();
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+    });
+</script>
+
+<div class="clear"></div>
+<div class="container containerheight">
+    <div class="row clearleft-custom flow-offset-1">
+        <div class="col-xs-12 col-sm-6 col-lg-4">
+            <div class="thumbnail thumbnail-mod-1">
+                <div class="form">
+                    @Html.HiddenFor(a => a.FItemId)
+                    @Html.HiddenFor(a => a.Code)
+                    @Html.HiddenFor(a => a.PartID, new { id = "partid" })
+                    @Html.HiddenFor(a => a.EditMode, new { id = "editmode" })
+                    <p class="contact"><label>Component Type</label></p>
+                    @Html.DropDownListFor(a => a.ComponentTypeID, new SelectList(Model.ComponentTypeList, "Value", "Text", Model.ComponentTypeID), "-- Select --", new { @required = "true", id = "cbo_componenttype", @class = "selectpicker show-tick" })
+                    <p class="contact"><label>Component</label></p>
+                    @Html.DropDownListFor(a => a.CompId, new SelectList(Model.ComponentList, "Value", "Text", Model.CompId), "-- Select --", new { id = "cbo_component", @class = "selectpicker show-tick" })
+                    <p class="contact"><label>DWG No.</label></p>
+                    @* <input type="text" value="@Model.DWGNo" id="dwgno" required="true"  autocomplete="off" /> *@
+                    @Html.TextBoxFor(a => a.DWGNo, new { id = "dwgno", @required = "true", autocomplete = "off" })
+                    <p class="contact"><label>Part Code</label></p>
+                    @Html.TextBoxFor(x => x.PartCode, new { id = "partcode", @Disabled = "true", autocomplete = "off" })
+                    @* <p class="contact"><label>MAT</label></p>
+                    @Html.TextBoxFor(a => a.MAT, new { id = "mat", @required = "true" ,autocomplete = "off"})*@
+                </div>
+            </div>
+        </div>
+        <div class="col-xs-12 col-sm-6 col-lg-4">
+            <div class="thumbnail thumbnail-mod-1">
+                <div class="form">
+                    <p class="contact"><label>Raw Material</label></p>
+                    @Html.DropDownListFor(a => a.RitemId, new SelectList(Model.RMList, "Value", "Text", Model.RitemId), "-- Select --", new { id = "cbo_rm", @class = "selectpicker" })
+                    <p class="contact"><label>WT/PC (Kg)</label></p>
+                    @Html.TextBoxFor(x => x.Weight, new { id = "weight", @class = "rightalign", @required = "true", autocomplete = "off" })
+                    <p class="contact"><label>Recovery</label></p>
+                    @Html.TextBoxFor(a => a.Recovery, new { id = "recovery", @required = "true", autocomplete = "off" })
+                    <p class="contact"><label>Sheet Thikness</label></p>
+                    @Html.TextBoxFor(a => a.SheetThikness, new { id = "sheetthikness", @required = "true", autocomplete = "off" })
+                    <p class="contact"><label>Surface Treatment</label></p>
+                    @Html.TextBoxFor(a => a.SurfaceTreatment, new { id = "surfacetreatment", @required = "true", autocomplete = "off" })
+                </div>
+            </div>
+        </div>
+        <div class="col-xs-12 col-sm-6 col-lg-4">
+            <div class="thumbnail thumbnail-mod-1">
+                <div class="form">
+                    <p class="contact"><label>Qty</label></p>
+                    @Html.TextBoxFor(a => a.Qty, new { id = "qty", @class = "rightalign", @required = "true", autocomplete = "off" })
+                    <p class="contact"><label>Remark</label></p>
+                    @Html.TextAreaFor(a => a.Remark, new { id = "remark", autocomplete = "off", rows = "3", maxlength = "150" })
+                    <p class="contact">&nbsp;</p>
+                    <input id="submit" type="submit" value="Save" style="width:29%;" />
+                    <input id="printclick" type="submit" value="Print" style="width:29%;" />
+                    @* <a href="#" id="excel">Sample File Component Stock</a> *@
+                      <a href="@Url.Action("SampleFileComponentStock", "Product", new { fitemid = Model.FItemId })" target="_blank">Sample File Component Stock</a>
+                </div>
+            </div>
+        </div>
+        <div>
+            <div id="WTDataTable1"></div>
+        </div>
+    </div>
+</div>
+<script src="~/js/table2excel.js" type="text/javascript"></script>
+<script type="text/javascript">
+    $(function () {
+        $("#excel").click(function () {
+            // alert("excel");
+            $("#WTDataTable1").table2excel({
+                filename: "SampleExcelComponentStock"
+            });
+        });
+    });
+</script>

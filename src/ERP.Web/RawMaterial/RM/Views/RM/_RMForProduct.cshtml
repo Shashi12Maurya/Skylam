@@ -1,0 +1,68 @@
+﻿@using ERP.Domain.Entities;
+@using Microsoft.AspNetCore.Http;
+@model ERP.Web.Areas.RM.Models.RawMaterialModel
+@{
+    int rowNumber = 1;
+    string ReportServiceUrl = @Context.Session.GetString("crurl");
+}
+<table id="WTDataTable" class="table table-striped table-bordered dt-responsive nowrap" width="100%" cellspacing="0">
+    <thead>
+        <tr>
+            <th>S.No.</th>
+            <th><input type='checkbox' class='selectall'></th>
+            <th>Category</th>
+            <th>SubCategory</th>
+            <th>Product Name</th>
+            <th>Product Code</th>
+            <th>Product Size</th>
+            <th>Photo</th>
+            <th>Print</th>
+            <th class="hidden">&nbsp;</th>
+            <th class="hidden">&nbsp;</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var onerow in Model.RItemSuppModel)
+        {
+            var lnk = @ReportServiceUrl + "Costing/Costing/MatPrint/?id=" + onerow.CostingID;
+            <tr>
+                <td>@(rowNumber++)</td>
+                <td><input type='checkbox' class='chk'></td>
+                <td> @onerow.ProductCategory</td>
+                <td> @onerow.ProductSubCategory</td>
+                <td> @onerow.ProductName</td>
+                <td> @onerow.ProductCode</td>
+                <td> @onerow.ProductSizeName</td>
+                <td> <a href="@Url.Content("~/" + onerow.PhotoPath)" target='_blank'><img src="@Url.Content("~/" + onerow.PhotoPath)" width='20' height='20'></a></td>
+                <td class="edit_del_width"><a href="@lnk" target="_blank"> <img src="@Url.Content("~/images/print.png") " title='Specification Sheet Print'></a></td>
+               @* <td><a href="@Url.Action("MatPrint", "Costing", new { id = onerow.CostingID, @area = "Costing" })" target=_blank> <img src="@Url.Content("~/images/print.png")" data-toggle='tooltip' data-placement='bottom' title='Specification Sheet Print'></a></td>*@
+                <td class="hidden fitemid"> @onerow.FItem_Id</td>
+                <td class="hidden costingid"> @onerow.CostingID</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@*@(Html
+
+            .Grid(Model.RItemSuppModel)
+            .Build(columns =>
+            {
+                {
+                    columns.Add(model => 0).Titled("").Encoded(false).RenderedAs(model => rowNumber++).Encoded(false).Css("noExl").Titled("SNo");
+                    columns.Add(model => Html.CheckBox("chkbx", new { @class = "chk" })).Encoded(false).Css("noExl").Titled("<input type = 'checkbox' class='selectall'>");
+                    columns.Add(model => model.ProductCategory).Titled("Category").Css("td-nowrap");
+                    columns.Add(model => model.ProductSubCategory).Titled("SubCategory").Css("td-nowrap");
+                    columns.Add(model => model.ProductName).Titled("Product Name").Css("td-nowrap");
+                    columns.Add(model => model.ProductCode).Titled("Product Code").Css("td-nowrap");
+                    columns.Add(model => model.ProductSizeName).Titled("Product SIze").Css("td-nowrap");
+                    //columns.Add(model => $"<a href='" + @Url.Content("~/" + model.PhotoPath) + "' target='_blank' ><img src=\"../../{model.PhotoPath}\" width='20' height='20' ></a>").Encoded(false);
+                    columns.Add(model => $"<a href='" + @Url.Content("~/" + model.PhotoPath) + "' target='_blank' ><img src=" + @Url.Content("~/" + model.PhotoPath) + " width='20' height='20' ></a>").Encoded(false).Css("noExl");
+
+                    columns.Add(model => model.FItem_Id).Css("hidden fitemid noExl");
+                    columns.Add(model => model.CostingID).Css("hidden costingid noExl");
+                    columns.Add(model => $"<a href=" + @Url.Action("MatPrint", "Costing", new { id = model.CostingID , @area = "Costing" }) + $" target=_blank > <img src=" + @Url.Content("~/images/print.png") + " data-toggle='tooltip' data-placement='bottom' title='Specification Sheet Print'></a>").Encoded(false).Filterable(false).Css("noExl");
+
+                }
+            })
+)*@

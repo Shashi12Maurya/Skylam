@@ -1,0 +1,180 @@
+﻿@model ERP.Web.UnitWisePriceSetupModel;
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Unit Wise Price Setup";
+}
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+<style>
+    #matrixContainer {
+        border: 1px solid #dee2e6;
+    }
+</style>
+@section Scripts {
+    <script type="text/javascript">
+            $('#unitWisePriceForm').submit(function (e) {
+            e.preventDefault();
+
+            let effectedDate = $('#effecteddate').val();
+            let rowsToSave = [];
+
+            $('.matrix-row').each(function () {
+                const $row = $(this);
+                let rowPrices = [];
+                let hasAnyPrice = false;
+
+                $row.find('.unitprice').each(function () {
+                    const subCategoryId = parseInt($(this).find('.SubCategoryId').val()) || 0;
+                    const unitId = parseInt($(this).find('.UnitLocationId').val()) || 0;
+                    const priceVal = $(this).find('.unitpricetxt').val();
+                    const price = parseFloat(priceVal) || 0;
+
+                    if (price > 0) {
+                        hasAnyPrice = true;
+                    }
+
+                    rowPrices.push({
+                        SubCategoryId: subCategoryId,
+                        UnitLocationId: unitId,
+                        Price: price
+                    });
+                });
+
+                if (hasAnyPrice) {
+                    rowsToSave.push({
+                        EffectedDate: effectedDate,
+                        Prices: rowPrices
+                    });
+                }
+            });
+
+            if (rowsToSave.length === 0) {
+                alert("Please enter price in at least one unit location.");
+                return;
+            }
+
+            $.ajax({
+                url: '@Url.Action("SaveMatrix", "UnitWisePriceSetup")',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(rowsToSave),
+                success: function (res) {
+                    alert(res.message);
+                    location.reload();
+                },
+                error: function (xhr) {
+                    alert("Error saving prices: " + xhr.responseText);
+                }
+            });
+        });
+
+        $(document).on('keydown', '.unitpricetxt', function (e) { -1 !== $.inArray(e.keyCode, [46, 8, 9, 27, 13, 110, 190]) || (/65|67|86|88/.test(e.keyCode) && (e.ctrlKey === true || e.metaKey === true)) && (!0 === e.ctrlKey || !0 === e.metaKey) || 35 <= e.keyCode && 40 >= e.keyCode || (e.shiftKey || 48 > e.keyCode || 57 < e.keyCode) && (96 > e.keyCode || 105 < e.keyCode) && e.preventDefault() });
+        $(document).ready(function () {
+            $('.selectpicker').selectpicker({
+                liveSearch: true,
+                showSubtext: true
+            });
+        });
+        $(function () {
+            $("#cbo_subcategory").change(function () {
+                var subcatid = $(this).val();
+                if (subcatid) {
+                    $.ajax({
+                        url: '@Url.Action("_CreateUnitWisePriceSetup", "UnitWisePriceSetup")',
+                        type: 'GET',
+                        data: { subcatid: subcatid },
+                        success: function (data) {
+                            $("#matrixContainer").html(data);
+                        },
+                        error: function () {
+                            alert("Failed to load matrix.");
+                        }
+                    });
+                } else {
+                    $("#matrixContainer").html(""); // Optional: reset matrix if no subcat selected
+                }
+            });
+        });
+
+            $(function () {
+            $("#cbo_category").change(function () {
+                var catid = $("#cbo_category :selected").val();
+                $.ajax({
+                    cache: false,
+                    url: '@Url.Action("GetSubCategoryList")',
+                    type: "GET",
+                    data: { catid: catid },
+                    dataType: 'JSON',
+                    success: function (data) {
+                        var data = JSON.parse(data);
+                        var items = [];
+                        items.push("<option value=''>" + "-- Select --" + "</option>");
+                        for (var i = 0; i < data.length; i++) {
+                            items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                        }
+                        $("#cbo_subcategory").html(items.join(' '));
+                        $("#cbo_subcategory").selectpicker('refresh');
+                    },
+                });
+            });
+        });
+    </script>
+    }
+@* <div class="row g-3 align-items-end mb-4">
+    <div class="col-md-1">
+        <label class="form-label">Category</label>
+    </div>
+    <div class="col-md-4">
+        @Html.DropDownListFor(a => a.CategoryId, new SelectList(Model.ProductCategoryList, "Value", "Text", Model.CategoryId), "-- Select --", new { @required = "true", @class = "form-select selectpicker show-tick", id = "cbo_category" })
+    </div>
+    <div class="col-md-1">
+        <label class="form-label">Sub Category</label>
+    </div>
+    <div class="col-md-4">
+        @Html.DropDownListFor(a => a.SubCategoryId, new SelectList(Model.ProductSubCategoryList, "Value", "Text", Model.SubCategoryId), "-- Select --", new { @required = "true", @class = "form-select selectpicker show-tick", id = "cbo_subcategory" })
+    </div>
+    <div class="col-md-1">
+        <label class="form-label">Effected Date</label>
+    </div>
+    <div class="col-md-4">
+        @Html.TextBoxFor(a => a.EffectedDate, "{0:yyyy-MM-dd}", new { @type = "date", @class = "form-control", id = "effecteddate" })
+    </div>
+</div> *@
+<div class="row g-3 mb-4 form">
+    <!-- Category -->
+    <div class="col-md-6 col-lg-4">
+        <label for="cbo_category" class="form-label fw-semibold">Category</label>
+        @Html.DropDownListFor(a => a.CategoryId,
+                 new SelectList(Model.ProductCategoryList, "Value", "Text", Model.CategoryId),
+                 "-- Select --",
+                 new { @class = "form-select selectpicker show-tick", id = "cbo_category", required = "true" })
+    </div>
+
+    <!-- Sub Category -->
+    <div class="col-md-6 col-lg-4">
+        <label for="cbo_subcategory" class="form-label fw-semibold">Sub Category</label>
+        @Html.DropDownListFor(a => a.SubCategoryId,
+                 new SelectList(Model.ProductSubCategoryList, "Value", "Text", Model.SubCategoryId),
+                 "-- Select --",
+                 new { @class = "form-select selectpicker show-tick", id = "cbo_subcategory", required = "true" })
+    </div>
+
+    <!-- Effected Date -->
+    <div class="col-md-6 col-lg-4">
+        <label for="effecteddate" class="form-label fw-semibold">Effected Date</label>
+        @Html.TextBoxFor(a => a.EffectedDate,
+                 "{0:yyyy-MM-dd}",
+                 new { @type = "date", @class = "form-select datesearch", id = "effecteddate" })
+    </div>
+</div>
+
+@* <form method="post" asp-action="SaveMatrix" class="mt-4"> *@
+<form id="unitWisePriceForm" class="mt-4">
+    @Html.AntiForgeryToken()
+    <div id="matrixContainer">
+        @Html.Partial("_CreateUnitWisePriceSetup", Model)
+    </div>
+
+    <button type="submit" class="btn btn-success mt-3">Save Prices</button>
+</form>

@@ -1,0 +1,262 @@
+﻿@using ERP.Domain.Entities;
+@model ERP.Web.Areas.GRN.Models.GRNModel
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+    });
+      $(function () {
+            $("#cbo_supplier").change(function () {
+               var suppid = $("#cbo_supplier :selected").val();
+                $(".mainsupplierid").val(suppid);
+            });
+      });
+      $(function () {
+            $("#cbo_rm").change(function () {
+                //alert("RM Change");
+                var ritemid = $("#cbo_rm :selected").val();
+                $("#LotNo").val('NA');
+
+                //var suppid = $("#cbo_supplier :selected").val();
+                $(".mainrmid").val(ritemid);
+                   $.ajax({
+                    cache: false,
+                    url: '@Url.Action("GetSupplierList")',
+                    type: "GET",
+                    data: { id: ritemid },
+                    dataType: 'JSON',
+                    success: function (data) {
+                    var data = JSON.parse(data);
+                    var items = [];
+                    items.push("<option value=''>" + "-- Select --" + "</option>");
+                    for (var i = 0; i < data.length; i++) {
+                        items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                    }
+                    $("#cbo_supplier").html(items.join(' '));
+                    $("#cbo_supplier").selectpicker('refresh');
+                      },
+                    });
+
+                $.ajax({
+                    cache: false,
+                    url: '@Url.Action("GetRMDetails")',
+                    type: "GET",
+                    data: { ritemid: ritemid },
+                    dataType: 'JSON',
+                    success: function (data) {
+                        var result = JSON.parse(data);
+                        $("#Unit_txt").val(result.pUnitSName);
+                    },
+                });
+            });
+        });
+    function CalTotal() {
+        var TotalQty = 0;
+        $('.grnqty').each(function () {
+            TotalQty += parseFloat($(this).val());
+
+        });
+        //alert(TotalQty);
+        $('#TotalQty').val(TotalQty.toFixed(3));
+
+        var TotalAmount = 0;
+        $('.amount').each(function () {
+            TotalAmount += parseFloat($(this).val());
+            //alert(TotalAmount);
+        });
+
+        $('#TotalAmount').val(TotalAmount.toFixed(3));
+
+    }
+      $(document).on('blur', '.maingrnqty', function () {
+        if ($(this).val().length === 0) {
+            $(this).val('0.00');
+        }
+        CalTotal();
+    });
+      $(document).on('blur', '.maingrnqty , .mainrate', function () {
+        //alert("Working");
+        var qty = 0;
+        var rate = 0;
+        var amount = 0;
+        qty = parseFloat($(this).parents('tr').find('.maingrnqty').val());
+        //alert(qty);
+        rate = parseFloat($(this).parents('tr').find('.mainrate').val());
+        //alert(rate);
+        amount = qty * rate;
+        $(this).parents('tr').find('.mainamount').val(amount.toFixed(3));
+        CalTotal();
+    });
+
+</script>
+
+  
+<script type="text/javascript">
+    $(function () {
+        $('#add').click(function () {
+            var ritemid = $("#cbo_rm :selected").val();
+           // alert(ritemid);
+            if (ritemid == "") {
+                alert("Please select Raw Material");
+                return;
+            }
+                    var mainsup = $("#cbo_supplier :selected").val();
+            // alert(maincolor);
+            if (mainsup == "") {
+                alert("Please select Supplier");
+                return;
+            }
+               var mainlot = $("#LotNo").val();
+           if (mainlot == "") {
+                alert("Please check LotNo");
+                $('#LotNo').focus().select();
+                return;
+            }
+             var mainsqty = parseFloat($('#qty').val());
+            if (mainsqty <= 0) {
+                alert("Please check  Qty");
+                $('.mainsqty').focus().select();
+                return;
+            }
+
+            var mainsrate = parseFloat($('.mainrate').val());
+            if (mainsrate <= 0) {
+                alert("Please check Rate");
+                $('.mainsrate').focus().select();
+                return;
+            } 
+            
+         
+
+           
+            var tableritemid = 0;
+            var tablesupplierid = 0;
+            var tablelot = 0;
+          //  console.log("loop");
+            var ritem_status = 0;
+            $('#orderdetailsitems tbody tr').each(function (index, ele) {
+              //  console.log("loop");
+                tableritemid = parseInt($('.ritemid', this).val());
+                tablesupplierid = parseInt($('.supplierid', this).val());
+                tablelot = parseInt($('.lot', this).val());
+                if (ritemid == tableritemid && mainsup == tablesupplierid && mainlot == tablelot) {
+                    ritem_status = 1;
+                }
+            });
+
+            if (ritem_status == 1) {
+                alert("Ritem already exist of this Supplier.");
+                return;
+            }
+
+
+            var $newRow = $('#mainrow').clone().removeAttr('id');
+            $('#add', $newRow).addClass('remove').val('Remove').removeClass('btn-success').addClass('btn-danger');
+            $('.mainrm', $newRow).addClass('').replaceWith($('#cbo_rm :Selected ').text());
+            $('.mainsupplier', $newRow).addClass('').replaceWith($('#cbo_supplier :Selected ').text());
+
+
+            $('.mainlot', $newRow).addClass('lot').removeClass('mainlot').attr("disabled", "true");
+            $('.maingrnqty', $newRow).addClass('grnqty').removeClass('maingrnqty').attr("disabled", "true");
+            $('.mainrate', $newRow).addClass('rate').removeClass('mainrate').attr("disabled", "true");
+            $('.mainamount', $newRow).addClass('amount').removeClass('mainamount').attr("disabled", "true");
+
+
+            $('.mainrmid', $newRow).addClass('ritemid').removeClass('mainrmid');
+            $('.mainsupplierid', $newRow).addClass('supplierid').removeClass('mainsupplierid');
+   
+            //remove id attribute from new clone row
+            $('#add,#cbo_rm,#cbo_supplier', $newRow).removeAttr('id');
+            //append clone row
+            $('#orderdetailsitems tbody').append($newRow);
+            $('.maingrnqty,.mainrate,.mainamount').val('0');
+           CalTotal(); 
+        });
+
+        //remove button click event
+        $('#orderdetailsitems tbody').on('click', '.remove', function () {
+            var old = $(this);
+            $("#dialog-confirm").dialog({
+                resizable: false,
+                height: "auto",
+                width: 400,
+                modal: true,
+                buttons: {
+                    "Yes": function () {
+                        $(this).dialog("close");
+                        old.parents('tr').remove();
+                       CalTotal()
+                    },
+                    Cancel: function () {
+                        $(this).dialog("close");
+                    }
+                }
+            });
+        });
+    });
+  
+</script>
+
+<div class="clear"></div>
+<div id="productdetails"></div>
+<div class="form">
+    <div class="details">
+        <table class="table table-responsive" id="orderdetailsitems">
+            <thead>
+            <tr>
+                <td class="selectwidth tableheading">RMCode - Name</td>
+                <td class="selectwidth tableheading">Supplier</td>
+                <td class="selectwidth tableheading">Lot No.</td>
+                <td class="unitwidth tableheading">GRN Qty</td>
+                <td class="unitwidth tableheading">Unit</td>
+                <td class="unitwidth tableheading">Rate</td>
+                <td class="unitwidth tableheading">Amount</td>
+                <td class="ratewidth">&nbsp;</td>
+            </tr>
+            <tr class="mycontainer" id="mainrow">
+                <td class="largedisplaywidth">
+                    @Html.DropDownListFor(a => a.RItem_Id, new SelectList(Model.RMList, "Value", "Text", Model.RItem_Id), "-- Select --", new { id = "cbo_rm", @required = "true",@style = "width:55% !important;", @class = "selectpicker mainrm show-tick" })
+                </td>
+                <td class="selectwidth">
+                    @Html.DropDownListFor(a => a.SupplierID, new SelectList(Model.SupplierList, "Value", "Text", Model.SupplierID), "-- Select --", new { id = "cbo_supplier", @class = "mainsupplier  selectpicker  show-tick ", @required = "true" })
+                </td>
+             
+                <td class="selectwidth">
+                        @Html.TextBoxFor(a => a.LotNo, new { @class = "mainlot inputwidth",@autocomplete = "off", @required = "true", @readonly = "true"})
+                </td>
+                <td class="selectwidth">
+                    @Html.TextBoxFor(a => a.GRNQty, "{0:0.000}", new { @required = "true", @class = "rightalign maingrnqty", @style = "width:45% !important;", @autocomplete = "off", id = "qty" })
+                </td>
+                <td class="unitwidth">
+                   
+                    @Html.TextBoxFor(a => a.Unit, new { disabled = "true", @style = "width:45% !important;", id = "Unit_txt", @class = "mainunit" })
+                </td>
+                <td class="unitwidth">
+                    @Html.TextBoxFor(a => a.Rate, new { @class = "mainrate ratewidth rightalign", maxlength = "9", id = "rate", })
+                </td>
+                <td class="selectwidth">
+                    @Html.TextBoxFor(a => a.Amount, new { @class = "mainamount ratewidth rightalign", maxlength = "9", id = "amount", @readonly = "true" })
+                </td>
+
+                
+                <td class="ratewidth">
+                  
+                    @Html.HiddenFor(a => a.RItem_Id, new { @class = "mainrmid" })
+                    @Html.HiddenFor(a => a.SupplierID, new { @class = "mainsupplierid" })
+             
+                    <input type="button" id="add" value="Add" style="width:80px" class="btn btn-success" />
+                </td>
+
+            </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+</div>
+
+<div id="dialog-confirm" title="Remove Confirmation" style="display:none;">
+    <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;"></span>This Row will be Remove. Are you sure?</p>
+</div>

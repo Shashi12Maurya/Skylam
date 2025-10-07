@@ -1,0 +1,66 @@
+﻿@using ERP.Domain.Entities;
+
+@model ERP.Web.Areas.PI.Models.PIModel
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+<script type="text/javascript">
+  $(document).on('keydown', '.rate', function (e) { -1 !== $.inArray(e.keyCode, [46, 8, 9, 27, 13, 110, 190]) || (/65|67|86|88/.test(e.keyCode) && (e.ctrlKey === true || e.metaKey === true)) && (!0 === e.ctrlKey || !0 === e.metaKey) || 35 <= e.keyCode && 40 >= e.keyCode || (e.shiftKey || 48 > e.keyCode || 57 < e.keyCode) && (96 > e.keyCode || 105 < e.keyCode) && e.preventDefault() });
+    </script>
+  <div class="form">
+    <div class="details">
+        <table class="table table-responsive" id="orderdetailsItems">
+            <tr>
+                <td class="ratewidth tableheading">SNo.</td>
+                <td class="ratewidth tableheading">Party Code</td>
+                <td class="ratewidth tableheading">Code</td>
+                <td class="selectwidth tableheading">Description</td>
+                <td class="ratewidth tableheading">Colour</td>
+                <td class="ratewidth tableheading">Size</td>
+                <td class="ratewidth tableheading">Qty</td>
+                <td class="ratewidth tableheading">Unit</td>
+                <td class="ratewidth tableheading">Rate</td>
+                <td class="ratewidth tableheading">Amount</td>
+                <td class="ratewidth">&nbsp;</td>
+            </tr>
+
+            @if (Model.PIChildModel != null)
+            {
+                @for (int i = 0; i < Model.PIChildModel.Count; i++)
+                {
+                    <tr class="mycontainer">
+                        <td>@(i+1)</td>
+                        <td class="ratewidth productcode">@Html.DisplayFor(m => m.PIChildModel[i].PartyCode, new { @class = "partycode" })</td>
+                        <td class="ratewidth productcode">@Html.DisplayFor(m => m.PIChildModel[i].Code, new { @class = "productcode" })</td>
+                        <td class="selectwidth productname">@Html.DisplayFor(m => m.PIChildModel[i].Description, new { @class = "description" })</td>
+                        <td class="ratewidth">@Html.DisplayFor(m => m.PIChildModel[i].CLName, new { @class = "color" })</td>
+                        <td class="ratewidth">@Html.DisplayFor(m => m.PIChildModel[i].ProductSizeName, new { @class = "size" })</td>
+                        <td class="ratewidth ">@Html.TextBoxFor(m => m.PIChildModel[i].Qty, new { @class = "qty rightalign", @readonly = "true" })</td>
+                        <td class="ratewidth ">@Html.DisplayTextFor(m => m.PIChildModel[i].Unit)</td>
+                        <td class="ratewidth">@Html.TextBoxFor(m => m.PIChildModel[i].Price, "{0:0.00}", new { @required = "true", @class = "rate rightalign" })</td>
+                        @*<td >@Html.TextBoxFor(m => m.PIChildModel[i].Price, "{0:0.000}", new { @class = "ratewidth rate" })</td>*@
+                        @*<td class="ratewidth rate">@Html.DisplayTextFor(m => m.PIChildModel[i].Pricestr)</td>*@
+                        <td class="ratewidth ">@Html.TextBoxFor(m => m.PIChildModel[i].Amount, "{0:0.000}", new { @class = "amount", @readonly = "true" })</td>
+                        <td class="ratewidth">@Html.HiddenFor(m => m.PIChildModel[i].FitemID, new { @class = "fitemid" })</td>
+                        <td class="ratewidth">@Html.HiddenFor(m => m.PIChildModel[i].OrderChildID, new { @class = "orderchildid" })</td>
+                        <td class="ratewidth">@Html.HiddenFor(m => m.PIChildModel[i].SizeId, new { @class = "sizeid" })</td>
+                    </tr>
+                }
+            }
+        </table>
+    </div>
+
+    <table id="total" class="pull-right">
+        <tr>
+            <td>Total Qty :</td>
+            <td>@Html.TextBoxFor(a => a.TotalQty, new { style = "text-align:right", @class = "totalqty", @readonly = "true",id="totalqty" })</td>
+            <td>Total Amount :</td>
+            <td>@Html.TextBoxFor(a => a.TotalAmount, "{0:0.000}", new { style = "text-align:right", @class = "totalamount", @readonly = "true",id= "totalamount" })</td>
+        </tr>
+        <tr>
+            <td>@Html.LabelFor(x => x.AmtWords)</td>
+            <td colspan="8">@Html.TextBoxFor(a => a.AmtWords, new { @class = "amtwords largeinputwidth", @readonly = "true" ,id= "amtwords" })</td>
+        </tr>
+    </table>
+
+</div>
+

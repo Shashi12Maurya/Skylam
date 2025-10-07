@@ -1,0 +1,22 @@
+﻿
+@model List<ERP.Domain.Entities.ViewRequestRM>
+@*@(Html
+        .Grid(Model)
+        .Build(columns =>
+        {
+            columns.Add(model => model.ReqRMID).RenderedAs(model => model.SNo == 1 ? "<a href=" + @Url.Action("RRWPPrint", "Issue", new { RRWPID = model.ReqRMID }) + $" target='blank'> <img src=" + @Url.Content("~/images/print.png") + " data-toggle='tooltip' data-placement='bottom' title='Print'></a>" : "").Encoded(false).Filterable(false);
+            columns.Add(model => model.RequestStatus).RenderedAs(model => model.SNo == 1 ?  model.RequestStatus : "").Encoded(false).Filterable(false);
+            columns.Add(model => model.ReqRMDate).Titled("Date").Formatted("{0:dd/MMM/yyyy}");
+            columns.Add(model => model.ReqRMNo).Titled("Request No.").Css("td-nowrap");
+            columns.Add(model => model.ReqRMRemark).Titled("Remark").Css("td-nowrap");
+            columns.Add(model => model.Code).Titled("Code");
+            columns.Add(model => model.SubCategoryName).Titled("SubCategory");
+            columns.Add(model => model.Full_Name).Titled("RawMaterial");
+            columns.Add(model => model.ReqQty).Titled("Qty.").Formatted("{0:0.0000}");
+            columns.Add(model => model.Unit).Titled("");
+            columns.Add(model => model.RMRemark).Titled("RM Remark");
+
+        })
+        .Filterable()
+        .Css("table-hover")
+)*@

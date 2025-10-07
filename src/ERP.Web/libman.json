@@ -1,0 +1,14 @@
+{
+  "version": "1.0",
+  "defaultProvider": "cdnjs",
+  "libraries": [
+    {
+      "library": "datatables@1.10.21",
+      "destination": "wwwroot/js/datatable/datatables/"
+    },
+    {
+      "library": "moment.js@2.29.4",
+      "destination": "wwwroot/moment/moment.js/"
+    }
+  ]
+}

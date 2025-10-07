@@ -1,0 +1,127 @@
+﻿@model ERP.Web.Areas.MoveRMStock.Models.MoveRMStockModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Move RM Stock";
+}
+
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+
+
+<meta charset="UTF-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="" />
+<meta name="keywords" content="" />
+
+<div id="Message-area"></div>
+
+
+@section Scripts {
+    <script type="text/javascript">
+        prevententertosubmit();
+        $(function () {
+            $("#cbo_rm").change(function () {
+                var ritemid = $("#cbo_rm :selected").val();
+                $('#RawmaterialRackStockDetails').html('');
+                var url = '@Url.Action("RawmaterialRackStock_Partial")';
+                $('#RawmaterialRackStockDetails').load(url, { ritemid: ritemid }, function () {
+                });
+            });
+        });
+        $(document).on('blur', '.moveqty', function () {
+            if ($(this).val().length === 0) {
+                $(this).val('0');
+            }
+        });
+        $(document).on('blur', '.moveqty', function () {
+            var quantity = parseFloat($(this).val());
+            var StockOnRack = parseFloat($(this).parents('tr').find('.currentstock').text());
+            if (quantity > StockOnRack) {
+                alert("Qty Can't be More Then Stock On Rack");
+                $(this).val('');
+                return
+            }
+        });
+        $(function () {
+             $(document).on('click', '.move', function () {
+                //alert("save");
+                var isAllValid = true;
+                var ritemid = $("#cbo_rm :selected").val();
+                if (ritemid == "") {
+                    alert("Please select RM");
+                    return;
+                }
+                var quantity = parseFloat($(this).parents('tr').find('.moveqty').val());
+                if (quantity < 0) {
+                    alert("Qty Can't be Zero.");
+                    return
+                }
+                var rackid = parseInt($(this).parents('tr').find('.cbo_rackno:selected').val());
+                if (rackid == "") {
+                    alert("Please select Rack");
+                    return;
+                }
+                if (isAllValid) {
+                    var masterdata = {
+                        MoveRMStockID: 0,
+                        RitemID_From: parseInt($(this).parents('tr').find('.ritemid').val()),
+                        SupplierID_From: parseInt($(this).parents('tr').find('.supplierid').val()),
+                        RackID_From: parseInt($(this).parents('tr').find('.rackid').val()),
+                        RitemID_To: parseInt($(this).parents('tr').find('.ritemid').val()),
+                        SupplierID_To: parseInt($(this).parents('tr').find('.supplierid').val()),
+                        RackID_To: parseInt($(this).parents('tr').find('.cbo_rackno :selected').val()),
+                        Quantity: parseFloat($(this).parents('tr').find('.moveqty').val()),
+                        Remark: $(this).parents('tr').find('.remark').val(),
+                        LotNo: $(this).parents('tr').find('.lotno').text(),
+                    }
+                    $(this).val('Please wait...');
+                    var re = JSON.stringify(masterdata);
+                    console.log(re);
+                    $.ajax({
+                        type: 'POST',
+                        url: '@Url.Action("CreateMoveRMStock")',
+                        data: JSON.stringify(masterdata),
+                        contentType: 'application/json',
+                        success: function (data) {
+                            if (data == "Record Move") {
+                                alert('Successfully Moved');
+                                $("#cbo_rm").change();
+                               // window.location.href = '@Url.Action("CreateMoveRMStock", "MoveRMStock")';
+                            }
+                            else {
+                                alert('Error');
+                                $("#cbo_rm").change();
+                            }
+                            $('#submit').val('SaveIssueRMWP');
+                        },
+                        error: function (error) {
+                            console.log(error);
+                            $('#submit').val('Error');
+                        }
+                    });
+                }
+            });
+        });
+    </script>
+}
+
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $('.selectpicker').selectpicker({
+                liveSearch: true,
+                showSubtext: true
+            });
+        });
+    </script>
+    <div class="container">
+        <div class="form" style="min-height:600px;">
+            @Html.DropDownListFor(a => a.RitemID_From, new SelectList(Model.RMList, "Value", "Text", Model.RitemID_From), "-- Select RM --", new { id = "cbo_rm", @required = "true", @class = "selectpicker show-tick" })
+            <div id="RawmaterialRackStockDetails">
+            </div>
+        </div>
+    </div>
+
+
+
+

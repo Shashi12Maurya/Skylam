@@ -1,0 +1,24 @@
+﻿
+@using ERP.Domain.Entities;
+@model IEnumerable<ViewBuyerInstruction>
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Buyer Instruction List";
+}
+
+@{ int rowNumber = 1;}
+@*@(Html
+                .Grid(Model)
+                .Build(columns =>
+                {
+                    columns.Add(model => 0).Titled("SNo.").RenderedAs(model => rowNumber++).Css("noExl");
+                    columns.Add(model => model.BuyerInstructionId).Titled(" ").Css("hidden noExcel");
+                    columns.Add(model => model.BuyerCode).Titled("Buyer");
+                    columns.Add(model => $"<a href='" + @Url.Content("~/" + model.InstructionDocument) + "' target='_blank' > <img src= " + @Url.Content("~/" + model.InstructionDocument) + " width='20' height='20' title='Instruction Document' > </a>").Titled("Photo").Encoded(false);
+                    columns.Add(model => model.Instruction).Titled("Instruction");
+                    columns.Add(model => model.ApplyDate).Titled("Apply From").Formatted("{0:dd/MMM/yyyy}").Css("td-nowrap");
+                    columns.Add(model => model.InstructionRefrence).Titled("InstructionRefrence");
+
+                })
+
+)*@

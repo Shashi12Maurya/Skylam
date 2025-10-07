@@ -1,0 +1,41 @@
+@using Microsoft.AspNetCore.Http;
+@using ERP.Domain.Entities;
+@model IEnumerable<CH_DailyProductionReport>
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Actual Vs Consumption";
+    string ReportServiceUrl = @Context.Session.GetString("crurl");
+    int rowNumber = 1;
+}
+
+<table id="WTDataTable" class="table table-bordered nowrap" width="100%" cellspacing="0">
+    <thead>
+        <tr>
+            <th>Entry Date</th>
+            <th>Paper Type</th>
+            <th>Total Batches Created</th>
+            <th>Total Transfer To Tank</th>
+            <th>Opening Dipping</th>
+            <th>Next Day Dipping</th>
+            <th>Exact Consumption</th>
+            <th>Planned Consumption</th>
+            <th>Total Sheets Cut</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (CH_DailyProductionReport item in Model)
+        {
+            <tr>
+                <td>@item.EntryDate.ToString("yyyy-MM-dd")</td>
+                <td>@item.PaperType</td>
+                <td>@item.TotalBatchesCreated</td>
+                <td class="rightalign">@item.TotalTransferToTank</td>
+                <td class="rightalign">@item.OpeningDipping</td>
+                <td class="rightalign">@item.NextDayDipping</td>
+                <td class="rightalign">@item.ExactConsumption</td>
+                <td class="rightalign">@item.PlannedConsumption.ToString("0.00")</td>
+                <td class="rightalign">@item.TotalSheetsCut</td>
+            </tr>
+        }
+    </tbody>
+</table>

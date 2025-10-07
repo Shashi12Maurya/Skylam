@@ -1,0 +1,140 @@
+﻿@model ERP.Web.Areas.VisitorRegistor.Models.VisitorRegistorModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Visitor Registor";
+}
+
+<div id="message-area"></div>
+
+@section Scripts {
+    <script type="text/javascript">
+        prevententertosubmit();
+
+        function readfile(input) {
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    $('#image_preview').attr('src', e.target.result);
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+    </script>
+
+}
+<script type="text/javascript">
+    function ShowSuccess(data) {
+        alert(data);
+        window.location.href = '@Url.Action("CreateVisitorRegistor", "VisitorRegistor")';
+    }
+
+    function HideForm() {
+        //When the form is submitted, we hide the form
+        $("#form-area").hide();
+    }
+
+    function ShowFailure(data) {
+        //alert(data);
+        alert("Already Exist")
+        //In the case that the AJAX call fails to communicate with the server
+        //(e.g. the user's internet connection cuts out), we should display a message to that effect
+        //$('#message-area').html("<div class='alert alert-danger'><strong>Error!</strong>The server could not be contacted and your message has not been sent. Please check your internet connection and try again later.</div>");
+    }
+</script>
+
+@using (Html.BeginForm("CreateVisitorRegistor", "VisitorRegistor", FormMethod.Post, new { enctype = "multipart/form-data" }))
+{
+    @Html.ValidationSummary(true)
+        <div class="clear"></div>
+        <div class="container">
+            <p>
+                <strong>New Visitor  &nbsp;&nbsp;&nbsp;&nbsp;  </strong> @Html.ActionLink("Visitor Register", "VisitorRegistorList", "VisitorRegistor")
+            </p>
+            <div class="row clearleft-custom flow-offset-1">
+                <div class="col-xs-12 col-sm-6 col-lg-4">
+                    <div class="thumbnail thumbnail-mod-1">
+                        <div class="form">
+
+                            <div>
+                                @Html.HiddenFor(a => a.VisitorRegistorId)
+                            </div>
+                            <p class="contact">
+                                @Html.LabelFor(a => a.VisitDate)
+                            </p>
+                            @Html.TextBoxFor(a => a.VisitDate, "{0:yyyy-MM-dd}", new { @required = "true", @Type = "date" })
+
+                            <p class="contact">
+                                @Html.LabelFor(a => a.VisitorsName)
+                            </p>
+                            @Html.TextBoxFor(a => a.VisitorsName, new { @required = "true", autocomplete = "off", maxlength = "50" })
+
+                            <p class="contact">
+                                @Html.LabelFor(a => a.VisitorFrom)
+                            </p>
+                            @Html.TextAreaFor(a => a.VisitorFrom, new { rows = "4", @required = "true", autocomplete = "off" })
+
+                            <p class="contact">
+                                @Html.LabelFor(a => a.WhomToMeet)
+                            </p>
+                            @Html.TextBoxFor(a => a.WhomToMeet, new { @required = "true", autocomplete = "off" })
+
+                            <p class="contact">
+                                @Html.LabelFor(a => a.Purpose)
+                            </p>
+                            @Html.TextBoxFor(a => a.Purpose, new { autocomplete = "off" })
+
+                            <p class="contact">
+                                @Html.LabelFor(a => a.MobileNo)
+                            </p>
+                            @Html.TextBoxFor(a => a.MobileNo, new { autocomplete = "off" })
+
+                            <p class="contact">
+                                @Html.LabelFor(a => a.InTime)
+                            </p>
+                            @Html.TextBoxFor(a => a.InTime, new { @required = "true", autocomplete = "off", maxlength = "20" })
+
+                            <p class="contact">
+                                @Html.LabelFor(a => a.InTimeAMPM)
+                            </p>
+                            @Html.DropDownListFor(a => a.InTimeAMPM, new SelectList(Model.InTimeList, "Value", "Text", Model.InTimeAMPM), "-- Select --", new { id = "cbo_InTime", @required = "true", })
+
+                            <p class="contact">
+                                @Html.LabelFor(a => a.OutTime)
+                            </p>
+                            @Html.TextBoxFor(a => a.OutTime, new { @required = "true", autocomplete = "off", maxlength = "20" })
+
+                            <p class="contact">
+                                @Html.LabelFor(a => a.OutTimeAMPM)
+                            </p>
+                            @Html.DropDownListFor(a => a.OutTimeAMPM, new SelectList(Model.OutTimeList, "Value", "Text", Model.OutTimeList), "-- Select --", new { id = "cbo_OutTime", @required = "true", })
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xs-12 col-sm-6 col-lg-4">
+                    <div class="thumbnail thumbnail-mod-1">
+                        <div class="form">
+
+                            <p class="contact">
+                                @Html.LabelFor(a => a.RemarkIfAny)
+                            </p>
+                            @Html.TextAreaFor(a => a.RemarkIfAny, new { rows = "4", autocomplete = "off"})
+
+                            <p class="contact">@Html.LabelFor(a => a.PhotoPath)</p>
+                            <div style="height:180px; overflow:auto">
+                                <input type="file" onchange="readfile(this);" id="fileupload" name="file" multiple />
+                                <img id="image_preview" src="../../../@Model.PhotoPath" alt="your image" width="200" height="120" />
+                            </div>
+
+                            <p class="contact">
+                                <label>&nbsp;</label>
+                            </p>
+                            <input id="Submit1" type="submit" value="Save" />
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+}

@@ -1,0 +1,66 @@
+﻿@model ERP.Web.Areas.ProductGRN.Models.ProductGRNModel
+
+
+
+<div class="row clearleft-custom flow-offset-1">
+	<div class="col-xs-12 col-sm-6 col-lg-10">
+		<div class="thumbnail thumbnail-mod-1" style="max-width: 600px;">
+			<div class="form">
+			<p class="contact">@Html.LabelFor(a => a.RackID)</p>
+
+			@Html.DropDownListFor(a => a.RackID, new SelectList(Model.RackNoList, "Value", "Text", Model.RackID), "-- Select --", new { id = "cbo_rack", @class = "selectpicker show-tick" })
+				@Html.HiddenFor(a => a.ProductGRNChildId, new { @id = "ProductGRNChildId" })  <!-- Ensure ID is set -->
+
+			<p class="contact">&nbsp;</p>
+			<p class="contact">&nbsp;</p>
+			<p class="contact">&nbsp;</p>
+			<input id="submit" type="submit" value="Save" class="button" />
+
+		</div>
+	</div>
+</div>
+</div>
+<script>
+	$(document).on('click', '#submit', function () {
+		var rackId = $('#cbo_rack').val();
+		var ProductGRNChildId = $('#ProductGRNChildId').val();
+		var rackId = $("#cbo_rack :selected").val();
+		if (rackId == "") {
+			alert("Please select Rack.");
+			return;
+		}
+		$.ajax({
+			url: '@Url.Action("CreateGRNQR", "ProductGRN")', // Replace with your actual action
+			type: 'POST',
+			data: {
+				RackID: rackId,
+				ProductGRNChildId: ProductGRNChildId
+			},
+			success: function (result) {
+				alert(result);
+				$('#grnDialog').dialog('close');
+				window.location.reload();
+			},
+			error: function () {
+				alert("Error saving data.");
+			}
+		});
+	});
+
+</script>
+
+<script type="text/javascript">
+	$(document).ready(function () {
+		$('.selectpicker').selectpicker({
+			liveSearch: true,
+			showSubtext: true
+		});
+		if ($('#WTDataTable tbody tr').length === 0) {
+			$('#WTDataTable tfoot tr').hide();
+			$('#WTDataTable tfoot th').hide();
+		} else {
+			$('#WTDataTable tfoot tr').show();
+			$('#WTDataTable tfoot th').show();
+		}
+	});
+</script>

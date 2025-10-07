@@ -1,0 +1,237 @@
+﻿@model ERP.Web.DryerDailyEntryModel;
+@using Microsoft.AspNetCore.Http;
+
+@{
+    int rowNumber = 1;
+    string ReportServiceUrl = @Context.Session.GetString("crurl");
+    double totalQuantity = 0;
+    double balance = 0;
+    decimal totalNoOfSheets = 0;
+}
+    
+@if (Model == null || !Model.ViewDryerPlanForDryerEntryChild.Any())
+{
+    <td colspan="9">Data Not Found</td>
+}
+else
+{
+<table id="WTDataTable" class="table table-striped table-bordered dt-responsive nowrap" width="50%" cellspacing="0">
+    <thead>
+        <tr>
+            <th>Dryer</th>
+            <td colspan="6">@Model.ViewDryerPlanForDryerEntryChild.FirstOrDefault().DryerType</td>
+            <td class="hidden dryerTypeId">@Model.ViewDryerPlanForDryerEntryChild.FirstOrDefault().DryerTypeId</td>
+        </tr>
+        <tr>
+            <th>SNo</th>
+            <th class="td-nowrap">Master Code</th>
+            <th>Plan Qty</th>
+            <th>Bal for cutting</th>
+            <th class="hidden">DryerPlanChildId</th>
+            <th>RC</th>
+            <th><input type="checkbox" class="chk" /></th>
+            <th>Cutting Qty</th>
+                <th class="hidden">RCId</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model != null)
+        {
+                @foreach (var onerow in Model.ViewDryerPlanForDryerEntryChild)
+            {
+                totalQuantity += onerow.PlanQty;
+                    balance += onerow.BalForDryerEntryChild;
+                <tr>
+                    <td class="td-nowrap cnteralign">@(@rowNumber++)</td>
+                    <td class="cnteralign mastercode">@onerow.MasterCode</td>
+                    <td class="rightalign">@onerow.PlanQty</td>
+                    <td class="rightalign">@onerow.BalForDryerEntryChild</td>
+                    <td class="hidden dryerPlanChildId">@onerow.DryerPlanChildId</td>
+                    <td class="">@onerow.RCName</td>
+                        <td class="td-nowrap"><input type="checkbox" class="chk1" value="@onerow.PlanQty" /></td>
+                        <td>
+                            <input style="max-width: 90px; margin-left: 10px; padding: 3px;" class="noofsheets rightalign" value="@onerow.BalForDryerEntryChild" />
+                    </td>
+                        <td class="hidden rcId">@onerow.RCId</td>
+                </tr>
+            }
+        }
+        else
+        {
+            <tr>             
+            </tr>
+        }
+    </tbody>
+
+    <tfoot>
+        <tr>
+            <td colspan="2" class="text-right"><strong>Total Qty:</strong></td>
+            <td class="rightalign">@totalQuantity</td>
+                <td class="rightalign">@balance</td>
+            <td></td>
+            <td></td>
+            <td class="rightalign" id="totalNoOfSheets">0</td>
+            
+        </tr>
+        
+    </tfoot>
+</table>
+
+}
+<div>
+    <input id="submit" type="button" value="Save" class="button" />
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+
+    });
+
+    $(function () {
+
+        function CalTotal() {
+            let totalNoOfSheets = 0;
+
+            $('#WTDataTable .noofsheets').each(function () {
+                let value = parseFloat($(this).val());
+                if (!isNaN(value)) {
+                    totalNoOfSheets += value;
+                }
+            });
+
+            $('#totalNoOfSheets').text(totalNoOfSheets.toFixed(0));
+        }
+        CalTotal();
+
+        $(document).on('input', '.noofsheets', function () {
+            CalTotal();
+        });
+
+        $('.chk').change(function () {
+            $('.chk1').prop('checked', $(this).prop('checked'));
+        });
+        $('#submit').click(function (event) {
+           
+            event.preventDefault();
+
+            let selectedRowsData = [];
+            let isValid = true;
+
+            var ShiftId = $("#cbo_shift :selected").val();
+            if (ShiftId == "") {
+                alert("Please select Shift.");
+                $('#cbo_shift').focus();
+                return;
+            }
+
+            var ShiftId = $("#cbo_rack :selected").val();
+            if (ShiftId == "") {
+                alert("Please select Rack.");
+                $('#cbo_rack').focus();
+                return;
+            }
+            var Remark = $("#remark").val();
+            if (Remark == "") {
+                alert("Please enter Remark");
+                $('#remark').focus();
+                return;
+            }
+            $('#WTDataTable tbody tr').each(function () {
+                var checkbox = $(this).find('.chk1');
+                if (checkbox.prop('checked')) {
+                    var ItemID = 0;//$(this).find('.fitemid').text().trim();
+                    var OrderID =0;// $(this).find('.OrderMasterid').text().trim();
+                    var RCId = $(this).find('.rcId').text().trim();
+                    var NoOfSheets = $(this).find('.noofsheets').val().trim();
+                    var Master_Code = $(this).find('.mastercode').text().trim();                    
+                  
+                    var RackID =1;// parseInt($('.rackid :selected', this).val());
+                  
+                    var DryerPlanChildId = $(this).find('.dryerPlanChildId').text().trim();
+                    var Roll ="-";// $(this).find('.roll').val().trim(); 
+
+                    if (NoOfSheets == '' || NoOfSheets <= 0) {
+                        isValid = false;
+                        $(this).find('.noofsheets').css('border', '1px solid red');
+                    } else {
+                        $(this).find('.noofsheets').css('border', '');
+                    }
+
+                    if (isValid) {
+                        var rowData = {
+                            RackID: parseInt(RackID),
+                            OrderID: parseInt(OrderID),
+                            ItemID: parseInt(ItemID),
+                            NoOfSheets: parseFloat(NoOfSheets),
+                            DryerDailyEnteryChildId: 0,
+                            DryerDailyEnteryMasterId: 0,
+                            Master_Code: Master_Code,
+                            Remarks: "-",
+                            DryerPlanChildId: parseInt(DryerPlanChildId),
+                            Roll:Roll,
+                            RCId:parseInt(RCId)
+                        };
+
+                        selectedRowsData.push(rowData);
+                    }
+                }
+            });
+
+            if (!isValid) {
+                alert("Please enter the qty rows selected and greater than Zero!");
+                return;
+            }
+             var dryerTypeId = $('.dryerTypeId').text().trim();
+            var dryerItem = {
+                DryerDailyEnteryMasterId: parseInt($('#dryerDailyEnteryMasterId').val()),
+                ShiftId: parseInt($("#cbo_shift :selected").val()),
+                EditMode: parseInt($('#EditMode').val()),
+                DryerEnteryNo: $('#dryerenteryno').val().trim(),
+                DryerDailyEnteryDate: $('#DryerDailyEnteryDate').val(),
+                Remark: $('#remark').val(),
+                DryerPlanMasterId: parseInt($("#cbo_planno :selected").val()),
+                DryerTypeId:parseInt(dryerTypeId),
+                DryerDailyEntryChildModel: selectedRowsData
+            };
+
+            if (selectedRowsData.length > 0) {
+                console.log("Selected Data:", selectedRowsData);
+                console.log("Item Data:", dryerItem);
+
+                $('#submit').prop('disabled', true);
+              ///  return;
+                $.ajax({
+                    type: 'POST',
+                    url: '@Url.Action("Save")',
+                    data: JSON.stringify(dryerItem),
+                    dataType: 'json',
+                    contentType: 'application/json',
+                    success: function (data) {
+                        if (data.status === 200) {
+                            alert(data.message);
+                            window.location.href = '@Url.Action("CreateDryerDailyEntry", "DryerWorking")';
+                        } else {
+                            alert(data.message);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.log("AJAX Error:", error);
+                        alert("An error occurred while saving the data.");
+                    },
+                    complete: function () {
+                        $('#submit').prop('disabled', false);
+                    }
+                });
+            } else {
+                alert("Select The CheckBox!");
+            }
+        });
+
+    });
+</script>
+

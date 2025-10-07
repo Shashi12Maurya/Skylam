@@ -1,0 +1,298 @@
+﻿@using Microsoft.AspNetCore.Http
+@model ERP.Web.Areas.ScrapProcess.Models.ScrapProcessModel;
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Create Scrap Process ";
+    string ReportServiceUrl = @Context.Session.GetString("crurl");
+}
+
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+
+<div id="loading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+    <p style="position: absolute; top: 30%; left: 45%; color: White;">
+        Loading, please wait...<img src="../../images/ajax-loading.gif" />
+    </p>
+</div>
+<style>
+    .ratewidth {
+        width: 285px !important;
+        border-right: 0px solid;
+        padding-left: 8px !important;
+    }
+
+    .selectwidth {
+        width: 502px !important;
+        border-right: 0px solid;
+    }
+</style>
+@section Scripts {
+}
+
+<script type="text/javascript">
+
+    $(document).on('keydown', ' #NoOfBag,#WeightOfBag', function (e) { -1 !== $.inArray(e.keyCode, [46, 8, 9, 27, 13, 110, 190]) || (/65|67|86|88/.test(e.keyCode) && (e.ctrlKey === true || e.metaKey === true)) && (!0 === e.ctrlKey || !0 === e.metaKey) || 35 <= e.keyCode && 40 >= e.keyCode || (e.shiftKey || 48 > e.keyCode || 57 < e.keyCode) && (96 > e.keyCode || 105 < e.keyCode) && e.preventDefault() });
+
+
+    $(document).ready(function () {
+
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+    });
+
+    $(function () {
+        $('#add').click(function () {
+
+
+            var NoOfBag = 0;
+            NoOfBag = parseInt($('#NoOfBag').val());
+            if (NoOfBag <= 0) {
+                alert("Please check No Of Bag");
+                $('#NoOfBag').focus().select();
+                return;
+            }
+            var WeightOfBag = parseInt($('#WeightOfBag').val());
+            if (WeightOfBag <= 0) {
+                alert("Please check Weight Of Bag");
+                $('#WeightOfBag').focus().select();
+                return;
+            }
+            var TotalWeight = parseInt($('#TotalWeight').val());
+            if (TotalWeight <= 0) {
+                alert("Please check Total Weight");
+                $('#TotalWeight').focus().select();
+                return;
+
+            }
+            var RItem_ID = $("#cbo_rm :selected").val();
+            if (RItem_ID <= 0) {
+                alert("Please select Raw Material");
+                return;
+            }
+            var rows = "";
+            rows += '<tr class="mycontainer" id="mainrow">'
+                + '<td class="selectwidth">' + $("#cbo_rm :selected").text() + '</td>'
+                + '<td class="ratewidth"><input type="text" value="' + NoOfBag + '" class="noOfBag ratewidth rightalign" /> </td>'
+                + '<td class="ratewidth"><input type="text" value="' + WeightOfBag + '" class="weightOfBag ratewidth rightalign" /> </td>'
+                + '<td class="ratewidth"><input type="text" value="' + TotalWeight + '" class="totalWeight ratewidth rightalign" /> </td>'
+                + '<td class="ratewidth"><input type="button" id = "add" value = "x" style = "width:80px" class="btn remove btn-danger" /><input type="hidden" value="' + $("#cbo_rm :selected").val() + '" class="rm ratewidth rightalign" /> </td>'
+                + '</tr > '
+            $('#orderdetailsItemstable tbody').append(rows);
+            $('#NoOfBag').val('0');
+            $('#TotalWeight').val('0');
+            $('#WeightOfBag').val('0');
+
+            // + '<td class="selectwidth"><input type="text" readonly = "true"  value = "' + $("#PUnit").text() + '" class=" mainunit ratewidth" /></td>'
+        });
+
+        //remove button click event
+        $('#orderdetailsItemsbody').on('click', '.remove', function () {
+            var old = $(this);
+            $("#dialog-confirm").dialog({
+                resizable: false,
+                height: "auto",
+                width: 400,
+                modal: true,
+                buttons: {
+                    "Yes": function () {
+                        $(this).dialog("close");
+                        old.parents('tr').remove();
+                        CalTotal();
+                    },
+                    Cancel: function () {
+                        $(this).dialog("close");
+                    }
+                }
+            });
+        });
+    });
+
+</script>
+<script type="text/javascript">
+
+    $(function () {
+        $('#submit').click(function () {
+
+            var isAllValid = true;
+
+            var ShiftId = parseInt($("#cbo_shift :selected").val());
+
+            if (isNaN(ShiftId)) {
+                alert("Please select Shift");
+                $('#cbo_shift').focus().select();
+                return;
+            }
+
+            var list = [];
+
+            $('#orderdetailsItemstable tbody .mycontainer').each(function (index, ele) {
+
+                var orderItem = {
+                    NoOfBag: parseInt($('.noOfBag', this).val()),
+                    WeightOfBag: parseInt($('.weightOfBag', this).val()),
+                    TotalWeight: parseInt($('.totalWeight', this).val()),
+                    RItem_ID: parseInt($('.rm', this).val()),
+                    SNo: 0,
+                };
+                list.push(orderItem);
+
+            });
+
+
+
+            if (isAllValid) {
+                var orderdata = {
+                    ShiftId: parseInt($('#cbo_shift').val()),
+                    ScrapProcessDate: $('#ScrapProcessDate').val(),
+                    ScrapProcessChildModel: list
+                }
+
+                var re = JSON.stringify(orderdata);
+                console.log(re);
+                //alert(re);
+                //return
+                if (orderdata.ScrapProcessChildModel.length > 0) {
+                    $(this).val('Please wait...');
+                    $("#loading").show();
+                    $.ajax({
+                        type: 'POST',
+                        url: '@Url.Action("Save")',
+                        data: JSON.stringify(orderdata),
+                        contentType: 'application/json',
+                        success: function (data) {
+                            if (data == "Record Save") {
+
+                                alert('Successfully saved');
+                                list = [];
+                                window.location.href = '@Url.Action("CreateScrapProcess", "ScrapProcess")';
+                                $("#loading").hide();
+                            }
+
+                            $('#submit').val('Save');
+                            $("#loading").hide();
+                        },
+                        error: function (error) {
+                            console.log(error);
+                            $('#submit').val('Save');
+                            $("#loading").hide();
+                        }
+                    });
+                }
+                else {
+                    alert("Please Add Row")
+                }
+            }
+
+        });
+    });
+    $(document).on('blur change', '#WeightOfBag, #NoOfBag', function () {
+        var noOfBag = parseInt($("#NoOfBag").val());
+        var weightOfBag = parseInt($("#WeightOfBag").val());
+        var totalWeight = (noOfBag * weightOfBag);
+        $(this).closest('tr').find('#TotalWeight').val(totalWeight);
+    });
+    $(document).on('blur', '.noOfBag,.weightOfBag,.totalWeight', function () {
+        debugger
+        var NoOfBag = parseFloat($(this).parents('tr').find(".noOfBag").val());
+        var WeightOfBag = parseFloat($(this).parents('tr').find(".weightOfBag").val());
+        var TotalWeight = (WeightOfBag * NoOfBag);
+        $(this).parents('tr').find('.totalWeight').val(TotalWeight)
+
+    });
+</script>
+<div class="clear"></div>
+<div class="container containerheight">
+    <div class="row clearleft-custom flow-offset-1">
+        <div class="col-xs-12 col-sm-6 col-lg-4">
+            <div class="thumbnail thumbnail-mod-1">
+                <div class="form">
+                    <p class="contact">
+                        @Html.LabelFor(a => a.ShiftId)
+                    </p>
+                    @Html.DropDownListFor(a => a.ShiftId, new SelectList(Model.ShiftList, "Value", "Text", Model.ShiftId), "-- Select --", new { id = "cbo_shift", @class = "selectpicker show-tick" })
+                    <p class="contact">
+                        @Html.LabelFor(a => a.ScrapProcessNo)
+                    </p>
+                    @Html.TextBoxFor(a => a.ScrapProcessNo, new { @readonly = "true", @disabled = "true" })
+                    <p class="contact">
+                        @Html.LabelFor(a => a.ScrapProcessDate)
+                    </p>
+                    @Html.TextBoxFor(a => a.ScrapProcessDate, "{0:yyyy-MM-dd}", new { @type = "date", @class = "centeralign" })
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<div class="form">
+    <div class="details">
+        <table class="table table-responsive" id="orderdetailsItemstable">
+            <thead>
+                <tr>
+                    <th class="selectwidth tableheading">@Html.LabelFor(a => a.RItem_ID)</th>
+                    <th class="ratewidth tableheading">NoOfBag</th>
+                    <th class="ratewidth tableheading">Weight Of Bag (Kg)</th>
+                    <th class="ratewidth tableheading">Total Weight (Kg)</th>
+                </tr>
+
+                <tr class="mycontainer" id="mainrow">
+                    <td class="selectwidth">
+                        @Html.DropDownListFor(a => a.RItem_ID, new SelectList(Model.RMList, "Value", "Text", Model.RItem_ID), "-- Select --", new { id = "cbo_rm", @required = "true", @class = "selectwidth selectpicker show-tick" })
+
+                    </td>
+                    <td class="ratewidth">
+                        @Html.TextBoxFor(a => a.NoOfBag, new { @class = "mainnoOfBag inputwidth rightalign ", maxlength = "50", @autocomplete = "off" })
+                    </td>
+                    <td class="ratewidth">
+                        @Html.TextBoxFor(a => a.WeightOfBag, new { @class = "mainweightOfBag inputwidth rightalign ", maxlength = "50", @autocomplete = "off" })
+                    </td>
+                    <td class="ratewidth">
+                        @Html.TextBoxFor(a => a.TotalWeight, new { @class = "maintotalWeight inputwidth rightalign ", maxlength = "50", @autocomplete = "off" , @disabled = "true"})
+                        </td>
+                    <td class="ratewidth">
+                            @Html.HiddenFor(a => a.RItem_ID, new { @id = "RItemid", @class = "mainrmid" })
+                        <input type="button" id="add" value="Add" style="width:80px" class="btn btn-success" />
+                    </td>
+                </tr>
+            </thead>
+            <tbody id="orderdetailsItemsbody">
+                @if (Model.ScrapProcessChildModel != null)
+                {
+                    @for (int i = 0; i < Model.ScrapProcessChildModel.Count; i++)
+                    {
+                        <tr class="mycontainer">
+                            <td class="selectwidth">@Html.DisplayFor(m => m.ScrapProcessChildModel[i].RItem_ID, new { @class = "description largeinputwidth" })</td>
+
+                            <td class="ratewidth">@Html.TextBoxFor(m => m.ScrapProcessChildModel[i].NoOfBag, new { @required = "true", @class = "mqty ratewidth rightalign", maxlength = "5" })</td>
+                            <td class="ratewidth">@Html.DisplayFor(m => m.ScrapProcessChildModel[i].WeightOfBag, new { @required = "true", @cols = 2, @rows = 2,@class = "remark selectwidth" })</td>
+                            <td class="ratewidth">@Html.DisplayFor(m => m.ScrapProcessChildModel[i].TotalWeight, new { @required = "true", @cols = 2, @rows = 2,@class = "remark selectwidth" })</td>
+
+                            <td class="ratewidth">
+
+                                <input type="button" value="x" style="width:80px" class="btn  remove btn-danger" />
+
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+</div>
+<div>
+    <input id="submit" type="button" value="Save" class="button" />
+</div>
+<div id="dialog-confirm" title="Remove Confirmation" style="display:none;">
+    <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;"></span>This Order will be permanently deleted and cannot be recovered. Are you sure?</p>
+</div>
+<link href="~/datatables/css/dataTables.bootstrap4.min.css" rel="stylesheet" />
+<script src="~/datatables/js/jquery.dataTables.min.js"></script>
+<script src="~/datatables/js/dataTables.bootstrap4.min.js"></script>
+<script src="~/js/table2excel.js" type="text/javascript"></script>

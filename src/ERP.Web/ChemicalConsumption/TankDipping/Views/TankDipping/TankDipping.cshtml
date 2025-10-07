@@ -1,0 +1,121 @@
+﻿@model ERP.Web.Areas.TankDippingModel
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Tank Dipping";
+}
+<script src="~/js/1.9.1/jquery-ui.min.js"></script>
+<script src="~/js/1.9.1/jquery-ui.min.js"></script>
+<div id="loading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+    <p style="position: absolute; top: 30%; left: 45%; color: White;">
+        Loading, please wait...<img src="../../images/ajax-loading.gif" />
+    </p>
+</div>
+
+@section Scripts {
+    <script type="text/javascript">
+        $(document).on('keydown', '.opening', function (e) { -1 !== $.inArray(e.keyCode, [46, 8, 9, 27, 13, 110, 190]) || (/65|67|86|88/.test(e.keyCode) && (e.ctrlKey === true || e.metaKey === true)) && (!0 === e.ctrlKey || !0 === e.metaKey) || 35 <= e.keyCode && 40 >= e.keyCode || (e.shiftKey || 48 > e.keyCode || 57 < e.keyCode) && (96 > e.keyCode || 105 < e.keyCode) && e.preventDefault() });
+        $(document).on('click', '#submit', function () {
+            var isAllValid = true;
+            var status = 0;
+            var list = [];
+            $('#WTDataTable tbody tr').each(function (index, ele) {
+                status = 0;
+                var $ele = $(ele);
+                var compositiontypeid = $ele.find('.compositiontypeid').text();
+                var opening = parseFloat($ele.find('.opening').val());
+                if (isNaN(compositiontypeid) || compositiontypeid === null || compositiontypeid.trim() === '') {
+                    status = 1;
+                }
+                if (opening <= 0) {
+                    status = 2;
+                    return;
+                }
+                // Validate ritemid
+                var data = {
+                    TankDippingDate: $('#TankDippingDate').val().trim(),
+                    CompositionTypeId: parseInt(compositiontypeid),
+                    Opening: parseFloat(opening) || 0
+                };
+                list.push(data);
+                console.log(data);
+                var re = JSON.stringify(list);
+                console.log(re);
+            });
+
+            if (status === 1 || status === 2) {
+                alert("Please Check all Feilds");
+                status = 0; // Reset status if needed for future operations
+                return;
+            }
+
+            // Continue with further processing if no errors
+            if (isAllValid) {
+                $(this).val('Please wait...');
+                $("#loading").show();
+                $.ajax({
+                    type: 'POST',
+                    url: '@Url.Action("Save")',
+                    data: JSON.stringify(list),
+                    contentType: 'application/json',
+                    success: function (data) {
+                        console.log(data);
+                        if (data.status == 200 || data.status == 201) {
+                            alert(data.message);
+                            window.location.href = '@Url.Action("TankDipping", "TankDipping")';
+                        }
+                        else {
+                            alert(data.message);
+                        }
+                        $('#submit').val('Save');
+
+                        $("#loading").hide();
+                    },
+                    error: function (error) {
+                        console.log(error);
+                        $('#submit').val('Save');
+                        $("#loading").hide();
+                    }
+                });
+            }
+        });
+    </script>
+}
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+        $("#loading").show();
+        var url = '@Url.Action("TankDipping_Partial")';
+        $('#tankdippingdiv').load(url, function () {
+            $("#loading").hide();
+        });
+    });
+</script>
+<div class="clear"></div>
+<div class="container containerheight">
+    <div class="row clearleft-custom flow-offset-1">
+        <div class="col-xs-12 col-sm-6 col-lg-4">
+            <div class="thumbnail thumbnail-mod-1">
+                <div class="form">
+                    @Html.HiddenFor(a => a.TankDippingId)
+                    <p class="contact">
+                        @Html.LabelFor(a => a.TankDippingDate)
+                    </p>
+                    @* @Html.TextBoxFor(a => a.TankDippingDate, "{0:yyyy-MM-dd}", new { @type = "date",@disabled="true" }) *@
+                    @Html.TextBoxFor(a => a.TankDippingDate, "{0:yyyy-MM-dd}", new { @type = "date" })
+                    <div id="tankdippingdiv"></div>
+                    <p class="contact">&nbsp; </p>
+                    <input id="submit" type="submit" value="Save" class="btn btn-primary" style="width:57%;" />
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>

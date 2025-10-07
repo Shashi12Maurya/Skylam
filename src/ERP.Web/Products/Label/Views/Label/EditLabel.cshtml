@@ -1,0 +1,92 @@
+﻿@model ERP.Web.Areas.Label.Models.LabelModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Edit Label";
+}
+<br />
+
+<meta charset="UTF-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="" />
+<meta name="keywords" content="" />
+
+<div id="message-area"></div>
+
+<script type="text/javascript">
+    function ShowSuccess(data) {
+        window.location.href = "../../Label/LabelList";
+        alert(data);
+    }
+
+    function HideForm() {
+        //When the form is submitted, we hide the form
+        $("#form-area").hide();
+    }
+
+    function ShowFailure(data) {
+        alert(data);
+        //In the case that the AJAX call fails to communicate with the server
+        //(e.g. the user's internet connection cuts out), we should display a message to that effect
+        $('#message-area').html("<div class='alert alert-danger'><strong>Error!</strong>The server could not be contacted and your message has not been sent. Please check your internet connection and try again later.</div>");
+    }
+</script>
+
+@section Scripts {
+    <script type="text/javascript">
+        prevententertosubmit();
+
+        //$(function () {
+        //    $("#cbo_Buyer").change(function () {
+        //        var value = $("#cbo_Buyer :selected").val();
+        //        $("#BuyerId").val(value);
+        //        //alert(value);
+        //    });
+        //});
+    </script>
+}
+
+
+<form asp-controller="Label" asp-action="EditLabel" data-ajax="true" data-ajax-success="ShowSuccess" data-ajax-failure="ShowFailure" data-ajax-method="POST">
+    @Html.ValidationSummary(true)
+    <div class="clear"></div>
+    <div class="container">
+        <div class="row clearleft-custom flow-offset-1">
+            <div class="col-xs-12">
+                <div class="thumbnail thumbnail-mod-1">
+                    <div class="form">
+                        <div>
+                            <h3>@Html.ActionLink("Label List", "LabelList", "Label")</h3>
+                        </div>
+                        <div>
+                            <h2>Edit Label</h2>
+                            @Html.HiddenFor(a => a.LabelId)
+                        </div>
+
+                        <p class="contact">
+                            @Html.LabelFor(a => a.BuyerCode) 
+
+                        </p>
+                        @Html.DropDownListFor(a => a.BuyerId, new SelectList(Model.BuyerList, "Value", "Text", Model.BuyerId), "-- Select --", new { id = "cbo_Buyer", @required = "true", })
+
+                        <p class="contact">
+                            @Html.LabelFor(a => a.LabelName)
+                        </p>
+                        @Html.TextBoxFor(a => a.LabelName, new { @required = "true", autocomplete = "off", maxlength = "50" })
+
+                        <p class="contact">
+                            @Html.LabelFor(a => a.LabelDesc)
+                        </p>
+                        @Html.TextAreaFor(a => a.LabelDesc, new { autocomplete = "off", rows = "4", maxlength = "100" })
+
+                        <p class="contact">
+                            <label>&nbsp;</label>
+                        </p>
+                        <input id="Submit1" type="submit" value="Edit Label" />
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>

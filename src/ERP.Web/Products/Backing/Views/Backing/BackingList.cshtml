@@ -1,0 +1,17 @@
+﻿@model ERP.Domain.Entities.BackingDetails
+
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Backing List";
+}
+
+<h1>Backing List</h1> 
+
+<div>
+    @Html.ActionLink("Create New Backing", "CreateBacking", "Backing")
+</div>
+
+
+@*@Html.AjaxGrid(Url.Action("BackingList_Partial"))*@
+

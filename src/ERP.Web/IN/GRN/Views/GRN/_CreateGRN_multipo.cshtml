@@ -1,0 +1,227 @@
+﻿@model List<ERP.Web.Areas.GRN.Models.GRNModel>
+
+<script type="text/javascript">
+      $(document).on('keydown', '.grnqtysunit, #RSConversion,.grnqtyside , .grnqty , .rate, .mainfactoryqty, .factoryqty, #SH, #Freight, #Other', function (e) { -1 !== $.inArray(e.keyCode, [46, 8, 9, 27, 13, 110, 190]) || (/65|67|86|88/.test(e.keyCode) && (e.ctrlKey === true || e.metaKey === true)) && (!0 === e.ctrlKey || !0 === e.metaKey) || 35 <= e.keyCode && 40 >= e.keyCode || (e.shiftKey || 48 > e.keyCode || 57 < e.keyCode) && (96 > e.keyCode || 105 < e.keyCode) && e.preventDefault() });
+  
+</script>
+
+<div class="form">
+
+    <div class="details">
+        @*<table class="table table-responsive">
+        <tr class="">
+        <td class="tableheading" style="width:240px;">PO NO</td>
+        <td class="selectwidth tableheading">Raw Material</td>
+        <td class="selectwidth tableheading">PO Qty.</td>
+        <td class="selectwidth tableheading">Received</td>
+        <td class="selectwidth tableheading">Balance</td>
+        <td class="selectwidth tableheading">GRN Qty</td>
+        <td class="selectwidth tableheading">&nbsp;</td>
+        <td class="selectwidth tableheading">Amount</td>
+        <td class="selectwidth tableheading">&nbsp;</td>
+        <td class="selectwidth tableheading">Tax</td>
+        </tr>
+        </table>*@
+
+        @if (Model != null)
+        {
+            <table>
+                <tr>
+                    <td class="hidden">@Html.HiddenFor(a => a[0].SupplierCurrencyId,new { @class="suppliercurrencyid"  })</td>
+                    <td><label>Currency</label></td>                    
+                    <td>@Html.TextBoxFor(a => a[0].SupplierCurrency, new { @disabled = "true",@class="cancelred suppliercurrency" })</td>
+                    <td><label>Conversion Rate</label></td>
+                    <td>@Html.TextBoxFor(a => a[0].RSConversion, new { @class="odd rsconversion"  })</td>
+                    <td colspan="6">&nbsp;</td>
+                </tr>
+            </table>
+           
+            
+            @Html.HiddenFor(m => m[0].BranchId, new { @class = "branchid" })
+            @for (int i = 0; i < Model.Count; i++)
+            {
+                if (Model[i].Balance > 0)
+                {
+                    <div id="divonerm">
+                        <table class="table table-responsive rmtable">
+                            <tr class="mycontainer">
+                                <td class="pono selectwidth td-nowrap" style="width:240px;">@Html.DisplayTextFor(m => m[i].PONO)</td>
+                                <td class="selectwidth"> <b>@Html.DisplayTextFor(m => m[i].RMCode)</b> <br> @Html.DisplayTextFor(m => m[i].RMName)<br> @Html.DisplayTextFor(m => m[i].SuppCode)</td>
+
+                               @*  <td class="selectwidth purpletext">@Html.DisplayTextFor(m => m[i].POQtyWithUnit)</td> *@
+                                <td class="poQty selectwidth purpletext ">@Html.DisplayTextFor(m => m[i].POQtyWithUnit)</td>
+
+                                <td class="received selectwidth greentext">@Html.DisplayTextFor(m => m[i].ReceivedGRNQtyWithUnit)</td>
+                                <td class="selectwidth redtext">@Html.DisplayTextFor(m => m[i].BalanceWithUnit)</td>
+
+                                <td class="ratewidth">@Html.TextBoxFor(m => m[i].PORate, "{0:0.000}", new { @class = "rateconversion ratewidth rightalign", @disabled = "true" })</td>
+
+                                <td class="selectwidth">
+                                    <table class="tblgrnqty">
+                                        <tr>
+                                            <td class="ratewidth odd">@Html.DisplayTextFor(m => m[i].SuppUnit)</td>
+                                            <td class="ratewidth" id="calculateBtn">@Html.TextBoxFor(m => m[i].GRNQtySuppUnit, "{0:0.000}", new { @class = "grnqtysunit ratewidth rightalign" }) </td>
+                                            <input type="hidden" class="totalWithExtra" name="" />
+                                        </tr>
+                                        <tr>
+                                            <td class="ratewidth"><label>Conversion</label></td>
+                                            <td class="ratewidth">@Html.TextBoxFor(m => m[i].ConversionFactor, "{0:0.000}", new { @class = "conv ratewidth rightalign", @disabled = "true" }) </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="ratewidth even">@Html.DisplayTextFor(m => m[i].CostUnit)</td>
+                                            @if (Model[i].CostUnit == Model[i].SuppUnit)
+                                            {
+                                                <td class="ratewidth">@Html.TextBoxFor(m => m[i].GRNQty, "{0:0.000}", new { @class = "grnqty ratewidth rightalign", @disabled = "true" }) </td>
+                                            }
+                                            else
+                                            {
+                                                <td class="ratewidth">@Html.TextBoxFor(m => m[i].GRNQty, "{0:0.000}", new { @class = "grnqty ratewidth rightalign" }) </td>
+                                            }
+                                        </tr>
+                                        <tr>
+                                            <td class="ratewidth">@Html.Label("Side/Roll")</td>
+                                            <td class="ratewidth">@Html.TextBoxFor(m => m[i].GRNQtySide, "{0:0}", new { @class = "grnqtyside ratewidth rightalign" }) </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="ratewidth">@Html.Label("Batch/LOT")</td>
+                                            @if (Model[i].IsBatchOfRM == 1)
+                                            {
+                                                <td class="ratewidth">@Html.TextBoxFor(m => m[i].LotNo, new { @class = "lotno ratewidth cnteralign" })</td>
+                                            }
+                                            else
+                                            {
+                                                <td class="ratewidth">@Html.TextBoxFor(m => m[i].LotNo, new { @class = "lotno ratewidth cnteralign", @disabled = "true" })</td>
+                                            }
+                                        </tr>
+                                    </table>
+                                </td>
+
+                                <td class="selectwidth">
+                                    <table class="tblrateamount">
+                                        <tr>
+                                            <td class="ratewidth odd">Rate/@Html.DisplayTextFor(m => m[i].SuppUnit)</td>
+                                            <td class="ratewidth">@Html.TextBoxFor(m => m[i].Rate, "{0:0.000}", new { @class = "rate ratewidth rightalign", @disabled = "true" })</td>
+                                         
+                                            <input type="hidden" class="myInput" name="myInput" />
+
+                                        
+                                        </tr>
+                                        <tr>
+                                            <td class="ratewidth">&nbsp;</td>
+                                            <td class="ratewidth">&nbsp;</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="ratewidth even">Rate/@Html.DisplayTextFor(m => m[i].CostUnit)</td>
+                                            @if (Model[i].CostUnit == Model[i].SuppUnit)
+                                            {
+                                                <td class="ratewidth">@Html.TextBoxFor(m => m[i].FUnitRate, "{0:0.000}", new { @class = "funitrate ratewidth rightalign", @disabled = "true" }) </td>
+                                            }
+                                            else
+                                            {
+                                                <td class="ratewidth">@Html.TextBoxFor(m => m[i].FUnitRate, "{0:0.000}", new { @class = "funitrate ratewidth rightalign" }) </td>
+                                            }
+                                        </tr>
+                                        <tr>
+                                            <td class="ratewidth">@Html.LabelFor(m => m[i].Amount)</td>
+                                            <td class="ratewidth">@Html.TextBoxFor(m => m[i].Amount, "{0:0.000}", new { @class = "amount ratewidth rightalign", @disabled = "true" }) </td>
+                                        </tr>
+                                    </table>
+                                </td>
+
+                                <td class="selectwidth">
+                                    <table class="tbltax">
+                                        <tr>
+                                            <td class="ratewidth">@Html.LabelFor(m => m[i].HSNCode)</td>
+                                            <td class="ratewidth">@Html.DisplayTextFor(m => m[i].HSNCode)</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="ratewidth"><label>Tax</label></td>
+                                            <td class="ratewidth">@Html.DisplayTextFor(m => m[i].TaxFullName)</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="ratewidth">@Html.LabelFor(m => m[i].CGSTAmt)</td>
+                                            <td class="ratewidth">@Html.TextBoxFor(m => m[i].CGSTAmt, "{0:0.000}", new { @class = "cgstamt ratewidth rightalign", @disabled = "true" }) </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="ratewidth">@Html.LabelFor(m => m[i].SGSTAmt)</td>
+                                            <td class="ratewidth">@Html.TextBoxFor(m => m[i].SGSTAmt, "{0:0.000}", new { @class = "sgstamt ratewidth rightalign", @disabled = "true" }) </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="ratewidth">@Html.LabelFor(m => m[i].IGSTAmt)</td>
+                                            <td class="ratewidth">@Html.TextBoxFor(m => m[i].IGSTAmt, "{0:0.000}", new { @class = "igstamt ratewidth rightalign", @disabled = "true" }) </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="ratewidth">@Html.LabelFor(m => m[i].AmtAfterTax)</td>
+                                            <td class="ratewidth">@Html.TextBoxFor(m => m[i].AmtAfterTax, "{0:0.000}", new { @class = "aftertax ratewidth rightalign", @disabled = "true" }) </td>
+                                        </tr>
+                                    </table>
+                                </td>
+
+                                @Html.HiddenFor(m => m[i].GRNChildID, new { @class = "grnchildid" })
+                                @Html.HiddenFor(m => m[i].POChildID, new { @class = "pochildid" })
+                                @Html.HiddenFor(m => m[i].RItem_Id, new { @class = "ritemid" })
+                                @Html.HiddenFor(m => m[i].Balance, new { @class = "balance" })
+
+                                @Html.HiddenFor(m => m[i].HSNCode, new { @class = "hsncode" })
+                                @Html.HiddenFor(m => m[i].TaxId, new { @class = "taxid" })
+                                @Html.HiddenFor(m => m[i].CGSTPer, new { @class = "cgstper" })
+                                @Html.HiddenFor(m => m[i].SGSTPer, new { @class = "sgstper" })
+                                @Html.HiddenFor(m => m[i].IGSTPer, new { @class = "igstper" })
+                            </tr>
+                        </table>
+                    </div>
+                }
+            }
+
+        }
+    </div>
+</div>
+
+<script>
+    $(document).on('click', '#calculateBtn', function () {
+        var $row = $(this).closest('.rmtable');
+
+        var poQty = $row.find('.poQty').text().trim();
+        var Received = $row.find('.received').text().trim();
+        var qtyValue = parseFloat(poQty);
+        var ReceivedValue = parseFloat(Received);
+       
+        var extraValue = parseFloat($row.find('.myInput').val());
+    
+            var extraAmount = (qtyValue * extraValue)/100;
+       
+        var totalExtra = (extraAmount + qtyValue) - ReceivedValue;
+
+            $row.find('.totalWithExtra').val(totalExtra); 
+       
+    });
+
+    // Live input validation on GRN quantity input
+    $(document).on('input', '.grnqtysunit', function () {
+        var $row = $(this).closest('.rmtable');
+
+        var enteredValue = parseFloat($(this).val());
+        var totalAllowed = parseFloat($row.find('.totalWithExtra').val());
+
+        if (!isNaN(enteredValue) && !isNaN(totalAllowed)) {
+            if (enteredValue > totalAllowed) {
+                alert("Please enter a value less than or equal to the allowed extra " + totalAllowed);
+                $(this).val('');
+                $(this).focus();
+            }
+        }
+    });
+    $(document).on('click', '.fetchExtraBtn', function () {
+        var $row = $(this).closest('table');
+        var poid = $row.find('.poid').val(); // hidden input with POId
+
+        $.ajax({
+            url: '/GRN/GRN/GRNExtra?POId=' + poid,
+            type: 'GET',
+            success: function (response) {
+                $row.find('.myInput').val(response.extraValue);
+            }
+        });
+    });
+
+</script>

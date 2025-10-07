@@ -1,0 +1,21 @@
+CREATE TABLE DelLog_RMSaleChild
+(
+    RMSaleChildId BIGINT NOT NULL,
+    RMSaleMasterId BIGINT NOT NULL,
+    RItemId BIGINT NOT NULL,
+    SupplierId BIGINT NOT NULL,
+    RackId BIGINT NOT NULL,
+    LotNo NVARCHAR(100) NULL,
+    HSNCode NVARCHAR(50) NULL,
+    RMSaleQty FLOAT NOT NULL,
+    Rate FLOAT NOT NULL,
+    Amount FLOAT NOT NULL,
+    IGSTAmt FLOAT NOT NULL,
+    SGSTAmt FLOAT NOT NULL,
+    CGSTAmt FLOAT NOT NULL,
+    AmountAfterTax FLOAT NOT NULL,
+    Tax INT NOT NULL,
+
+    DelUserId INT NOT NULL,
+    DelDate DATETIME NOT NULL
+);

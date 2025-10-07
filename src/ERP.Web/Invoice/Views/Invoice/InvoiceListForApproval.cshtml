@@ -1,0 +1,102 @@
+﻿@using Microsoft.AspNetCore.Http;
+@using ERP.Domain.Entities;
+@model IEnumerable<INV_ViewDomesticInvoicePendingList>
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Invoice List For Approval";
+    string ReportServiceUrl = @Context.Session.GetString("crurl");
+    int rowNumber = 1;
+}
+
+<table id="WTDataTable" class="table table-striped table-bordered dt-responsive nowrap" width="100%" cellspacing="0">
+    <thead>
+        <tr>
+
+            <th>S.No.</th>
+            <th>&nbsp;</th>
+            <th>&nbsp;</th>
+            <th>InvoiceNo</th>
+            <th>InvoiceDate</th>
+            <th>GSTZEN</th>
+            <th>Dispatch No</th>
+            <th>BuyerName</th>
+            <th>Branch</th>
+        </tr>
+    </thead>
+   <tbody>
+        @foreach (var onerow in Model)
+        {
+            var lnk = @ReportServiceUrl + "DomesticInvoice/DomesticInvoice/GetDomesticInvoicePrint/" + onerow.DomesticInvoiceID;
+            <tr>
+                <td>@(rowNumber++)</td>
+                <td class="edit_del_width"><a href="@lnk" target="_blank"> <img src="@Url.Content("~/images/print.png") " title='Print'></a></td>
+                 <td><a href="#" onclick="showJqueryDialogForApproved(@onerow.DomesticInvoiceID);">Pending</a></td>
+                <td>@onerow.DomesticInvoiceNo</td>
+                <td>@onerow.DomesticInvoiceDate.ToString("dd/MMM/yyyy")</td>
+                <td>@onerow.GSTState</td>
+                <td>@onerow.DispatchDocNo</td>
+                <td>@onerow.BuyerName</td>
+                <td>@onerow.BranchName</td>
+            </tr>
+        }
+    </tbody> 
+</table>
+<script type="text/javascript">
+    function showJqueryDialogForApproved(id) {
+   //     alert(id);
+        $("#dialog-confirm").dialog({
+            resizable: false,
+            height: "auto",
+            width: 400,
+            modal: true,
+            buttons: {
+                "Yes": function () {
+                    var orderItem = {
+                        InvoiceID: parseInt(id),
+                    }
+                    $(this).val('Please wait...');
+                    var re = JSON.stringify(orderItem);
+                    console.log(re);
+                    $.ajax({
+                        type: 'POST',
+                        url: '@Url.Action("SaveApprovedStatus")',
+                        data: JSON.stringify(orderItem),
+                        contentType: 'application/json',
+                        success: function (data) {
+                            alert(data);
+                            window.location.reload();
+                            // if (data == "Record Save") {
+                            //     alert('Approved');
+                            //     window.location.href = '@Url.Action("BuyerListForApproval", "Buyer")';
+                            // }
+                            // else if (data == 1) {
+                            //     alert('Already Approved');
+                            //     window.location.href = '@Url.Action("BuyerListForApproval", "Buyer")';
+
+                            // }
+                        }
+                    });
+                    $(this).dialog("close");
+                },
+                Cancel: function () {
+                    $(this).dialog("close");
+                }
+            }
+        });
+    }
+
+    function showJavascriptDelete() {
+        var deleteUser = window.confirm('Are you sure you want to Approved Order');
+        if (deleteUser) {
+            //Logic to delete the item
+            alert('deleted');
+        }
+        else {
+            return false;
+        }
+    }
+</script>
+
+<div id="dialog-confirm" title="Approve Confirmation" style="display:none;">
+    <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;"></span>Are you sure? You want to approve this Invoice.</p>
+</div>

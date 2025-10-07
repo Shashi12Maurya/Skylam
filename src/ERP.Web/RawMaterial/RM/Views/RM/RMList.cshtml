@@ -1,0 +1,603 @@
+﻿@using Microsoft.AspNetCore.Http;
+@model ERP.Web.Areas.RM.Models.RawMaterialModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Raw Material List";
+}
+
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+
+<div id="loading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+    <p style="position: absolute; top: 30%; left: 45%; color: White;">
+        Loading, please wait...<img src="../../images/ajax-loading.gif" />
+    </p>
+</div>
+
+@section Scripts {
+    <script type="text/javascript">
+        var chkcreatedatefrom = 0;
+        $('input[name="ChkCreateDateFrom"]').on('click', function () {
+            if ($(this).is(':checked')) {
+                $('input[name="CreateDateFrom"]').prop('disabled', false)
+                $('input[name="ChkCreateDateTo"]').prop('disabled', false)
+                chkcreatedatefrom = 1;
+            }
+            else {
+                $('input[name="CreateDateFrom"]').prop('disabled', true)
+                $('input[name="CreateDateTo"]').prop('disabled', true)
+                $('input[name="ChkCreateDateTo"]').prop('checked', false)
+                $('input[name="ChkCreateDateTo"]').prop('disabled', true)
+                chkcreatedatefrom = 0;
+            }
+        });
+
+        var chkcreatedateto = 0;
+        $('input[name="ChkCreateDateTo"]').on('click', function () {
+            if ($(this).is(':checked')) {
+                $('input[name="CreateDateTo"]').prop('disabled', false)
+                chkcreatedateto = 1;
+            }
+            else {
+                $('input[name="CreateDateTo"]').prop('disabled', true)
+                chkcreatedateto = 0;
+            }
+        });
+
+        var chkrmupdateon = 0;
+        $('input[name="ChkRMUpdateOn"]').on('click', function () {
+            if ($(this).is(':checked')) {
+                $('input[name="RMUpdateOn"]').prop('disabled', false)
+                chkrmupdateon = 1;
+            }
+            else {
+                $('input[name="RMUpdateOn"]').prop('disabled', true)
+                chkrmupdateon = 0;
+            }
+        });
+
+        var chkrmreviewon = 0;
+        $('input[name="ChkRMReviewOn"]').on('click', function () {
+            if ($(this).is(':checked')) {
+                $('input[name="RMReviewOn"]').prop('disabled', false)
+                chkrmreviewon = 1;
+            }
+            else {
+                $('input[name="RMReviewOn"]').prop('disabled', true)
+                chkrmreviewon = 0;
+            }
+        });
+        var chksfg = 0;
+        $('input[name="SFG"]').on('click', function () {
+            if ($(this).is(':checked')) {
+                chksfg = 1;
+            }
+            else {
+
+                chksfg = 0;
+            }
+        });
+        $(function () {
+            $("#Cat_Id").change(function () {
+                var value = $("#Cat_Id :selected").val(); //cat id
+                //var value1 = $("#Cat_Id :selected").text(); //cat name
+                //alert(value);
+                if (value <= 0)
+                    return;
+                $.ajax({
+                    cache: false,
+                    url: '@Url.Action("GetSubCategory")',
+                    type: "GET",
+                    data: { id: value },
+                    dataType: 'JSON',
+                    success: function (data) {
+                        var data = JSON.parse(data);
+                        var items = [];
+                        items.push("<option value=''>" + "-- Select --" + "</option>");
+                        for (var i = 0; i < data.length; i++) {
+                            items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                        }
+                        $("#Subcat_Id").html(items.join(' '));
+                        $("#Subcat_Id").selectpicker('refresh');
+
+                    },
+                });
+            });
+        });
+
+        $(function () {
+            $("#cbochange_catid").change(function () {
+                var value = $("#cbochange_catid :selected").val(); //cat id
+                $.ajax({
+                    cache: false,
+                    url: '@Url.Action("GetSubCategory")',
+                    type: "GET",
+                    data: { id: value },
+                    dataType: 'JSON',
+                    success: function (data) {
+                        var data = JSON.parse(data);
+                        var items = [];
+                        items.push("<option value=''>" + "-- Select --" + "</option>");
+                        for (var i = 0; i < data.length; i++) {
+                            items.push("<option value=" + data[i].id + ">" + data[i].value + "</option>");
+                        }
+                        $("#cbochange_subcatid").html(items.join(' '));
+                    },
+                });
+            });
+        });
+
+        $(function () {
+            $('#search').click(function () {
+                LoadData();
+                // $("#WTDataTable").DataTable().draw();
+            });
+        });
+
+        function LoadData() {
+            $("#WTDataTable").DataTable({
+                 aLengthMenu: [
+                    [10, 25, 50, 100, 500, 1000, 2500, 5000, 10000],
+                    [10, 25, 50, 100, 500, 1000, 2500, 5000, 10000]
+                ],
+                destroy: true,
+                //"lengthMenu": [
+                //    [10, 25, 50,100,500,1000],
+                //    [10, 25, 50, 100, 500, 1000]
+                //],
+                "processing": true, // for show progress bar
+                "serverSide": true, // for process server side
+                "filter": true, // this is for disable filter (search box)
+                "orderMulti": false, // for disable multiple column at once
+                "searching": false,
+                "ajax": {
+                    "url": "@Url.Action("LoadData")",
+                    "type": "POST",
+                    "datatype": "json",
+                    "data": function (d) {
+                        return $.extend({}, d, {
+                            "RMCategory_ID": parseInt($("#Cat_Id :selected").val()),
+                            "RMSubCategory_ID": parseInt($("#Subcat_Id :selected").val()),
+                            "RitemID": parseInt($("#cbo_rm :selected").val()),
+                            "RMCode": $("#Code").val(),
+                            "RMName": $("#Name").val(),
+                            "Color": $("#Colour :selected").text(),
+                            "RMDescription": $("#Description").val(),
+
+                            "Finish": $("#Finish").val(),
+                            "Thickness": $("#Thickness").val(),
+                            "SizeName": $("#SizeName").val(),
+
+                            "ChkRMUpdateOnInt": chkrmupdateon,
+                            "RMUpdateOn": $('#RMUpdateOn').val(),
+                            "ChkRMReviewOnInt": chkrmreviewon,
+                            "RMReviewOn": $('#RMReviewOn').val(),
+
+                            "ChkCreateDateFromInt": chkcreatedatefrom,
+                            "CreateDateFrom": $('#CreateDateFrom').val(),
+
+                            "ChkCreateDateToInt": chkcreatedateto,
+                            "CreateDateTo": $('#CreateDateTo').val(),
+                            "SFG": chksfg,
+                        });
+                    }
+                },
+                "columns": [
+                    {
+                        "data": null,
+                        "orderable": false,
+                        "render": function (data) {
+                            return '<input type="CheckBox" class="chk">';
+                        }
+                    },
+                    {
+                        "data": null,
+                        "orderable": false,
+                        "render": function (data) {
+                            var editurl = '@Url.Action("EditRM", "RM")/' + data.ritemId;
+                            return '<a href="' + editurl + '" target ="_blank" title="Edit RM"><img src = "' + "@Url.Content("~/images/edit.png")" + '" ></a>';
+                        }
+                    },
+                    {
+                        "data": null,
+                        "orderable": false,
+                        "render": function (data) {
+                            var editurl = '@Url.Action("Upload", "RM")/' + data.ritemId;
+                            return '<a href="' + editurl + '" target ="_blank" title="Upload"><span class="glyphicon glyphicon-paperclip"></span></a>';
+                        }
+                    },
+                    {
+                        "data": null,
+                        "autoWidth": true,
+                        "render": function (data, type, row, meta) {
+                            if (@Context.Session.GetInt32("allowedit") == 1) {
+                                //console.log("execute in render function");
+                                if (data.rmreviewStatus != 1) {
+                                    return '<a href= "#" onclick = "FuncForRMReview(' + data.ritemId + ');" >Review</a>';
+                                }
+                                else {
+                                    return "Done";
+                                }
+                            }
+                            else {
+                                return "-";
+                            }
+                        }
+                    },
+                    { "data": "categoryName", "name": "CategoryName", "autoWidth": true },
+                    { "data": "subCategoryName", "name": "SubCategoryName", "autoWidth": true },
+                    { "data": "code", "name": "Code", "autoWidth": true },
+                    {
+                        "data": null,
+                        "orderable": false,
+                        "render": function (data) {
+                            var imageurl = '@Url.Content("~/")' + data.title + '?' + @DateTime.Now.Hour+ @DateTime.Now.Minute+@DateTime.Now.Second;
+                            return `<a href="#" onclick="showJqueryDialogForPhoto('${data.ritemId}', '${data.code}')"><img src="${imageurl}" height="30" class="zoom"></a>`;
+                        }
+                    },
+                    { "data": "full_Name", "name": "Full_Name", "autoWidth": true },
+                    { "data": "clName", "name": "CLName", "autoWidth": true },
+                    { "data": "sizeName", "name": "SizeName", "autoWidth": true },
+                    { "data": "hsnCode", "name": "HSNCode", "autoWidth": true },
+                    { "data": "costUnitSName", "name": "CostUnitSName", "autoWidth": true },
+                    { "data": "pUnitSName", "name": "PUnitSName", "autoWidth": true },
+                    { "data": "gsmName", "name": "GSMName", "autoWidth": true },
+                    { "data": "suppCode", "name": "SuppCode", "autoWidth": true },
+                    {
+                        "data": "rmUpdateOn",
+                        "name": "RMUpdateOn",
+                        "autoWidth": true,
+                        render: function (data) {
+                            return moment(data).format('DD/MMM/YYYY');
+                        }
+                    },
+                    {
+                        "data": null,
+                        "autoWidth": true,
+                        "render": function (data, type, row, meta) {
+                            if (@Context.Session.GetInt32("allowdel") == 1) {
+                                // console.log(data);
+                                if (data.matReviewedStatus != 1) {
+                                    return '<a href= "#" onclick = "showJqueryDialog(' + data.ritemId + ');" ><img src = "' + "@Url.Content("~/images/delete.png")" + '" ></a>';
+                                }
+                                else {
+                                    return "";
+                                }
+                            }
+                            else {
+                                return "";
+                            }
+                        }
+                    },
+                    { "data": "ritemId", "name": "RitemId", "autoWidth": true, "className": "ritemid hidden", },
+
+                ]
+            });
+        };
+
+        $('#move').click(function () {
+            var norow = $('#WTDataTable').html();
+            //alert(norow);
+            if (norow === undefined || norow == "") {
+                alert("Please Click on Search");
+                return;
+            }
+            var cateid = $("#cbochange_catid :selected").val(); //cat id
+            var subcatid = $("#cbochange_subcatid :selected").val(); //cat id
+            var list = [];
+            var rmids = {};
+            var t = 0;
+            var status = 0;
+            $('.table tbody tr').each(function (index, ele) {
+                if ($(this).find('.chk').prop("checked") == true) {
+                    //alert("Checkbox is checked.");
+                    var data = {
+                        RitemId: parseInt($(this).find('.ritemid').text()),
+                        BelongTo: subcatid,
+                        MasterBelongTo: cateid
+                    }
+                    list.push(data);
+                    //rmids[t] = parseInt($(this).find('.ritemid').text());
+                    //alert(rmids[t]);
+                    //t = t + 1;
+                    status = 1;
+                }
+            });
+            if (status == 0) {
+                alert("Please check at least one RM.");
+                return;
+            }
+
+            $.ajax({
+                cache: false,
+                type: 'POST',
+                url: '@Url.Action("MoveRM")',
+                data: { RMList: list },
+                dataType: 'JSON',
+                success: function (data) {
+                    alert(data);
+                    $('#search').trigger('click');
+                }
+            });
+        });
+    </script>
+}
+
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $('.selectpicker').selectpicker({
+                liveSearch: true,
+                showSubtext: true
+            });
+        });
+    </script>
+
+    <div class="clear"></div>
+    <div class="row clearleft-custom flow-offset-1">
+        <div class="col-xs-12 col-sm-6 col-lg-3">
+            <div class="thumbnail thumbnail-mod-1 bordernone">
+                <div class="form">
+                    <p class="contact">@Html.LabelFor(a => a.Cat_Id)</p>
+                    @Html.DropDownListFor(a => a.Cat_Id, new SelectList(Model.RMCategoryList, "Value", "Text", Model.Cat_Id), "-- Select --", new { @class = "selectpicker show-tick " })
+
+                    <p class="contact">@Html.LabelFor(a => a.Subcat_Id)</p>
+                    @Html.DropDownListFor(a => a.Subcat_Id, new SelectList(Model.RMSubCategoryList, "Value", "Text", Model.Subcat_Id), "-- Select --", new { @class = "selectpicker show-tick " })
+                <p class="contact">
+                    @Html.LabelFor(a => a.RitemID)
+                </p>
+                @Html.DropDownListFor(a => a.RitemID, new SelectList(Model.RMList, "Value", "Text", Model.RitemID), "-- Select --", new { id = "cbo_rm", @required = "true", @class = "selectpicker show-tick" })
+
+                    <p class="contact">@Html.LabelFor(x => x.Code)</p>
+                    @Html.TextBoxFor(x => x.Code, new { @placeholder = "RM code like" })
+
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xs-12 col-sm-6 col-lg-3">
+            <div class="thumbnail thumbnail-mod-1 bordernone">
+                <div class="form">
+
+                <p class="contact">@Html.LabelFor(x => x.Name)</p>
+                @Html.TextBoxFor(x => x.Name, new { @placeholder = "RM Name like" })
+
+                <p class="contact">@Html.LabelFor(x => x.Description)</p>
+                @Html.TextBoxFor(x => x.Description, new { @placeholder = "Description like" })
+                    <p class="contact">@Html.LabelFor(a => a.Colour)</p>
+                    @Html.DropDownListFor(a => a.Colour, new SelectList(Model.ColorList, "Value", "Text", Model.Colour), "-- Select --", new { @class = "selectpicker show-tick " })
+
+                    <p class="contact">@Html.LabelFor(x => x.Finish)</p>
+                    @Html.TextBoxFor(x => x.Finish, new { @placeholder = "Finish like" })
+
+                
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xs-12 col-sm-6 col-lg-3">
+            <div class="thumbnail thumbnail-mod-1 bordernone">
+                <div class="form">
+                <p class="contact">@Html.LabelFor(x => x.SizeName)</p>
+                @Html.TextBoxFor(x => x.SizeName, new { @placeholder = "Size like" })
+                <p class="contact">@Html.LabelFor(x => x.CreateDateFrom)</p>
+                @Html.CheckBoxFor(x => x.ChkCreateDateFrom, new { @class = "chksearch" })
+                @Html.TextBoxFor(a => a.CreateDateFrom, "{0:yyyy-MM-dd}", new { @class = "datesearch", @type = "date", @disabled = "true" })
+
+                <p class="contact">@Html.LabelFor(x => x.CreateDateTo)</p>
+                @Html.CheckBoxFor(x => x.ChkCreateDateTo, new { @class = "chksearch", @disabled = "true" })
+                @Html.TextBoxFor(a => a.CreateDateTo, "{0:yyyy-MM-dd}", new { @class = "datesearch", @type = "date", @disabled = "true" })
+              @*   <label>SFG Only </label>
+                @Html.CheckBoxFor(x => x.SFG, new { @class = "chksfg" }) *@
+                </div>
+            </div>
+        </div>
+    <div class="col-xs-12 col-sm-6 col-lg-3">
+        <div class="thumbnail thumbnail-mod-1 bordernone">
+            <div class="form">
+                <p class="contact">@Html.LabelFor(x => x.RMUpdateOn)</p>
+                @Html.CheckBoxFor(x => x.ChkRMUpdateOn, new { @class = "chksearch" })
+                @Html.TextBoxFor(a => a.RMUpdateOn, "{0:yyyy-MM-dd}", new { @class = "datesearch", @type = "date", @disabled = "true" })
+
+                <p class="contact">@Html.LabelFor(x => x.RMReviewOn)</p>
+                @Html.CheckBoxFor(x => x.ChkRMReviewOn, new { @class = "chksearch" })
+                @Html.TextBoxFor(a => a.RMReviewOn, "{0:yyyy-MM-dd}", new { @class = "datesearch", @type = "date", @disabled = "true" })
+               
+                <p class="contact">&nbsp;</p>
+                <input type="submit" value="Search" class="" id="search" style="width:28%;" />
+                <input type="submit" value="Excel" class="" id="excel" style="width:29%;" />
+            </div>
+        </div>
+    </div>
+    </div>
+    <table id="WTDataTable" class="table table-striped table-bordered dt-responsive nowrap" width="100%" cellspacing="0">
+        <thead>
+            <tr>
+                <th>&nbsp;</th>
+                <th>Edit</th>
+                <th>Upload</th>
+                <th>Review</th>
+                <th>Category</th>
+                <th>SubCategory</th>
+                <th>Code</th>
+                <th>Photo</th>
+                <th>Name</th>
+                <th>Color</th>
+                <th>Size</th>
+                <th>HSN Code</th>
+                <th>Supp Unit</th>
+                <th>Factory Unit</th>
+                <th>GSM</th>
+                <th>Supp Code </th>
+                <th>Update</th>
+                <th>Delete</th>
+                <th class="hidden">&nbsp;</th>
+            </tr>
+        </thead>
+    </table>
+    <script src="~/js/table2excel.js" type="text/javascript"></script>
+    <script type="text/javascript">
+        $(function () {
+            $("#excel").click(function () {
+                //alert("excel");
+                $(".table").table2excel({
+                    filename: "ERPExcel"
+                });
+            });
+        });
+    </script>
+
+    <link href="~/datatables/css/dataTables.bootstrap4.min.css" rel="stylesheet" />
+    <script src="~/datatables/js/jquery.dataTables.min.js"></script>
+    <script src="~/datatables/js/dataTables.bootstrap4.min.js"></script>
+    @*<div id="list" style="height:300px; overflow:auto; border:groove;"></div>*@
+
+    <br />
+    @{
+    int usertypeid = Context.Session.GetInt32("usertypeid").Value;
+}
+@if (usertypeid <= 2)
+{
+    <div style="border:groove;">
+        <label>Selected RM Move into : </label>
+        @Html.DropDownListFor(a => a.Cat_Id, new SelectList(Model.RMCategoryList, "Value", "Text", Model.Cat_Id), "-- Select --", new { id = "cbochange_catid", })
+        @Html.DropDownListFor(a => a.Subcat_Id, new SelectList(Model.RMSubCategoryList, "Value", "Text", Model.Subcat_Id), "-- Select --", new { id = "cbochange_subcatid", })
+        <a id="move" href="#">Move Selected RM</a>
+    </div>
+}
+<div id="dialog-confirm" title="Delete Confirmation" style="display:none;">
+    <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;"></span>This items will be permanently deleted and cannot be recovered. Are you sure?</p>
+</div>
+
+
+<div id="dataConfirmModal" class="modal" role="dialog" aria-labelledby="dataConfirmLabel" aria-hidden="true">
+    <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+        <h3 id="dataConfirmLabel">Please Confirm</h3>
+    </div><div class="modal-body"></div><div class="modal-footer"><button class="btn" data-dismiss="modal" aria-hidden="true">Cancel</button><a class="btn btn-primary" id="dataConfirmOK">OK</a></div>
+</div>
+<div id="Details"></div>
+<!-- These methods are invoked at different stages of the AJAX call-->
+<script type="text/javascript">
+    function ShowSuccess(data) {
+        alert(data);
+    }
+
+    function showJqueryDialog(rmid) {
+        $("#dialog-confirm").dialog({
+            resizable: false,
+            height: "auto",
+            width: 400,
+            modal: true,
+            buttons: {
+                "Yes": function () {
+
+                    $.ajax({
+                        cache: false,
+                        url: '@Url.Action("DeleteRM")',
+                        type: "GET",
+                        data: { id: rmid },
+                        dataType: 'JSON',
+                        async: false,
+                        success: function (data) {
+                            alert(data.message);
+                            $('#search').trigger('click');
+                        },
+                    });
+
+                    $(this).dialog("close");
+                    window.location.href = '@Url.Action("RMList", "RM")';
+                },
+                Cancel: function () {
+                    $(this).dialog("close");
+                }
+            }
+        });
+    }
+
+    function FuncForRMReview(id) {
+
+        $.ajax({
+            cache: false,
+            url: '@Url.Action("PutRMReviewStatus")',
+            type: "GET",
+            data: { ritemid: id },
+            dataType: 'JSON',
+            success: function (data) {
+                alert(data);
+                $('#search').trigger('click');
+            },
+        });
+
+    }
+
+    //uploading photo
+    $(document).on('change', '#fileupload', function () {
+        var input = this;
+        if (input.files && input.files[0]) {
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                $('#image_preview').attr('src', e.target.result);
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+    });
+
+    function showJqueryDialogForPhoto(ritemid, code) {
+        var url = '@Url.Action("EditRMPhoto", "RM", new { @Area = "RM" })';
+        $("#Details").dialog({
+            title: code,
+            autoOpen: false,
+            resizable: false,
+            height: 500,
+            width: 1000,
+            show: { effect: 'drop', direction: "up" },
+            modal: true,
+            draggable: true,
+            open: function (event, ui) {
+                $(this).load(url, { id: ritemid });
+
+            },
+            close: function (event, ui) {
+                $(this).dialog('close');
+            }
+        });
+        $("#Details").dialog('open');
+        return false;
+    }
+
+    $(document).on("click", "#uploadphoto", function () {
+        event.preventDefault(); // Prevent the default form submission behavior
+        var fileInput = $("#fileupload")[0];
+        var file = fileInput.files[0]; // Get the first selected file (you can handle multiple files if needed)
+        // Get the value of the FitemId field
+        var ritemId = $("#ritemid").val() ? parseInt($("#ritemid").val()) : 0;
+        var formData = new FormData();
+        formData.append("file", file);
+        formData.append("RItem_ID", ritemId);
+        $.ajax({
+            url: '@Url.Action("UpdateRMPhoto", "RM")', // Replace with the appropriate action URL
+            type: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: function (result) {
+                if (result) {
+                    alert(result);
+                    $("#Details").dialog("close");
+                    $("#search").click();
+                    //window.location.reload();
+                }
+            },
+            error: function (xhr, status, error) {
+                // Handle the error if the request fails
+            }
+        });
+    });
+</script>
+
+
+

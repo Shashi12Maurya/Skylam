@@ -1,0 +1,63 @@
+﻿
+@using ERP.Domain.Entities;
+@model IEnumerable<ViewIssueRMForChange>
+
+@*@(Html
+                .Grid(Model)
+                .Build(columns =>
+                {
+                    columns.Add(model => model.IsAddIn_JWOutBal).RenderedAs(model => model.IsAddIn_JWOutBal == 1 ? "Yes" : "No").Encoded(false).Filterable(false).Titled("Add?");
+                    columns.Add(model => $"<a href='#' > <img src=\"../../images/undo.png\"   onclick=showJqueryDialog(\"{model.IssueRMChangeChildID }\"); ></a>").Encoded(false).Filterable(false);
+                    columns.Add(model => model.IssueRMChangeNo).Titled("JobWork").Css("td-nowrap");
+                    //columns.Add(model => model.IssueRMChangeDate ).Titled("JW Date").Formatted("{0:dd/MMM/yyyy}");
+                    columns.Add(model => model.SubCategoryName).Titled("SubCategory").Css("");
+                    columns.Add(model => model.Name).Titled("RawMaterial").Css("");
+                    columns.Add(model => model.IssueQty).Titled("Qty").Formatted("{0:0.000}").Css("rightalign");
+                    columns.Add(model => model.USName).Titled("Unit");
+                    columns.Add(model => model.LotNo).Titled("Rack No").Css("td-nowrap");
+                    columns.Add(model => model.RackNo).Titled("Rack No").Css("td-nowrap");
+                    columns.Add(model => model.SupplierName).Titled("Supplier").Css("td-nowrap");
+                    //columns.Add(model => model.Rate).Titled("Rate").Formatted("{0:0.00}");
+                    //columns.Add(model => model.Amount).Titled("Amount").Formatted("{0:0.00}");
+                })
+                .Css("table-hover")
+                .Filterable()
+)*@
+
+<div id="dialog-confirm" title="Confirmation" style="display:none;">
+    <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;  "></span>Are you sure?</p>
+</div>
+
+<script type="text/javascript">
+    function showJqueryDialog(id) {
+        $("#dialog-confirm").dialog({
+            resizable: false,
+            height: "auto",
+            width: 400,
+            modal: true,
+            buttons: {
+                "Yes": function () {
+
+                    $.ajax({
+                        cache: false,
+                        url: '@Url.Action("UpdateIssueRM")',
+                        type: "GET",
+                        data: { IssueRMChangeChildID: id },
+                        dataType: 'JSON',
+                        success: function (data) {
+                        },
+                    });
+
+                    $(this).dialog("close");
+                    window.location.href = "@Url.Action("JWIssueRMList", "IssueRMForChange")";
+                    //ShowSuccess("Delete Sucessfully.");
+                    //window.location.href = "../../IssueRMForChange/IssueRMForChange/IssueRMChangeList";
+                },
+                Cancel: function () {
+                    $(this).dialog("close");
+                }
+            }
+        });
+    }
+
+</script>

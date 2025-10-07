@@ -1,0 +1,267 @@
+﻿@model ERP.Web.Areas.Costing.Models.CostingModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Multiple Order Indent";
+}
+
+<div id="loading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+    <p style="position: absolute; top: 30%; left: 45%; color: White;">
+        Loading, please wait...<img src="../../images/ajax-loading.gif" />
+    </p>
+</div>
+
+<link rel="stylesheet" type="text/css" href="~/css/jquery.multiselect.css" />
+<script src="~/css/jquery.multiselect.js" type="text/javascript"></script>
+
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+
+@section Scripts {
+    <script type="text/javascript">
+        $('#cbo_stino').multiselect({
+            columns: 1,
+            placeholder: 'Select',
+            search: true
+        });
+
+        $(function () {
+            $("#show").click(function () {
+                var OrderMasterId = $("#cbo_stino").val();
+                var url = '@Url.Action("MultipleOrderIndent_Partial", "BOM")'
+                $("#loading").show();
+
+                $('#ddlproducts').load(url, { OrderMasterId: OrderMasterId }, function () {
+                    $("#loading").hide();
+                });
+
+            });
+        });
+
+        $(function () {
+            $(document).on('click', '.purchase', function () {
+                //alert("purchase");
+                // clicked row
+                $(this).parents('tbody').find('tr').each(function (index, element) {
+                    $(element).css('background-color', 'white');
+                });
+                $(this).parents('tr').css('background-color', '#b3daf1');
+                //
+
+                var rqty = parseFloat($(this).parents('tr').find('.rqty').text());
+                var cunit = $(this).parents('tr').find('.cunit').text();
+                var ritemid = parseInt($(this).parents('tr').find(".ritemid").text());
+                //alert(cunit);
+                var url = '@Url.Action("GetSupplierRecord", "BOM")';
+                $('#supprecord').load(url, { rmid: ritemid, qty: rqty, unit: cunit });
+                //$('#orderdetailsItems').html('');
+            });
+        });
+
+        $(function () {
+            $(document).on('click', '.select', function () {
+                //alert("first");
+                var supp = $(this).parents('tr').find('.supp').text();
+                var mindays = parseInt($(this).parents('tr').find('.mindays').text());
+                var rate = parseFloat($(this).parents('tr').find('.rate').text()).toFixed(3);
+                var rqty = parseFloat($(this).parents('tr').find('.rqty').text()).toFixed(3);
+                var unit = $(this).parents('tr').find('.unit').text();
+                var rm = $(this).parents('tr').find('.rm').text();
+                var suppid = parseInt($(this).parents('tr').find(".suppid").text());
+                var ritemid = parseInt($(this).parents('tr').find(".ritemid").text());
+                var amount = (rqty * rate).toFixed(3);
+
+                var tablesupp = 0;
+                var tablermid = 0;
+                var supp_status = 0;
+                var rm_status = 0;
+                //alert("grid supp id " + suppid);
+                //alert("grid rm id " + ritemid);
+
+                //$('#orderdetailsItems tr').each(function () {
+                $('#orderdetailsitems tr.mycontainer').each(function () {
+                    tablesupp = parseInt($('.suppid', this).text());
+                    tablermid = parseInt($('.ritemid', this).text());
+                    //alert("table supp id " + tablesupp);
+                    //alert("table rm id " + tablermid);
+                    if (suppid != tablesupp) {
+                        supp_status = 1;
+                    }
+                    else {
+                        if (ritemid == tablermid) {
+                            rm_status = 1;
+                        }
+                    }
+                });
+                if (supp_status == 1) {
+                    alert("Supplier will be unique for a purchase order.");
+                    return;
+                }
+                if (rm_status == 1) {
+                    alert("Raw material already added for this supplier.");
+                    return;
+                }
+                $('#orderdetailsitems').append('<tr class="mycontainer"><td class="selectwidth">' + supp + '</td><td class="largedisplaywidth">' + rm + '</td><td class="unitwidth rqty">' + rqty + '</td><td class="unitwidth unit">' + unit + '</td><td class="unitwidth rate">' + rate + '</td><td class="unitwidth amount">' + amount + '</td><td class="suppid hidden">' + suppid + '</td><td class="ritemid hidden">' + ritemid + '</td><td class="selectwidth"><button type="button" class="btn remove btn-danger"><span class="glyphicon glyphicon-trash"></span> </button></td></tr>')
+
+            });
+        });
+
+        $(function () {
+            //remove button click event
+            $('#orderdetailsitems').on('click', '.remove', function () {
+                //$(this).parents('tr').remove();
+                //CalTotal();
+                var old = $(this);
+                $("#dialog-confirm").dialog({
+                    resizable: false,
+                    height: "auto",
+                    width: 400,
+                    modal: true,
+                    buttons: {
+                        "Yes": function () {
+                            $(this).dialog("close");
+                            old.parents('tr').remove();
+                            //CalTotal();
+                        },
+                        Cancel: function () {
+                            $(this).dialog("close");
+                        }
+                    }
+                });
+            });
+        });
+
+        $(function () {
+            $('#submit').click(function () {
+                //alert("save");
+                var isAllValid = true;
+
+                var norow = $('#orderdetailsitems .mycontainer').html();
+                //alert(norow);
+                if (norow === undefined) {
+                    alert("Please select Order.");
+                    return;
+                }
+
+                var list = [];
+                $('#orderdetailsitems tr.mycontainer').each(function (index, ele) {
+                    var childdata = {
+                        //POChildID: 0,
+                        //POID: 1,
+                        SNo: index + 1,
+                        RItem_Id: parseInt($('.ritemid', this).text()),
+                        Qty: parseFloat($('.rqty', this).text()),
+                        Rate: parseFloat($('.rate', this).text()),
+                        Amount: parseFloat($('.amount', this).text()),
+                        Unit: $('.unit', this).text(),
+                        RDesc: "-",
+                        SupplierId: parseInt($('.suppid', this).text()),
+                    }
+                    list.push(childdata);
+                    //var re = JSON.stringify(list);
+                    //alert(re);
+                    //alert(orderItem);
+                })
+
+                if (isAllValid) {
+                    var masterdata = {
+
+                        POChildModel: list
+                    }
+                    //alert(podata);
+                    //var re = JSON.stringify(masterdata);
+                    //alert(re);
+
+                    $(this).val('Please wait...');
+
+                    $.ajax({
+                        type: 'POST',
+                        url: '@Url.Action("GetPOFromOrderBOM")',
+                        data: JSON.stringify(masterdata),
+                        contentType: 'application/json',
+                        success: function (data) {
+                            if (data == "Record Save") {
+                                //alert('Successfully saved');
+                                //here we will clear the form
+                                list = [];
+                                //window.location.href = '@Url.Action("ShowPOfromOrderBom", "PO", new {Area ="PO" })';
+                                window.open("@Url.Action("ShowPOfromOrderBom", "PO", new { Area = "PO" })")
+                            }
+                            else {
+                                alert('Error');
+                            }
+                            $('#submit').val('Make PO');
+                        },
+                        error: function (error) {
+                            console.log(error);
+                            $('#submit').val('Save');
+                        }
+                    });
+                }
+            });
+        });
+
+        $(document).ready(function () {
+            $('.selectpicker').selectpicker({
+                liveSearch: true,
+                showSubtext: true
+            });
+        });
+
+    </script>
+}
+
+<div class="col-xs-12 col-sm-6 col-lg-4" >
+    <div class="thumbnail thumbnail-mod-1">
+        <div class="form">
+            <p class="contact">@Html.LabelFor(a => a.OrderId)</p>
+            @Html.DropDownListFor(a => a.OrderMasterId, new SelectList(Model.OrderNoList, "Value", "Text", Model.OrderMasterId), "-- Select --", new { multiple = "multiple", id = "cbo_stino", @class = "" })
+        </div>
+    </div>
+</div>
+<div><input id="show" type="button" value="Show" class="button" /></div>
+<div><input type="submit" value="Excel" class="button"  id="excel" style="width:29%;" /></div>
+
+
+<div id="ddlproducts" style="width: 70%; float: left; height:300px; overflow:auto"></div>
+<div id="supprecord" style="width: 30%; float: right;  min-height:200px; overflow:auto"></div>
+
+
+<div style="width: 70%; float: left; padding-bottom: 20px; overflow:auto">
+    <div class="form">
+        <div class="details">
+            <table class="table table-responsive" id="orderdetailsitems">
+                <tr>
+                    <td class="selectwidth tableheading">Supplier</td>
+                    <td class="largedisplaywidth tableheading">Raw Material</td>
+                    <td class="unitwidth tableheading">Qty</td>
+                    <td class="unitwidth tableheading">Unit</td>
+                    <td class="unitwidth tableheading">Rate</td>
+                    <td class="unitwidth tableheading">Amount</td>
+                    <td class="tableheading hidden">Suppid</td>
+                    <td class="tableheading hidden">Ritemid</td>
+                    <td class="selectwidth">&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+</div>
+
+
+
+<div style="width: 30%; padding-top: 25px;"><input id="submit" type="button" value="Make PO" class="button" /></div>
+<div id="dialog-confirm" title="Remove Confirmation" style="display:none;">
+    <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;"></span>This Row will be Remove. Are you sure?</p>
+</div>
+<script src="~/js/table2excel.js" type="text/javascript"></script>
+<script type="text/javascript">
+    $(function () {
+        $("#excel").click(function () {
+            //alert("excel");
+            $(".indent").table2excel({
+                filename: "ERPExcel"
+            });
+        });
+    });
+</script>

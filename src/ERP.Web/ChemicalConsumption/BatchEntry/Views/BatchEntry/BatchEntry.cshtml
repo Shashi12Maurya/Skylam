@@ -1,0 +1,406 @@
+﻿@model ERP.Web.Areas.BatchEntryMasterModel
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Batch Entry";
+}
+<script src="~/js/1.9.1/jquery-ui.min.js"></script>
+<script src="~/js/1.9.1/jquery-ui.min.js"></script>
+<div id="loading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+    <p style="position: absolute; top: 30%; left: 45%; color: White;">
+        Loading, please wait...<img src="../../images/ajax-loading.gif" />
+    </p>
+</div>
+
+@section Scripts {
+    <script type="text/javascript">
+        $(document).on('keydown', '#NoOfBatch,#KettleNo, #NetQty, #NetLoss, #YieldPer,#TransferToTank,#WDistilled, #FinalQty', function (e) { -1 !== $.inArray(e.keyCode, [46, 8, 9, 27, 13, 110, 190]) || (/65|67|86|88/.test(e.keyCode) && (e.ctrlKey === true || e.metaKey === true)) && (!0 === e.ctrlKey || !0 === e.metaKey) || 35 <= e.keyCode && 40 >= e.keyCode || (e.shiftKey || 48 > e.keyCode || 57 < e.keyCode) && (96 > e.keyCode || 105 < e.keyCode) && e.preventDefault() });
+
+        $(function () {
+            $("#cbo_compositiontype").change(function () {
+                var compositiontypeid = parseInt($("#cbo_compositiontype :selected").val());
+                $('#BatchCompositionDetailsDiv').html('');
+                $("#loading").show();
+                var url = '@Url.Action("BatchEntry_Partial", "BatchEntry")';
+                $('#BatchCompositionDetailsDiv').load(url, { compositiontypeid: compositiontypeid }, function () {
+                    CalNetQty();
+                    CalFinalQty();
+                    var noofbatches = parseInt($('#NoOfBatch').val());
+                    if (!isNaN(noofbatches) && noofbatches > 0) {
+                        updateBatchQuantities(noofbatches);
+                    }
+                    $("#loading").hide();
+                });
+            });
+        });
+
+        $(document).on('blur', '#NetLoss, #YieldPer, #WDistilled', function () {
+            CalFinalQty();
+        });
+
+        $(document).on('blur', '.BatchQty', function () {
+            CalNetQty();
+        });
+
+        function CalNetQty() {
+            var totalQty = 0;
+            $('#WTDataTable tbody tr').each(function (index, ele) {
+                var qty = parseFloat($(ele).find('.BatchQty').val()) || 0;
+                totalQty += qty;
+            });
+            console.log("Total Quantity: " + totalQty);
+            $("#NetQty").val(totalQty.toFixed(3));
+            CalFinalQty();
+        }
+
+        function CalFinalQty() {
+            var netQty = parseFloat($("#NetQty").val()) || 0;
+            var loss = parseFloat($("#NetLoss").val()) || 0;
+            // var yieldPer = parseFloat($("#YieldPer").val()) || 0;
+            var wDistilled = parseFloat($("#WDistilled").val()) || 0;
+
+            // var calculatedFinalQty = netQty - loss - yieldPer - wDistilled;
+            var calculatedFinalQty = netQty - loss  - wDistilled;
+            $("#FinalQty").val(calculatedFinalQty.toFixed(3));
+            $("#TransferToTank").val(calculatedFinalQty.toFixed(3));
+
+            //Formula - calculate yield
+                    //(Value*100)/Net
+                    //Value = Net-NetLoss
+            //
+             // Now calculate Yield %
+             
+            if (netQty > 0) {
+                // var calculatedYieldPer = (calculatedFinalQty / netQty) * 100;
+                // $("#YieldPer").val(calculatedYieldPer.toFixed(2));
+                var value=(netQty-loss);
+                var calculatedYieldPer = ((value * 100) / netQty);
+                // $("#YieldPer").val(calculatedYieldPer.toFixed(2));
+                $("#YieldPer").val(calculatedYieldPer.toFixed(2));
+            } else {
+                $("#YieldPer").val("0.00");
+            }
+        }
+
+
+        $(document).on('click', '#submit', function () {
+            var isAllValid = true;
+            var shiftid = parseInt($("#cbo_shift :selected").val());
+            if (isNaN(shiftid) || shiftid == 0) {
+                alert("Please select Shift");
+                $('#cbo_shift').focus();
+                $('#orderTable tbody .mycontainer').empty();
+                return;
+            }
+            var pressid = parseInt($("#cbo_press :selected").val());
+            if (isNaN(pressid) || pressid == 0) {
+                alert("Please select Press");
+                $('#cbo_press').focus();
+                $('#orderTable tbody .mycontainer').empty();
+                return;
+            }
+            var compositiontypeid = parseInt($("#cbo_compositiontype :selected").val());
+            if (isNaN(compositiontypeid) || compositiontypeid == 0) {
+                alert("Please select Type Of Resin.");
+                $('#cbo_compositiontype').focus();
+                $('#orderTable tbody .mycontainer').empty();
+                return;
+            }
+
+            var KettleNo = parseInt($("#KettleNo").val());
+            if (KettleNo == 0) {
+                alert("Please enter Kettle No.");
+                $('#KettleNo').val('').focus();
+                $('#orderTable tbody .mycontainer').empty();
+                return;
+            }
+
+            var supervisorid = parseInt($("#cbo_supervisor :selected").val());
+            if (isNaN(supervisorid) || supervisorid == 0) {
+                alert("Please enter Supervisor.");
+                $('#cbo_supervisor').focus();
+                $('#orderTable tbody .mycontainer').empty();
+                return;
+            }
+
+            var helperid = parseInt($("#cbo_helper :selected").val());
+            if (isNaN(helperid) || helperid == 0) {
+                alert("Please select Helper.");
+                $('#cbo_helper').focus();
+                $('#orderTable tbody').empty();
+                return;
+            }
+            var noofbatches=parseInt($('#NoOfBatch').val());
+            if (isNaN(noofbatches) || noofbatches == 0) {
+                alert("Please enter No. Of Batches!");
+                $('#NoOfBatch').focus();
+                return;
+            }
+
+            var NetQty = $("#NetQty").val();
+            if (isNaN(NetQty) || NetQty == 0) {
+                alert("Please enter Net Qty");
+                $('#NetQty').focus();
+                $('#orderTable tbody .mycontainer').empty();
+                return;
+            }
+            var FinalQty = $("#FinalQty").val();
+            if (isNaN(FinalQty) || FinalQty == 0) {
+                alert("Please enter Final Qty");
+                $('#FinalQty').focus();
+                $('#orderTable tbody .mycontainer').empty();
+                return;
+            }
+            var status = 0;
+            var list = [];
+
+            $('#WTDataTable tbody tr').each(function (index, ele) {
+                status = 0;
+                var $ele = $(ele);
+                var ritemid = $ele.find('.ritemid').text();
+                var qty = parseFloat($ele.find('.BatchQty').val());
+                if (isNaN(ritemid) || ritemid === null || ritemid.trim() === '') {
+                    status = 1;
+                }
+                if (qty <= 0) {
+                    return;
+                }
+                // Validate ritemid
+                if (qty > 0 && ritemid > 0) {
+                    var childdata = {
+                        BatchChildId: 0,
+                        BatchMasterId: parseInt($('#BatchMasterId').val().trim()),
+                        RItemId: parseInt(ritemid) || 0,
+                        Qty: parseFloat(qty) || 0
+                    };
+                    list.push(childdata);
+                    console.log(childdata);
+                }
+            });
+
+            if (status === 1) {
+                alert("Please add Raw Material.");
+                status = 0; // Reset status if needed for future operations
+                return;
+            }
+
+            // Continue with further processing if no errors
+            if (isAllValid) {
+                var masterdata = {
+                    EditMode: parseInt($('#EditMode').val().trim()),
+                    BatchMasterId: parseInt($('#BatchMasterId').val().trim()),
+                    BatchSNo: parseInt($('#BatchSNo').val().trim()),
+                    BatchDate: $('#BatchDate').val().trim(),
+                    BatchNo: $('#BatchNo').val().trim(),
+                    ShiftId: parseInt($("#cbo_shift :selected").val().trim()),
+                    CompositionTypeId: parseInt($("#cbo_compositiontype :selected").val().trim()),
+                    KettleNo: parseInt($('#KettleNo').val()),
+                    SupervisorId: parseInt($("#cbo_supervisor :selected").val().trim()),
+                    HelperId: parseInt($("#cbo_helper :selected").val().trim()),
+                    NetQty: parseFloat($('#NetQty').val()),
+                    NetLoss: parseFloat($('#NetLoss').val()),
+                    YieldPer: parseFloat($('#YieldPer').val()),
+                    TransferToTank: parseFloat($('#TransferToTank').val()),
+                    WDistilled: parseFloat($('#WDistilled').val()),
+                    FinalQty: parseFloat($('#FinalQty').val()),
+                    NoOfBatch: parseInt($('#NoOfBatch').val()),
+                    PressId: parseInt($("#cbo_press :selected").val().trim()),
+                    BatchEntryChildModel: list
+                }
+                                        /*   alert(masterdata)*/;
+                var re = JSON.stringify(masterdata);
+                console.log(re);
+                /*   alert(re);*/
+
+                $(this).val('Please wait...');
+                $("#loading").show();
+                $.ajax({
+                    type: 'POST',
+                    url: '@Url.Action("Save")',
+                    data: JSON.stringify(masterdata),
+                    contentType: 'application/json',
+                    success: function (data) {
+                        console.log(data);
+                        if (data.status == 200) {
+                            alert(data.message);
+                            window.location.href = '@Url.Action("BatchEntry", "BatchEntry")';
+                        }
+                        else {
+                            alert(data.message);
+                        }
+                        $('#submit').val('Save');
+
+                        $("#loading").hide();
+                    },
+                    error: function (error) {
+                        console.log(error);
+                        $('#submit').val('Save');
+                        $("#loading").hide();
+                    }
+                });
+            }
+        });
+
+        function updateBatchQuantities(noofbatches) {  
+            $('#WTDataTable tbody tr').each(function () {
+                var $ele = $(this);
+                var qty = parseFloat($ele.find('.qty').val()) || 0;
+                var totalbatches = qty * noofbatches;
+                $ele.find('.BatchQty').val(totalbatches);
+                 CalNetQty();
+                 CalFinalQty();
+            });
+        }
+
+        // Attach input event
+        $(document).on('input', '#NoOfBatch', function () {
+            var noofbatches = parseInt($(this).val());
+            if (isNaN(noofbatches) || noofbatches <= 0) {
+                alert("No. Of Batches should be greater than 0!");
+                return;
+            }
+            updateBatchQuantities(noofbatches);
+        });
+
+    </script>
+}
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+        $("#NoOfBatch").val(1);
+    });
+</script>
+<div class="clear"></div>
+<div class="container containerheight">
+    <div class="row clearleft-custom flow-offset-1">
+        <div class="col-xs-12 col-sm-6 col-lg-4">
+            <div class="thumbnail thumbnail-mod-1">
+                <div class="form">
+                    @Html.HiddenFor(a => a.EditMode)
+                    @Html.HiddenFor(a => a.BatchMasterId)
+                    @Html.HiddenFor(a => a.BatchSNo)
+
+                    <p class="contact">
+                        @Html.LabelFor(a => a.BatchLotNo)
+                    </p>
+                    @Html.TextBoxFor(a => a.BatchLotNo, new { @readonly = "true", @disabled = "true" })
+
+                    <p class="contact">
+                        @Html.LabelFor(a => a.BatchDate)
+                    </p>
+                    @Html.TextBoxFor(a => a.BatchDate, "{0:yyyy-MM-dd}", new { @type = "date" })
+
+                    <p class="contact">
+                        @Html.LabelFor(a => a.BatchNo)
+                    </p>
+                    @Html.TextBoxFor(a => a.BatchNo, new { @readonly = "true", @disabled = "true" })
+
+                    <p class="contact">
+                        @Html.LabelFor(a => a.ShiftId)
+                    </p>
+                    @Html.DropDownListFor(a => a.ShiftId, new SelectList(Model.ShiftList, "Value", "Text", Model.ShiftId), "-- Select --", new { id = "cbo_shift", @class = "selectpicker show-tick" })
+                    
+                    <p class="contact">
+                        @Html.LabelFor(a => a.PressId)
+                    </p>
+                    @Html.DropDownListFor(a => a.PressId, new SelectList(Model.PressList, "Value", "Text", Model.PressId), "-- Select --", new { id = "cbo_press", @class = "selectpicker show-tick" })
+
+                    <p class="contact">
+                        @Html.LabelFor(a => a.CompositionTypeId)
+                    </p>
+                    @Html.DropDownListFor(a => a.CompositionTypeId, new SelectList(Model.CompositionTypeList, "Value", "Text", Model.CompositionTypeId), "-- Select --", new { id = "cbo_compositiontype", @class = "selectpicker show-tick" })
+
+                    <p class="contact">
+                        @Html.LabelFor(a => a.KettleNo)
+                    </p>
+                    @Html.TextBoxFor(a => a.KettleNo, new { })
+
+                    <p class="contact">
+                        @* @Html.LabelFor(a => a.SupervisorId) *@
+                        <a href="@Url.Action("WorkerList", "Worker" , new { @area = "Worker" }) " target='_blank' style="display:inline;" title="Create New Supervisor">Supervisor</a>
+                    </p>
+                    @Html.DropDownListFor(a => a.SupervisorId, new SelectList(Model.SupervisorList, "Value", "Text", Model.SupervisorId), "-- Select --", new { id = "cbo_supervisor", @class = "selectpicker show-tick" })
+
+                    <p class="contact">
+                        @* @Html.LabelFor(a => a.HelperId) *@
+                        <a href="@Url.Action("WorkerList", "Worker" , new { @area = "Worker" }) " target='_blank' style="display:inline;" title="Create New Helper">Helper</a>
+                    </p>
+                    @Html.DropDownListFor(a => a.HelperId, new SelectList(Model.HelperList, "Value", "Text", Model.HelperId), "-- Select --", new { id = "cbo_helper", @class = "selectpicker show-tick" })
+
+                    <p class="contact">@Html.LabelFor(a => a.NoOfBatch)</p>
+                    @Html.TextBoxFor(a => a.NoOfBatch, new { @class = " rightalign" })
+
+                    <p class="contact">@Html.LabelFor(a => a.NetQty)</p>
+                    @Html.TextBoxFor(a => a.NetQty, "{0:0.00}", new { @class = "rightalign", @disabled = "true" })
+
+                    <p class="contact">@Html.LabelFor(a => a.NetLoss)</p>
+                    @Html.TextBoxFor(a => a.NetLoss, "{0:0.00}", new { @class = "rightalign" })
+
+                    <p class="contact">@Html.LabelFor(a => a.YieldPer)</p>
+                    @Html.TextBoxFor(a => a.YieldPer, "{0:0.00}", new { @class = "rightalign", @disabled = "true" })
+
+                    <p class="contact">@Html.LabelFor(a => a.TransferToTank)</p>
+                    @Html.TextBoxFor(a => a.TransferToTank, "{0:0.00}", new { @class = "rightalign", @disabled = "true" })
+
+                    <p class="contact">@Html.LabelFor(a => a.WDistilled)</p>
+                    @Html.TextBoxFor(a => a.WDistilled, "{0:0.00}", new { @class = "rightalign" })
+
+                    <p class="contact">@Html.LabelFor(a => a.FinalQty)</p>
+                    @Html.TextBoxFor(a => a.FinalQty, "{0:0.00}", new { @class = " rightalign", @disabled = "true" })
+
+                    <p class="contact">&nbsp; </p>
+                    <input id="submit" type="submit" value="Save" class="btn btn-primary" style="width:57%;" />
+
+                </div>
+            </div>
+        </div>
+        <div class="col-xs-12 col-sm-6 col-lg-8">
+            <div id="BatchCompositionDetailsDiv"></div>
+        </div>
+    </div>
+</div>
+
+
+@* <div class="container containerheight">
+    <div class="row clearleft-custom flow-offset-1">
+               <div class="col-xs-12 col-sm-6 col-lg-8">
+            <div id="BatchCompositionDetailsDiv"></div>
+        </div>
+        <div class="col-xs-12 col-sm-6 col-lg-4">
+            <div class="thumbnail thumbnail-mod-1">
+                <div class="form">
+
+                    <p class="contact">@Html.LabelFor(a => a.NetQty)</p>
+                    @Html.TextBoxFor(a => a.NetQty, "{0:0.000}", new { @class = "rightalign" })
+
+                    <p class="contact">@Html.LabelFor(a => a.NetLoss)</p>
+                    @Html.TextBoxFor(a => a.NetLoss, "{0:0.000}", new { @class = "rightalign" })
+
+                    <p class="contact">@Html.LabelFor(a => a.YieldPer)</p>
+                    @Html.TextBoxFor(a => a.YieldPer, "{0:0.000}", new { @class = "rightalign" })
+
+                    <p class="contact">@Html.LabelFor(a => a.TransferToTank)</p>
+                    @Html.TextBoxFor(a => a.TransferToTank, "{0:0.000}", new { @class = "rightalign" })
+
+                    <p class="contact">@Html.LabelFor(a => a.FinalQty)</p>
+                    @Html.TextBoxFor(a => a.FinalQty, "{0:0.000}", new { @class = " rightalign" })
+                    <p class="contact">&nbsp; </p>
+                    <input id="submit" type="submit" value="Save" class="btn btn-primary" style="width:57%;" />
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div> *@
+
+<div id="dialog-confirm" title="Remove Confirmation" style="display:none;">
+    <p><span class="ui-icon ui-icon-alert" style="float:left; margin:12px 12px 20px 0;"></span>This Row will be Remove. Are you sure?</p>
+</div>
+
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>

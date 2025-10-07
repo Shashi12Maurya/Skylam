@@ -1,0 +1,10 @@
+﻿1.ProductSizeList
+2.BrandList
+3.FinishMetalList
+4.ThicknessList--
+5.ProductCategoryList
+6.ProductSubCategory
+7.ProductStatusList
+8.CreateProduct--
+9.OrderStockReservation--
+10.ProductList

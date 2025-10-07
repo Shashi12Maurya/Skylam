@@ -1,0 +1,115 @@
+﻿@using ERP.Domain.Entities;
+@model IEnumerable<ViewUserIPSettings>
+
+@{
+    Layout = "~/Views/Shared/_MobLayout.cshtml";
+    ViewData["Title"] = "User IP Setting";
+}
+
+<div class="container mt-4">
+    <h3 class="mb-3">User IP Setting</h3>
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>User</th>
+                    <th class="text-center">IP Restriction</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var user in Model.Where(x => x.IsActive == 1))
+                {
+                    <tr>
+                        <td><b>@user.LoginName</b></td>
+                        <td class="text-center d-flex align-items-center justify-content-center">
+                            <label class="switch">
+                                <input type="checkbox" class="ip-toggle" data-userid="@user.UserId"
+                                @(user.RequireIPValidation == 1 ? "checked" : "")>
+                                <span class="slider round"></span>
+                            </label>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+
+<script>
+    $(document).ready(function () {
+        $(".ip-toggle").change(function () {
+            var userId = $(this).data("userid");
+            var isChecked = $(this).is(":checked");
+
+            $.ajax({
+                url: '@Url.Action("UpdateIPRestriction")',
+                type: 'POST',
+                data: { userId: userId, requireIPValidation: isChecked ? 1 : 0 },
+                success: function (response) {
+                    console.log(response);
+                    if (response.success) {
+                        console.log(response);
+                    } else {
+                        console.log(response);
+                    }
+                },
+                error: function () {
+                    console.log("Error updating IP restriction.");
+                }
+            });
+        });
+    });
+</script>
+
+
+<!-- 🔹 Toggle Switch Styling -->
+<style>
+    .switch {
+        position: relative;
+        display: inline-block;
+        width: 40px;
+        height: 20px;
+    }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+    .slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #ccc;
+        transition: 0.4s;
+        border-radius: 20px;
+    }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 14px;
+            width: 14px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: 0.4s;
+            border-radius: 50%;
+        }
+
+    input:checked + .slider {
+        background-color: #28a745;
+    }
+
+        input:checked + .slider:before {
+            transform: translateX(20px);
+        }
+</style>
+
+

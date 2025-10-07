@@ -1,0 +1,146 @@
+﻿@model ERP.Web.Areas.Product.Models.ProductModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Product BOM";
+}
+<script src="~/js/1.7.1/jquery.min.js"></script>
+<script src="~/js/1.9.1/jquery-ui.min.js"></script>
+<script src="https://code.jquery.com/jquery-2.2.4.min.js"></script>
+
+<link rel="stylesheet" type="text/css" href="~/lib/bootstrap/dist/css/bootstrap-select.css" />
+<script src="~/lib/bootstrap/dist/js/bootstrap-select.js"></script>
+<div id="loading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+    <p style="position: absolute; top: 30%; left: 45%; color: White;">
+        Loading, please wait...<img src="../../images/ajax-loading.gif" />
+    </p>
+</div>
+
+@section Scripts {
+    <script type="text/javascript">
+        $('.qty').on('keydown', function (e) { -1 !== $.inArray(e.keyCode, [46, 8, 9, 27, 13, 110, 190]) || (/65|67|86|88/.test(e.keyCode) && (e.ctrlKey === true || e.metaKey === true)) && (!0 === e.ctrlKey || !0 === e.metaKey) || 35 <= e.keyCode && 40 >= e.keyCode || (e.shiftKey || 48 > e.keyCode || 57 < e.keyCode) && (96 > e.keyCode || 105 < e.keyCode) && e.preventDefault() });
+        $(function () {
+            $("#fitemid").change(function () {
+                $("#WTDataTable1").html('');
+            });
+        });
+        function show() {
+            var fitemid = $("#fitemid").val();
+            $("#WTDataTable1").html('');
+            $("#loading").show();
+            var url = '@Url.Action("ProductBom_Partial")';
+            $('#WTDataTable1').load(url, { fitemid: fitemid },
+                function () {
+                    calculation();
+                    $("#loading").hide();
+                });
+        }
+        $("#submit").click(function () {
+            var fitemid = $("#fitemid :selected").val();
+            if (fitemid == "") {
+                alert("Please select Product.");
+                return;
+            }
+            show();
+        });
+        function calculation() {
+            $('#WTDataTable1 tbody tr').each(function () {
+                var tableweight = parseFloat($('.weight', this).text());
+                var tablecompqty = parseInt($('.compqty', this).text());
+                var tablerecovery = parseFloat($('.recovery', this).text());
+                //alert(tableweight);
+                //alert(tablecompqty);
+                var mainqty = parseInt($(".qty").val());
+
+                var reqcompqty = mainqty * tablecompqty;
+                var actualweight = tableweight * reqcompqty;
+                var Finalactualweight = ((1 / tablerecovery) * actualweight);
+                // $(this).find('.weight').text(weight.toFixed(4));
+                $(this).find('.reqcompqty').text(reqcompqty);
+                $(this).find('.actualweight').text(Finalactualweight.toFixed(4));
+            });
+        }
+        //$('#printclick').click(function () {
+        //    //alert("hello");
+        //    @*var fitemid = $("#fitemid :selected").val();
+    //    var sizeid = $("#SizeId :selected").val();
+        //    var qty = $(".qty").val();
+        //    var printqty = "?fitemid=" + fitemid + "&sizeid=" + sizeid + "&qty=" + qty;
+        //    //alert(printqty);
+        //    window.open('@Url.Action("BOMPrint", "BOM")' + printqty);*@
+
+            //    console.log("print Call " );
+            //    var costingid = $("#costingid").val();
+            //    console.log("costingid " - costingid);
+            //    var param = "?costingid=" + costingid ;
+
+            //    window.open('@Url.Action("BOMPrint", "BOM")' + param);
+            //});
+
+            // $(document).on('blur', '.weight', function () {
+            //     alert($(this).val());
+            //     if ($(this).val().length === 0) {
+            //         $(this).val('');
+            //         return;
+            //     }
+            //     if (isNaN($(this).val())) {
+            //         $(this).val('');
+            //         return;
+            //     }
+            //     var recovery = 0;
+            //     var weight = 0;
+            //     var actualweight = 0;
+            //     recovery = parseFloat($(this).parents('tr').find('.recovery').text());
+            //     weight = parseFloat($(this).parents('tr').find('.weight').val());
+            //     weight = parseFloat($(this).val());
+            //     actualweight = (1 / recovery) * weight;
+            //     alert(bomweight);
+            //     $(this).parents('tr').find('.weight').text(actualweight.toFixed(4));
+            // });
+    </script>
+}
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+    });
+</script>
+<div class="clear"></div>
+<div class="container containerheight">
+    <div class="row clearleft-custom flow-offset-1">
+        <div class="col-xs-12 col-sm-6 col-lg-4">
+            <div class="thumbnail thumbnail-mod-1">
+                @*<strong>BOM</strong>*@
+                <div class="form">
+                    <p class="contact">@Html.LabelFor(a => a.FItemId)</p>
+                    @Html.DropDownListFor(a => a.FItemId, new SelectList(Model.ProductCodeList, "Value", "Text", Model.FItemId), "-- Select --", new { id = "fitemid", @required = "true", @class = "selectpicker show-tick " })
+
+                    <p class="contact">@Html.LabelFor(a => a.Qty)</p>
+                    @Html.TextBoxFor(a => a.Qty, new { @required = "true", @class = "qty rightalign", maxlength = "5", style = "width:80px!important" })
+                    <input id="submit" type="submit" value="Show" class="button" style="width:60px!important" />
+                    <input type="submit" value="Excel" class="" id="excel" style="width:60px!important" />
+                    @* <a href='javascript:void(0);'><img src="@Url.Content("~/images/excel.png")" data-toggle='tooltip' data-placement='bottom' title='Send to Excel' id="excel"></a>*@
+                    @*<p class="contact">&nbsp;</p>
+                    <input id="printclick" type="submit" value="Print" class="button" style="width:80px!important" />*@
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div id="WTDataTable1"></div>
+
+<script src="~/js/table2excel.js" type="text/javascript"></script>
+<script type="text/javascript">
+    $(function () {
+        $("#excel").click(function () {
+            //alert("excel");
+            $(".table").table2excel({
+                filename: "ERPExcel"
+            });
+        });
+    });
+</script>
+

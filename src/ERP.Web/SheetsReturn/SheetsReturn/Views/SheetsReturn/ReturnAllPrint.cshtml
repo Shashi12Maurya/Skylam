@@ -1,0 +1,55 @@
+﻿@model ERP.Web.Areas.SheetsReturn.Models.SheetsReturnModel;
+@using Microsoft.AspNetCore.Http;
+@{
+    int qty = @Model.TotalQty;
+    int batchSize = 500;
+    int startRange = 1;
+    int endRange = 0;
+    string ReportServiceUrl = @Context.Session.GetString("crurl");
+
+}
+<style>
+    .btn-class {
+        background-color: #007bff;
+        color: white;
+        padding: 7px 20px;
+        margin: 0px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        text-decoration: none; /* Remove underline */
+        display: inline-block;
+    }
+
+        .btn-class:hover {
+            background-color: #28a745; /* New hover color: Green */
+            color: white; /* Text color remains white */
+        }
+
+    /* Container Styling */
+    .button-container {
+        display: flex; /* Use flexbox layout */
+        flex-wrap: wrap; /* Allow buttons to wrap to next line */
+        gap: 5px; /* Add spacing between buttons */
+        justify-content: flex-start; /* Align buttons to the start */
+        padding: 5px; /* Add padding to the container */
+    }
+</style>
+
+<span>Return No. : </span><b>@Model.SheetsReturnNo</b>
+<span>Ref No. : </span><b>@Model.RefNo</b>
+<div class="button-container">
+    @while (qty > 0)
+    {
+        endRange = Math.Min(startRange + batchSize - 1, startRange + qty - 1);
+        var lnk = @ReportServiceUrl + "ProductBarcode/ProductBarcode/ReturnSheetsMultiBarcodePrint?sheetsreturnId=" + @Model.SheetsReturnId + "&RangeFrom=" + @startRange + "&RangeTo=" + @endRange;
+
+        <td class="">
+            <a href="@lnk" target="_blank" class="btn-class">
+                @startRange to @endRange
+            </a>
+        </td>
+        qty -= batchSize;
+        startRange = endRange + 1;
+    }
+</div>
